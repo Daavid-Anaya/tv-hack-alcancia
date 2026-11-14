@@ -15,11 +15,13 @@ interface ProjectionRangeProps {
   /** Long-term balance that keeps invested. */
   readonly longTermBalance: Money;
   readonly annualContribution: Money;
+  /** Age already filled in, so the range shows at once (public calculator). */
+  readonly initialAge?: number;
 }
 
 /** RF-08 / RN-14: range at 65 with its assumptions next to it, net of the fund fee. */
-export function ProjectionRange({ longTermBalance, annualContribution }: ProjectionRangeProps) {
-  const [age, setAge] = useState("");
+export function ProjectionRange({ longTermBalance, annualContribution, initialAge }: ProjectionRangeProps) {
+  const [age, setAge] = useState(initialAge === undefined ? "" : String(initialAge));
   const parsedAge = /^\d{1,3}$/.test(age) ? Number(age) : null;
 
   let projection = null;

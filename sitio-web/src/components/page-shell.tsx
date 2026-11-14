@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ export function PageShell({ width, children }: { readonly width: PageWidth; read
       <div className={cn("flex flex-1 flex-col", layout.frame)}>
         <main className={cn("mx-auto w-full px-4 py-8", layout.main)}>{children}</main>
       </div>
+      <SiteFooter />
     </>
   );
 }
