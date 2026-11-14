@@ -1,0 +1,121 @@
+# Las dos variantes frente a KN US Equity Core
+
+Nov 14, 2026 · @José Adolfo
+
+## Resumen
+
+Las dos variantes le ganan a KN US Equity Core en las cuatro ventanas, en rendimiento, CAGR, Sharpe y Sortino. Máxima diversificación convirtió 1 USD de 2004 en 15.6 USD contra 10.7 del índice, con menos volatilidad (16.3 % contra 18.7 %) y una caída máxima de −32 % contra −54 %. Volumen a 63 días llegó a 27.2 USD, pero con más volatilidad que el índice (23.5 %) y una caída de −51 %.
+
+Las dos se eligieron después de ver los resultados, como las mejores de unas 57 variantes: son una observación, no evidencia. Desde 2015, máxima diversificación casi empata en CAGR con el índice (14.1 % contra 14.0 %), y su ventaja es de riesgo.
+
+## Las dos variantes
+
+Las dos parten de las mismas 20 acciones de mayor puntaje quality-momentum en cada decisión, y usan el mismo stop: si una acción cae el umbral desde su precio del rebalanceo, se vende al VWAP del día siguiente y ese dinero queda en efectivo hasta el siguiente rebalanceo. En ninguna de las dos hubo recompras antes del rebalanceo.
+
+| Variante | Pesos | Rebalanceo | Stop | Nombre de la corrida |
+| --- | --- | --- | --- | --- |
+| Máxima diversificación | máxima diversificación del KaxaNuk Portfolio Construction | semestral | 20 % | `max_diversification_stop_20_recompra_126` |
+| Volumen a 63 días | por volumen, tope 20 % y piso 1 % | reajuste cada 63 días | 25 % | `volumen_63d_stop_25_recompra_63` |
+
+Costos en el motor: 0.005 USD por acción, 5 pb de deslizamiento y 2 % de reserva en efectivo.
+
+## Por ventana
+
+Máxima diversificación con stop tiene el mejor Sharpe y Sortino en todas las ventanas menos la segunda mitad, donde el mismo libro sin stop le gana. Volumen con stop tiene el mayor rendimiento, y la caída más honda de los libros con stop.
+
+| Ventana | Libro | Múltiplo | CAGR | Volatilidad | Sharpe | Sortino | Caída máxima |
+| --- | --- | --: | --: | --: | --: | --: | --: |
+| Completa, 2004-06 a 2026-08 | **Máx. diversificación, stop 20 %** | ×15.6 | 13.2 % | 16.3 % | **0.809** | **1.134** | **−32.4 %** |
+|  | **Volumen 63 d, stop 25 %** | **×27.2** | **16.1 %** | 23.5 % | 0.683 | 0.975 | −51.3 % |
+|  | Máx. diversificación sin stop | ×16.7 | 13.5 % | 20.3 % | 0.668 | 0.944 | −54.7 % |
+|  | Volumen 63 d sin stop | ×28.1 | 16.2 % | 26.5 % | 0.613 | 0.879 | −68.2 % |
+|  | KN US Equity Core | ×10.7 | 11.3 % | 18.7 % | 0.602 | 0.846 | −54.0 % |
+| Primera mitad, 2004-06 a 2015-06 | **Máx. diversificación, stop 20 %** | ×3.6 | 12.3 % | 15.6 % | **0.788** | **1.118** | **−32.4 %** |
+|  | **Volumen 63 d, stop 25 %** | **×3.8** | **13.0 %** | 22.5 % | 0.577 | 0.835 | −51.3 % |
+|  | Máx. diversificación sin stop | ×2.7 | 9.4 % | 20.6 % | 0.458 | 0.644 | −54.7 % |
+|  | Volumen 63 d sin stop | ×2.8 | 9.8 % | 26.8 % | 0.367 | 0.522 | −68.2 % |
+|  | KN US Equity Core | ×2.5 | 8.6 % | 19.5 % | 0.440 | 0.618 | −54.0 % |
+| Segunda mitad, 2015-06 a 2026-08 | **Máx. diversificación, stop 20 %** | ×4.4 | 14.1 % | 17.0 % | 0.829 | 1.150 | **−25.9 %** |
+|  | **Volumen 63 d, stop 25 %** | ×7.1 | 19.2 % | 24.5 % | 0.784 | 1.107 | −33.7 % |
+|  | Máx. diversificación sin stop | ×6.2 | 17.7 % | 20.0 % | **0.887** | 1.260 | −32.8 % |
+|  | Volumen 63 d sin stop | **×10.0** | **22.9 %** | 26.2 % | 0.874 | **1.266** | −35.9 % |
+|  | KN US Equity Core | ×4.3 | 14.0 % | 18.0 % | 0.780 | 1.096 | −33.9 % |
+| Hasta 2025-12-31 | **Máx. diversificación, stop 20 %** | ×12.8 | 12.6 % | 15.7 % | **0.800** | **1.121** | **−32.4 %** |
+|  | **Volumen 63 d, stop 25 %** | **×16.4** | **13.8 %** | 22.1 % | 0.627 | 0.890 | −51.3 % |
+|  | Máx. diversificación sin stop | ×12.9 | 12.6 % | 19.8 % | 0.637 | 0.898 | −54.7 % |
+|  | Volumen 63 d sin stop | ×15.7 | 13.6 % | 25.2 % | 0.541 | 0.771 | −68.2 % |
+|  | KN US Equity Core | ×9.3 | 10.9 % | 18.8 % | 0.580 | 0.813 | −54.0 % |
+
+En negritas, el mejor de cada columna en cada ventana. Múltiplo = valor final entre valor inicial, neto de costos. Cifras derivadas del valor diario del motor y de los rendimientos diarios del índice, con la misma fórmula para todos (tasa 0); las del motor para cada libro están en `Experiments/Experiment_5/JOURNAL_5.md`.
+
+## Año por año
+
+Ninguna de las dos gana todos los años: cada una le gana a KN Core en 13 de 23. La ventaja se junta en pocos años grandes, 2008, 2013 y 2024, y el libro por volumen además en 2005 y 2026.
+
+&#91;embedded content: Valor diario del motor KaxaNuk y rendimientos diarios de KN US Equity Core, por año calendario, 2004-06 a 2026-08\]
+
+Los dos pierden contra el índice en 2020 (vendieron en la caída de marzo) y en 2022 y 2023, cuando el índice cayó menos y subió más que los dos libros.
+
+## Qué hace el stop
+
+El stop compra protección en las caídas grandes y la paga en los años buenos. Máxima diversificación ya le ganaba al índice sin stop; el stop no es lo que la hace ganar.
+
+- **Donde suma: 2008.** Máxima diversificación perdió −20.4 % con stop contra −44.1 % sin él; volumen, −35.0 % contra −54.1 %. Por eso la primera mitad sube tanto (Sharpe 0.788 contra 0.458).
+- **Donde resta: los rebotes.** En 2020 vendió en marzo y se perdió la subida: máxima diversificación 8.5 % contra 24.9 % sin stop, volumen 13.2 % contra 37.5 %. En la segunda mitad los dos libros sin stop tienen mejor Sharpe y más CAGR.
+- **Lo que sí baja siempre es el riesgo:** la volatilidad y la caída máxima son menores con stop en las cuatro ventanas.
+- **Recomprar antes del rebalanceo empeora el libro:** en el barrido, cuanto antes se recompra, peor el Sharpe y más honda la caída (`JOURNAL_5.md`).
+
+## Advertencias
+
+- **Elegidas después de ver.** Las dos son la mejor de su libro entre unas 57 variantes probadas con los mismos datos, y se eligieron por la métrica con que se juzgan. Ninguna tiene blueprint. El Sharpe deflactado no se calculó.
+- **Cifras derivadas.** Salen del valor diario que escribió el motor, netas de costos, pero el Sharpe y el Sortino de esta tabla no son los del motor (por ejemplo, 0.809 aquí contra 0.779 del motor para máxima diversificación). Se usan para que el libro y el índice queden en la misma base.
+- **2026 sin verificar.** Los saltos de MU y WDC de 2026 no se han revisado; la ventana hasta 2025 está para eso, y en ella las dos también le ganan al índice.
+- **Un solo evento.** Casi toda la ventaja del stop es 2008.
+- **Sin costos de capacidad.** El modelo de costos no tiene impacto de mercado; volumen concentra en nombres con mucho volumen, máxima diversificación en pocas acciones.
+
+## Análisis de factores
+
+La mayor parte del rendimiento de las dos variantes es exposición a factores conocidos: el mercado explica entre 60 % y 74 % y el momentum otro 16 % a 17 %. Lo que el modelo no explica, la parte que sería selección propia, es 14 % en máxima diversificación y 27 % en volumen, y en máxima diversificación casi todo llega después de 2015.
+
+Parte de cada factor en el rendimiento en exceso de la tasa del Tesoro, acumulado y enlazado (Carino):
+
+| Fuente | Máx. div. completa | Máx. div. 1.ª mitad | Máx. div. 2.ª mitad | Volumen completa | Volumen 1.ª mitad | Volumen 2.ª mitad |
+| --- | --: | --: | --: | --: | --: | --: |
+| Mercado | 74.2 % | 71.4 % | 76.6 % | 60.1 % | 70.8 % | 52.4 % |
+| Momentum | 15.9 % | 14.4 % | 17.2 % | 17.0 % | 18.0 % | 16.3 % |
+| Tecnología (sector KN) | 5.0 % | −1.2 % | 10.7 % | 11.0 % | −1.2 % | 19.7 % |
+| Tamaño | −1.1 % | 11.9 % | −13.0 % | 0.3 % | 0.1 % | 0.5 % |
+| Beta | −4.5 % | −1.8 % | −7.0 % | −4.1 % | −2.0 % | −5.6 % |
+| Volatilidad residual | −3.8 % | −5.9 % | −1.9 % | −4.5 % | −8.8 % | −1.4 % |
+| Valor | −1.3 % | −0.7 % | −1.8 % | −3.8 % | −1.5 % | −5.4 % |
+| Los otros diez sectores | 1.3 % | 9.1 % | −6.0 % | −2.5 % | 0.9 % | −5.0 % |
+| **Idiosincrático (lo que no explican los factores)** | **14.3 %** | **2.8 %** | **25.2 %** | **26.6 %** | **23.8 %** | **28.7 %** |
+
+- **Momentum es el factor del nombre que sí aparece:** 16 % a 18 % en las dos variantes y en las dos mitades. Quality no tiene factor propio en este modelo; si paga, cae en el idiosincrático o en otros factores.
+- **Máxima diversificación cambió de motor entre mitades.** Antes de 2015 vivió de acciones pequeñas (tamaño 11.9 %) y casi no tuvo selección propia (2.8 %). Después, el tamaño restó (−13 %), pesó la tecnología y el idiosincrático subió a 25 %.
+- **Volumen tiene más selección propia y más estable** (24 % y 29 % por mitad), pero desde 2015 una quinta parte de su rendimiento es la inclinación a tecnología.
+- **Beta, volatilidad residual y valor restan en todas las ventanas:** los libros cargan acciones de beta y volatilidad altas y de valor bajo, y esos factores no pagaron.
+
+**Cómo se hizo:** KaxaNuk Attribution Analysis 0.7.0 con el KN US Equity Factor Model (Analytics Factory, 2026-11-06), 16 factores: mercado, cinco estilos y once sectores KN. Libro como lo tuvo el motor cada día, movido un día; rendimientos del cierre ajustado menos la tasa del Tesoro del día, porque los factores explican el exceso sobre ella. Cobertura del modelo según la librería: 86 % a 95 % en promedio; ASN, EQR y SHPG no están en el modelo y su rendimiento cae en el idiosincrático. Es la descomposición del rendimiento del libro, no de su ventaja sobre KN Core: la versión activa, contra los pesos del índice, es la sección siguiente. Script: `Experiments/Experiment_5/atribucion_factores.py`.
+
+## La ventaja sobre KN Core, atribuida
+
+Volumen le gana al índice por 5.4 puntos al año y la mayor parte es selección propia, estable en las dos mitades. Máxima diversificación le gana por 2.1 puntos al año, pero casi todo antes de 2015 y casi todo por inclinación a factores; desde 2015 su ventaja es 0.3 puntos.
+
+|  | Máx. div. completa | Máx. div. 1.ª mitad | Máx. div. 2.ª mitad | Volumen completa | Volumen 1.ª mitad | Volumen 2.ª mitad |
+| --- | --: | --: | --: | --: | --: | --: |
+| Ventaja anual sobre KN Core | 2.1 | 4.0 | 0.3 | 5.4 | 5.1 | 5.7 |
+| Ratio de información | 0.11 | 0.21 | 0.00 | 0.36 | 0.33 | 0.39 |
+| Tracking error | 13.3 % | 13.6 % | 13.0 % | 15.8 % | 15.6 % | 16.0 % |
+| Beta frente al índice | 0.63 | 0.58 | 0.68 | 0.93 | 0.84 | 1.03 |
+| Parte de la ventaja por factores | 39 % | 102 % | −952 % | 30 % | 47 % | 13 % |
+| **Parte idiosincrática** | **61 %** | **−2 %** | **1052 %** | **70 %** | **53 %** | **87 %** |
+
+Ventaja y ratios en puntos porcentuales al año, de la librería (`relative_stats`). Las partes son de la ventaja acumulada: en la segunda mitad de máxima diversificación la ventaja es casi cero (0.11 acumulada), así que los factores restan 1.09 y lo idiosincrático suma 1.20; los porcentajes ahí no dicen nada.
+
+- **El factor que más suma es momentum**, en las dos variantes y las dos mitades: en volumen, la mitad de la ventaja acumulada; en máxima diversificación suma más que todos los factores juntos, porque el mercado y la volatilidad residual restan.
+- **Máxima diversificación pierde por tener beta baja** (0.63 frente al índice): el mercado le resta en la ventana completa y en la segunda mitad. Es el costo del stop y de pesar por diversificación en un mercado que subió.
+- **Volumen gana con selección propia y con tecnología**: lo idiosincrático es 70 % de su ventaja; restan beta, volatilidad residual y valor.
+- **Brinson-Fachler por sector KN dice lo mismo:** la ventaja de máxima diversificación es selección dentro de los sectores (la asignación por sector resta un poco); la de volumen se reparte entre selección, asignación e interacción.
+
+**Cómo se hizo:** el pipeline `attribute()` de KaxaNuk Attribution Analysis 0.7.0: Brinson-Fachler textbook por sector KN y el modelo de factores activo, enlazados con Carino. El libro, ensanchado a los miembros del índice con peso 0, y los pesos diarios de KN Core, los dos movidos un día. Rendimientos totales del cierre ajustado, sin costos: la ventaja aquí es antes de costos. El benchmark que calcula la librería reconcilia con el archivo del índice: 12.58 % contra 12.44 % al año. La librería avisó 1,366 a 2,778 sector-fechas con peso en un lado y sin rendimiento en ese lado, que no se acreditan como selección. Script: `Experiments/Experiment_5/atribucion_activa.py`.
