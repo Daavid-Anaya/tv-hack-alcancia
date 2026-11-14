@@ -66,3 +66,9 @@ export function projectRetirement(input: ProjectionInput): RetirementProjection 
     assumptions: PROJECTION_ASSUMPTIONS,
   };
 }
+
+/** RF-14 CA3 / RN-23: what the fund fee costs in a year, in money. */
+export function annualFundFee(balance: Money): Money {
+  assertCurrency(balance, CURRENCY.USD);
+  return usd(Math.round((balance.cents * FUND_ANNUAL_FEE_PERCENT) / 100));
+}

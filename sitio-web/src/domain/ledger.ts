@@ -54,3 +54,39 @@ export function pocketBalance(ledger: readonly LedgerEntry[], pocket: Pocket): M
 export function totalBalance(ledger: readonly LedgerEntry[]): Money {
   return addMoney(pocketBalance(ledger, POCKET.EMERGENCY), pocketBalance(ledger, POCKET.LONG_TERM));
 }
+
+/** One operation as the user sees it, with how it was split between pockets. */
+export interface Movement {
+  /** Id of the first entry of the operation. */
+  readonly id: string;
+  readonly kind: MovementKind;
+  /** ISO-8601 timestamp. */
+  readonly occurredAt: string;
+  readonly total: Money;
+  readonly emergency: Money;
+  readonly longTerm: Money;
+}
+
+/** RF-14 CA4: entries of the same operation (same time and kind) shown together, newest first. */
+export function movementHistory(ledger: readonly LedgerEntry[]): readonly Movement[] {
+  const movements: Movement[] = [];
+  for (const entry of ledger) {
+    const last = movements[movements.length - 1];
+    const isSameOperation = last && last.occurredAt === entry.occurredAt && last.kind === entry.kind;
+    const base = isSameOperation
+      ? last
+      : { id: entry.id, kind: entry.kind, occurredAt: entry.occurredAt, total: usd(0), emergency: usd(0), longTerm: usd(0) };
+    const merged: Movement = {
+      ...base,
+      total: addMoney(base.total, entry.amount),
+      emergency: entry.pocket === POCKET.EMERGENCY ? addMoney(base.emergency, entry.amount) : base.emergency,
+      longTerm: entry.pocket === POCKET.LONG_TERM ? addMoney(base.longTerm, entry.amount) : base.longTerm,
+    };
+    if (isSameOperation) {
+      movements[movements.length - 1] = merged;
+    } else {
+      movements.push(merged);
+    }
+  }
+  return movements.reverse();
+}

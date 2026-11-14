@@ -81,6 +81,9 @@ export function AccountHome() {
             <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.LONG_TERM))}</p>
           </div>
         </div>
+        <Link href="/cartera" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
+          Ver mi cartera
+        </Link>
       </section>
 
       <div className="grid grid-cols-2 gap-2">

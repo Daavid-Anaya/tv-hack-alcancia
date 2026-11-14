@@ -4,6 +4,7 @@ import {
   MOVEMENT_KIND,
   appendEntries,
   createEntry,
+  movementHistory,
   pocketBalance,
   totalBalance,
   type LedgerEntry,
@@ -55,5 +56,24 @@ describe("append-only ledger", () => {
     expect(() => createEntry({ ...base, amount: usd(0) })).toThrow(InvalidLedgerEntryError);
     expect(() => createEntry({ ...base, amount: usd(-100) })).toThrow(InvalidLedgerEntryError);
     expect(() => createEntry({ ...base, amount: mxn(100) })).toThrow(CurrencyMismatchError);
+  });
+});
+
+describe("movement history (RF-14 CA4)", () => {
+  it("groups the entries of one operation and lists the newest first", () => {
+    const ledger = [
+      createEntry({ id: "e1", pocket: POCKET.EMERGENCY, kind: MOVEMENT_KIND.CONTRIBUTION, amount: usd(300), occurredAt: "2026-11-01T10:00:00.000Z" }),
+      createEntry({ id: "e2", pocket: POCKET.LONG_TERM, kind: MOVEMENT_KIND.CONTRIBUTION, amount: usd(700), occurredAt: "2026-11-01T10:00:00.000Z" }),
+      createEntry({ id: "e3", pocket: POCKET.LONG_TERM, kind: MOVEMENT_KIND.CONTRIBUTION, amount: usd(5_000), occurredAt: "2026-11-05T10:00:00.000Z" }),
+    ];
+
+    expect(movementHistory(ledger)).toEqual([
+      { id: "e3", kind: MOVEMENT_KIND.CONTRIBUTION, occurredAt: "2026-11-05T10:00:00.000Z", total: usd(5_000), emergency: usd(0), longTerm: usd(5_000) },
+      { id: "e1", kind: MOVEMENT_KIND.CONTRIBUTION, occurredAt: "2026-11-01T10:00:00.000Z", total: usd(1_000), emergency: usd(300), longTerm: usd(700) },
+    ]);
+  });
+
+  it("is empty without movements", () => {
+    expect(movementHistory([])).toEqual([]);
   });
 });

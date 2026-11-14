@@ -5,6 +5,7 @@ import {
   InvalidProjectionError,
   PROJECTION_ASSUMPTIONS,
   RETIREMENT_AGE,
+  annualFundFee,
   projectRetirement,
 } from "./projection";
 
@@ -43,5 +44,13 @@ describe("projection at 65 (RF-08, RN-14)", () => {
       InvalidProjectionError,
     );
     expect(() => projectRetirement({ currentBalance: mxn(0), annualContribution: usd(0), currentAge: 40 })).toThrow();
+  });
+});
+
+describe("annual fund fee in money (RF-14 CA3, RN-23)", () => {
+  it("is 0.53 % of the balance, rounded to cents", () => {
+    expect(annualFundFee(usd(100_000))).toEqual(usd(530));
+    expect(annualFundFee(usd(1_000))).toEqual(usd(5));
+    expect(annualFundFee(usd(0))).toEqual(usd(0));
   });
 });
