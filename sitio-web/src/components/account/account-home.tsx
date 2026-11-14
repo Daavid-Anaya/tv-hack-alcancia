@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { buttonVariants } from "@/components/ui/button";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { Account } from "@/domain/account";
 import { pocketBalance, totalBalance } from "@/domain/ledger";
 import { POCKET } from "@/domain/pocket";
@@ -82,6 +81,10 @@ export function AccountHome() {
         </div>
       </section>
 
+      <Link href="/enviar" className={buttonVariants({ size: "lg" })}>
+        Enviar dinero
+      </Link>
+
       <section className="rounded-xl border border-border p-4">
         <p className="text-sm text-muted-foreground">Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}</p>
         <p className="text-lg font-semibold">
@@ -112,6 +115,31 @@ export function AccountHome() {
           </ul>
         ) : (
           <p className="text-base">Aún no agregas a nadie</p>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-border p-4">
+        <p className="text-sm text-muted-foreground">Envíos</p>
+        {account.remittances.length > 0 ? (
+          <ul className="mt-1 flex flex-col gap-2">
+            {[...account.remittances].reverse().map((remittance) => (
+              <li key={remittance.id} className="flex items-baseline justify-between gap-3 text-base">
+                <span>
+                  <strong>{remittance.recipientName}</strong>
+                  <span className="block text-sm text-muted-foreground">
+                    {new Date(remittance.sentAt).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} ·{" "}
+                    {PAYOUT_METHOD_LABEL[remittance.payoutMethod]}
+                  </span>
+                </span>
+                <span className="text-right">
+                  {formatMoney(remittance.quote.exchange.target)}
+                  <span className="block text-sm text-muted-foreground">{formatMoney(remittance.quote.sent)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-base">Todavía no envías dinero</p>
         )}
       </section>
 

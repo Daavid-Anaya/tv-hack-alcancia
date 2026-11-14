@@ -30,10 +30,19 @@ const PAYOUT_METHODS = [PAYOUT_METHOD.SPIN_OXXO, PAYOUT_METHOD.FINABIEN, PAYOUT_
 interface RecipientStepProps {
   /** Receives null when the user decides to add the recipient later. */
   readonly onSubmit: (recipient: RecipientInput | null) => Promise<void>;
+  /** Copy defaults to the registration step (F1); the send flow reuses the form (F2). */
+  readonly submitLabel?: string;
+  readonly pendingLabel?: string;
+  readonly skipLabel?: string;
 }
 
 /** F1 step 6 (RF-03, RF-06): the family member in Mexico who will receive the money. */
-export function RecipientStep({ onSubmit }: RecipientStepProps) {
+export function RecipientStep({
+  onSubmit,
+  submitLabel = "Guardar y terminar",
+  pendingLabel = "Abriendo tu cuenta…",
+  skipLabel = "Lo agrego después",
+}: RecipientStepProps) {
   const {
     register,
     handleSubmit,
@@ -101,10 +110,10 @@ export function RecipientStep({ onSubmit }: RecipientStepProps) {
 
       <div className="flex flex-col gap-2">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Abriendo tu cuenta…" : "Guardar y terminar"}
+          {isSubmitting ? pendingLabel : submitLabel}
         </Button>
         <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => void onSubmit(null)}>
-          Lo agrego después
+          {skipLabel}
         </Button>
       </div>
     </form>

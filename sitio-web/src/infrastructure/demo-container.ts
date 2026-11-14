@@ -1,7 +1,9 @@
 import type { RegistrationDeps } from "@/application/registration";
+import type { SendMoneyDeps } from "@/application/send-money";
 import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
 import { SimulatedKyc } from "./simulated-kyc";
 import { SimulatedOtp } from "./simulated-otp";
+import { SimulatedPricing } from "./simulated-pricing";
 
 /** Switches the presenter can flip during the demo. */
 export interface DemoSettings {
@@ -9,7 +11,7 @@ export interface DemoSettings {
   rejectNextIdentityCheck: boolean;
 }
 
-export interface DemoServices extends RegistrationDeps {
+export interface DemoServices extends RegistrationDeps, SendMoneyDeps {
   readonly settings: DemoSettings;
 }
 
@@ -56,6 +58,7 @@ export function getDemoServices(): DemoServices {
       },
     }),
     accounts: new LocalStorageAccountRepository(browserStorage()),
+    pricing: new SimulatedPricing(),
     clock: { now: () => new Date() },
     ids: { next: () => crypto.randomUUID() },
   };

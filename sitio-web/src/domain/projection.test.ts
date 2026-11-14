@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { mxn, usd } from "./money";
+import {
+  FUND_ANNUAL_FEE_PERCENT,
+  InvalidProjectionError,
+  PROJECTION_ASSUMPTIONS,
+  RETIREMENT_AGE,
+  projectRetirement,
+} from "./projection";
+
+describe("projection at 65 (RF-08, RN-14)", () => {
+  it("is a range, net of the fund fee, with its assumptions", () => {
+    const projection = projectRetirement({ currentBalance: usd(100_000), annualContribution: usd(0), currentAge: 63 });
+
+    // Two years: $1,000 × (1 + 0.02 − 0.0053)² and × (1 + 0.06 − 0.0053)²
+    expect(projection.years).toBe(2);
+    expect(projection.low).toEqual(usd(102_962));
+    expect(projection.high).toEqual(usd(111_239));
+    expect(projection.assumptions).toEqual(PROJECTION_ASSUMPTIONS);
+    expect(FUND_ANNUAL_FEE_PERCENT).toBe(0.53);
+    expect(RETIREMENT_AGE).toBe(65);
+  });
+
+  it("adds the yearly contribution at the end of each year", () => {
+    const projection = projectRetirement({ currentBalance: usd(0), annualContribution: usd(65_000), currentAge: 64 });
+
+    expect(projection.low).toEqual(usd(65_000));
+    expect(projection.high).toEqual(usd(65_000));
+  });
+
+  it("the low end never exceeds the high end", () => {
+    const projection = projectRetirement({ currentBalance: usd(50_000), annualContribution: usd(65_000), currentAge: 30 });
+
+    expect(projection.years).toBe(35);
+    expect(projection.low.cents).toBeLessThan(projection.high.cents);
+  });
+
+  it("rejects ages outside 18 to 64 and non-dollar amounts", () => {
+    expect(() => projectRetirement({ currentBalance: usd(0), annualContribution: usd(0), currentAge: 17 })).toThrow(
+      InvalidProjectionError,
+    );
+    expect(() => projectRetirement({ currentBalance: usd(0), annualContribution: usd(0), currentAge: 65 })).toThrow(
+      InvalidProjectionError,
+    );
+    expect(() => projectRetirement({ currentBalance: mxn(0), annualContribution: usd(0), currentAge: 40 })).toThrow();
+  });
+});

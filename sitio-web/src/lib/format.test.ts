@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mxn, usd } from "@/domain/money";
-import { formatMoney, maskPhone, parseAmountToCents } from "./format";
+import { formatMoney, formatRate, maskPhone, parseAmountToCents } from "./format";
 
 describe("format helpers", () => {
   it("formats money with its currency", () => {
@@ -21,5 +21,11 @@ describe("format helpers", () => {
   it("masks phones leaving the last four digits", () => {
     expect(maskPhone("+12135550199")).toBe("+1 •••• 0199");
     expect(maskPhone("+522221234567")).toBe("+52 •••• 4567");
+  });
+
+  it("formats exchange rates in pesos per dollar", () => {
+    expect(formatRate(17.95)).toBe("$17.95 MXN por dólar");
+    expect(formatRate(18.2)).toBe("$18.20 MXN por dólar");
+    expect(formatRate(18.2135)).toBe("$18.2135 MXN por dólar");
   });
 });

@@ -13,18 +13,28 @@ interface StoredAccount {
   readonly account: Account;
 }
 
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
 
-function isStoredAccount(value: unknown): value is StoredAccount {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "version" in value &&
-    value.version === STORAGE_VERSION &&
-    "account" in value &&
-    typeof value.account === "object" &&
-    value.account !== null
-  );
+/** Version 1 accounts were saved before transfers (F2) existed. */
+const UPGRADES: Record<number, (account: Record<string, unknown>) => Record<string, unknown>> = {
+  1: (account) => ({ ...account, remittances: [] }),
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function readAccount(value: unknown): Account | null {
+  if (!isRecord(value) || typeof value.version !== "number" || !isRecord(value.account)) return null;
+  let { version } = value;
+  let account = value.account;
+  while (version < STORAGE_VERSION) {
+    const upgrade = UPGRADES[version];
+    if (!upgrade) return null;
+    account = upgrade(account);
+    version += 1;
+  }
+  return version === STORAGE_VERSION ? (account as unknown as Account) : null;
 }
 
 /** Keeps the demo account in the browser so a reload does not lose the demo. */
@@ -38,7 +48,7 @@ export class LocalStorageAccountRepository implements AccountRepository {
       const raw = this.storage.getItem(LocalStorageAccountRepository.KEY);
       if (!raw) return null;
       const parsed: unknown = JSON.parse(raw);
-      return isStoredAccount(parsed) ? parsed.account : null;
+      return readAccount(parsed);
     } catch {
       return null;
     }

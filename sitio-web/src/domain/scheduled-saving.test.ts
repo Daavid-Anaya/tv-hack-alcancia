@@ -6,6 +6,7 @@ import {
   SAVING_FREQUENCY,
   SCHEDULED_SAVING_STATUS,
   activateScheduledSaving,
+  annualSavingAmount,
 } from "./scheduled-saving";
 
 const at = "2026-11-13T12:00:00.000Z";
@@ -60,5 +61,13 @@ describe("RF-10 / RN-01 scheduled saving", () => {
         { expressConsent: true, chargeAccount: card, authorizedAt: at },
       ),
     ).toThrow(MissingChargeAuthorizationError);
+  });
+});
+
+describe("yearly amount of a scheduled saving", () => {
+  it("multiplies the amount by the charges per year", () => {
+    expect(annualSavingAmount({ amount: usd(2_500), frequency: SAVING_FREQUENCY.WEEKLY })).toEqual(usd(130_000));
+    expect(annualSavingAmount({ amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY })).toEqual(usd(65_000));
+    expect(annualSavingAmount({ amount: usd(2_500), frequency: SAVING_FREQUENCY.MONTHLY })).toEqual(usd(30_000));
   });
 });

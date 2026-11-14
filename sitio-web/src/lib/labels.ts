@@ -23,6 +23,13 @@ export const PAYOUT_METHOD_HINT: Record<PayoutMethod, string> = {
   [PAYOUT_METHOD.BANK_DEPOSIT]: "Llega directo a su cuenta de banco.",
 };
 
+/** RN-20: what the recipient needs to cash out. */
+export const PAYOUT_REQUIREMENT: Record<PayoutMethod, string> = {
+  [PAYOUT_METHOD.SPIN_OXXO]: "Cobra en OXXO con su tarjeta Spin y su NIP, o con el código del envío y su INE.",
+  [PAYOUT_METHOD.FINABIEN]: "Cobra en sucursal Finabien con el código del envío y su INE.",
+  [PAYOUT_METHOD.BANK_DEPOSIT]: "Le llega a su cuenta de banco; no tiene que ir a ningún lado.",
+};
+
 export const FREQUENCY_LABEL: Record<SavingFrequency, string> = {
   [SAVING_FREQUENCY.WEEKLY]: "Cada semana",
   [SAVING_FREQUENCY.BIWEEKLY]: "Cada quincena",

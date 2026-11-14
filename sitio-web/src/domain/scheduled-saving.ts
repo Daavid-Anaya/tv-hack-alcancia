@@ -1,4 +1,4 @@
-import { usd, type Money } from "./money";
+import { money, usd, type Money } from "./money";
 
 export const SAVING_FREQUENCY = {
   WEEKLY: "weekly",
@@ -74,4 +74,15 @@ export function activateScheduledSaving(
     authorizedAt: authorization.authorizedAt,
     status: SCHEDULED_SAVING_STATUS.ACTIVE,
   };
+}
+
+const CHARGES_PER_YEAR: Record<SavingFrequency, number> = {
+  [SAVING_FREQUENCY.WEEKLY]: 52,
+  [SAVING_FREQUENCY.BIWEEKLY]: 26,
+  [SAVING_FREQUENCY.MONTHLY]: 12,
+};
+
+/** Dollars a scheduled saving adds in one year, used by the projection (RF-08). */
+export function annualSavingAmount(saving: Pick<ScheduledSaving, "amount" | "frequency">): Money {
+  return money(saving.amount.cents * CHARGES_PER_YEAR[saving.frequency], saving.amount.currency);
 }

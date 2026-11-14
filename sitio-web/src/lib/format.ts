@@ -24,3 +24,10 @@ export function maskPhone(phone: string): string {
   const countryCode = phone.startsWith("+52") ? "+52" : "+1";
   return `${countryCode} •••• ${phone.slice(-4)}`;
 }
+
+const rateFormat = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+
+/** "$17.95 MXN por dólar" */
+export function formatRate(pesosPerDollar: number): string {
+  return `$${rateFormat.format(pesosPerDollar)} MXN por dólar`;
+}

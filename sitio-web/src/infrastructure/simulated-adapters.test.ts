@@ -4,7 +4,9 @@ import { openAccount } from "@/domain/account";
 import { IDENTITY_DOCUMENT } from "@/domain/identity";
 import { RISK_LEVEL } from "@/domain/strategy";
 import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
+import { usd } from "@/domain/money";
 import { SimulatedKyc } from "./simulated-kyc";
+import { SimulatedPricing } from "./simulated-pricing";
 import { SimulatedOtp } from "./simulated-otp";
 
 const at = "2026-11-13T12:00:00.000Z";
@@ -88,5 +90,24 @@ describe("LocalStorageAccountRepository", () => {
 
     storage.setItem(LocalStorageAccountRepository.KEY, JSON.stringify({ version: 999, account }));
     expect(await repository.load()).toBeNull();
+  });
+
+  it("upgrades accounts saved before transfers existed (version 1)", async () => {
+    const storage = memoryStorage();
+    const versionOneAccount: Record<string, unknown> = { ...account };
+    delete versionOneAccount.remittances;
+    storage.setItem(LocalStorageAccountRepository.KEY, JSON.stringify({ version: 1, account: versionOneAccount }));
+
+    expect(await new LocalStorageAccountRepository(storage).load()).toEqual({ ...versionOneAccount, remittances: [] });
+  });
+});
+
+describe("SimulatedPricing", () => {
+  it("returns the demo fee and rates", async () => {
+    expect(await new SimulatedPricing().current()).toEqual({
+      sendFee: usd(299),
+      appliedRate: 17.95,
+      referenceRate: 18.2,
+    });
   });
 });
