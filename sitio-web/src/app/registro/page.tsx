@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { RegistrationWizard } from "@/components/registration/registration-wizard";
-import { SiteHeader } from "@/components/site-header";
+import { PageShell } from "@/components/page-shell";
 
 export const metadata: Metadata = {
   title: "Regístrate · Alcancía",
@@ -8,11 +8,8 @@ export const metadata: Metadata = {
 
 export default function RegistrationPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-        <RegistrationWizard />
-      </main>
-    </>
+    <PageShell width="focused">
+      <RegistrationWizard />
+    </PageShell>
   );
 }

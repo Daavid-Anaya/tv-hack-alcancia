@@ -76,12 +76,17 @@ export function WalletView() {
   const goalProgress = Math.min(100, Math.round((overview.emergency.usd.cents / DEFAULT_EMERGENCY_GOAL.cents) * 100));
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Mi cartera</h1>
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <h1 className="text-2xl font-semibold md:text-3xl">Mi cartera</h1>
 
-      <section className="flex flex-col gap-4 rounded-xl bg-primary p-5 text-primary-foreground" aria-label="Saldos">
-        <Balance label="Saldo total" balance={overview.total} large />
-        <div className="grid grid-cols-2 gap-3">
+      <section
+        className="flex flex-col gap-4 rounded-xl bg-primary p-5 text-primary-foreground md:p-6 lg:p-8"
+        aria-label="Saldos"
+      >
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-end">
+          <div className="col-span-2 md:col-span-1">
+            <Balance label="Saldo total" balance={overview.total} large />
+          </div>
           <Balance label="Emergencias" balance={overview.emergency} />
           <Balance label="Largo plazo" balance={overview.longTerm} />
         </div>
@@ -91,7 +96,7 @@ export function WalletView() {
         </p>
       </section>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 md:flex">
         <Link href="/aportar" className={buttonVariants({ size: "lg" })}>
           Ahorrar
         </Link>
@@ -100,104 +105,120 @@ export function WalletView() {
         </Link>
       </div>
 
-      <section className="flex flex-col gap-2 rounded-xl border border-border p-4" aria-labelledby="goal-title">
-        <h2 id="goal-title" className="font-semibold">
-          Meta de emergencias
-        </h2>
-        <div
-          className="h-2 overflow-hidden rounded-full bg-muted"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={goalProgress}
-          aria-label="Avance de la meta de emergencias"
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <section
+          className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
+          aria-labelledby="goal-title"
         >
-          <div className="h-full rounded-full bg-primary" style={{ width: `${goalProgress}%` }} />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {formatMoney(overview.emergency.usd)} de {formatMoney(DEFAULT_EMERGENCY_GOAL)}.{" "}
-          {belowGoal
-            ? `Te faltan ${formatMoney(subtractMoney(DEFAULT_EMERGENCY_GOAL, overview.emergency.usd))}: mientras tanto, el ${EMERGENCY_SHARE_PERCENT} % de cada aportación va aquí.`
-            : "¡Meta completa! Ahora todo lo que aportes va a largo plazo."}
-        </p>
-        <p className="text-sm text-muted-foreground">Esta bolsa no se invierte y la puedes sacar sin castigo.</p>
-      </section>
-
-      <section className="flex flex-col gap-2 rounded-xl border border-border p-4" aria-labelledby="cost-title">
-        <h2 id="cost-title" className="font-semibold">
-          Costo y custodia
-        </h2>
-        <p>
-          Comisión del fondo: <strong>{formatMoney(overview.annualFee)} al año</strong>{" "}
-          <span className="text-muted-foreground">
-            ({FUND_ANNUAL_FEE_PERCENT} % de tu saldo de hoy). Alcancía no cobra por aportar.
-          </span>
-        </p>
-        <p className="text-sm text-muted-foreground">
-          Tu dinero está a tu nombre y lo custodia una {CUSTODIAN.charAt(0).toLowerCase() + CUSTODIAN.slice(1)}.
-          Alcancía no guarda tu dinero.
-        </p>
-      </section>
-
-      <section className="flex flex-col gap-3 rounded-xl border border-border p-4" aria-labelledby="strategy-title">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}
-          </p>
-          <h2 id="strategy-title" className="text-lg font-semibold">
-            {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
+          <h2 id="goal-title" className="font-semibold">
+            Meta de emergencias
           </h2>
-        </div>
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <dt className="text-muted-foreground">Ganancia anual</dt>
-            <dd className="font-medium">{percent(performance.annualReturnPercent)}</dd>
+          <div
+            className="h-2 overflow-hidden rounded-full bg-muted"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={goalProgress}
+            aria-label="Avance de la meta de emergencias"
+          >
+            <div className="h-full rounded-full bg-primary" style={{ width: `${goalProgress}%` }} />
           </div>
-          <div>
-            <dt className="text-muted-foreground">Peor caída</dt>
-            <dd className="font-medium">{percent(performance.worstDrawdownPercent)}</dd>
-          </div>
-        </dl>
-        <p className="text-xs text-muted-foreground">
-          Resultados hipotéticos de un backtest, no de inversiones reales. Variantes probadas:{" "}
-          {BACKTEST_VARIANTS_TESTED ?? "por confirmar"}. Probar muchas variantes eleva el riesgo de sobreajuste: el
-          pasado no garantiza resultados futuros. Las cifras son referenciales mientras el modelo sigue en desarrollo.
-        </p>
-      </section>
-
-      <ProjectionRange
-        longTermBalance={overview.projectionInput.longTermBalance}
-        annualContribution={overview.projectionInput.annualContribution}
-      />
-
-      <section className="flex flex-col gap-2 rounded-xl border border-border p-4" aria-labelledby="history-title">
-        <h2 id="history-title" className="font-semibold">
-          Movimientos
-        </h2>
-        {overview.movements.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-border">
-            {overview.movements.map((movement) => (
-              <li key={movement.id} className="flex items-baseline justify-between gap-3 py-2">
-                <span>
-                  {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "Aportación" : "Retiro"}
-                  <span className="block text-sm text-muted-foreground">{formatDateTime(movement.occurredAt)}</span>
-                </span>
-                <span className="text-right">
-                  {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "+" : "−"}
-                  {formatMoney(movement.total)}
-                  <span className="block text-xs text-muted-foreground">
-                    Emerg. {formatMoney(movement.emergency)} · L. plazo {formatMoney(movement.longTerm)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">
-            Aún no hay movimientos. Tu primera aportación puede ser desde $50 pesos.
+          <p className="text-sm text-muted-foreground">
+            {formatMoney(overview.emergency.usd)} de {formatMoney(DEFAULT_EMERGENCY_GOAL)}.{" "}
+            {belowGoal
+              ? `Te faltan ${formatMoney(subtractMoney(DEFAULT_EMERGENCY_GOAL, overview.emergency.usd))}: mientras tanto, el ${EMERGENCY_SHARE_PERCENT} % de cada aportación va aquí.`
+              : "¡Meta completa! Ahora todo lo que aportes va a largo plazo."}
           </p>
-        )}
-      </section>
+          <p className="text-sm text-muted-foreground">Esta bolsa no se invierte y la puedes sacar sin castigo.</p>
+        </section>
+
+        <section
+          className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
+          aria-labelledby="cost-title"
+        >
+          <h2 id="cost-title" className="font-semibold">
+            Costo y custodia
+          </h2>
+          <p>
+            Comisión del fondo: <strong>{formatMoney(overview.annualFee)} al año</strong>{" "}
+            <span className="text-muted-foreground">
+              ({FUND_ANNUAL_FEE_PERCENT} % de tu saldo de hoy). Alcancía no cobra por aportar.
+            </span>
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Tu dinero está a tu nombre y lo custodia una {CUSTODIAN.charAt(0).toLowerCase() + CUSTODIAN.slice(1)}.
+            Alcancía no guarda tu dinero.
+          </p>
+        </section>
+
+        <section
+          className="flex flex-col gap-3 rounded-xl border border-border p-4 md:col-span-2 md:p-5 lg:col-span-1"
+          aria-labelledby="strategy-title"
+        >
+          <div>
+            <p className="text-sm text-muted-foreground">
+              Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}
+            </p>
+            <h2 id="strategy-title" className="text-lg font-semibold">
+              {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
+            </h2>
+          </div>
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Ganancia anual</dt>
+              <dd className="font-medium">{percent(performance.annualReturnPercent)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Peor caída</dt>
+              <dd className="font-medium">{percent(performance.worstDrawdownPercent)}</dd>
+            </div>
+          </dl>
+          <p className="text-xs text-muted-foreground">
+            Resultados hipotéticos de un backtest, no de inversiones reales. Variantes probadas:{" "}
+            {BACKTEST_VARIANTS_TESTED ?? "por confirmar"}. Probar muchas variantes eleva el riesgo de sobreajuste: el
+            pasado no garantiza resultados futuros. Las cifras son referenciales mientras el modelo sigue en desarrollo.
+          </p>
+        </section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <ProjectionRange
+          longTermBalance={overview.projectionInput.longTermBalance}
+          annualContribution={overview.projectionInput.annualContribution}
+        />
+
+        <section
+          className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
+          aria-labelledby="history-title"
+        >
+          <h2 id="history-title" className="font-semibold">
+            Movimientos
+          </h2>
+          {overview.movements.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-border">
+              {overview.movements.map((movement) => (
+                <li key={movement.id} className="flex items-baseline justify-between gap-3 py-2">
+                  <span>
+                    {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "Aportación" : "Retiro"}
+                    <span className="block text-sm text-muted-foreground">{formatDateTime(movement.occurredAt)}</span>
+                  </span>
+                  <span className="text-right">
+                    {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "+" : "−"}
+                    {formatMoney(movement.total)}
+                    <span className="block text-xs text-muted-foreground">
+                      Emerg. {formatMoney(movement.emergency)} · L. plazo {formatMoney(movement.longTerm)}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">
+              Aún no hay movimientos. Tu primera aportación puede ser desde $50 pesos.
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

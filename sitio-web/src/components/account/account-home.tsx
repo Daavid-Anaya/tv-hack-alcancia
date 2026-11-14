@@ -58,107 +58,121 @@ export function AccountHome() {
   const saving = account.scheduledSaving;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 lg:gap-8">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">Tu cuenta · {maskPhone(account.phone)}</p>
         <h1 className="text-2xl font-semibold">
-          {account.identity.holderName ? `¡Hola, ${account.identity.holderName.split(" ")[0]}!` : "¡Bienvenido a Alcancía!"}
+          {account.identity.holderName
+            ? `¡Hola, ${account.identity.holderName.split(" ")[0]}!`
+            : "¡Bienvenido a Alcancía!"}
         </h1>
       </div>
 
-      <section className="rounded-xl bg-primary p-5 text-primary-foreground" aria-labelledby="balance-title">
-        <p id="balance-title" className="text-sm opacity-80">
-          Saldo total
-        </p>
-        <p className="text-3xl font-semibold">{formatMoney(totalBalance(account.ledger))}</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <p className="opacity-80">Emergencias</p>
-            <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.EMERGENCY))}</p>
-          </div>
-          <div>
-            <p className="opacity-80">Largo plazo</p>
-            <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.LONG_TERM))}</p>
-          </div>
-        </div>
-        <Link href="/cartera" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
-          Ver mi cartera
-        </Link>
-      </section>
+      <div className="grid gap-6 md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+        <div className="flex flex-col gap-6">
+          <section className="rounded-xl bg-primary p-5 text-primary-foreground" aria-labelledby="balance-title">
+            <p id="balance-title" className="text-sm opacity-80">
+              Saldo total
+            </p>
+            <p className="text-3xl font-semibold lg:text-4xl">{formatMoney(totalBalance(account.ledger))}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <p className="opacity-80">Emergencias</p>
+                <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.EMERGENCY))}</p>
+              </div>
+              <div>
+                <p className="opacity-80">Largo plazo</p>
+                <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.LONG_TERM))}</p>
+              </div>
+            </div>
+            <Link
+              href="/cartera"
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+            >
+              Ver mi cartera
+            </Link>
+          </section>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Link href="/enviar" className={buttonVariants({ size: "lg" })}>
-          Enviar dinero
-        </Link>
-        <Link href="/aportar" className={buttonVariants({ size: "lg", variant: "outline" })}>
-          Ahorrar para mí
-        </Link>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href="/enviar" className={buttonVariants({ size: "lg" })}>
+              Enviar dinero
+            </Link>
+            <Link href="/aportar" className={buttonVariants({ size: "lg", variant: "outline" })}>
+              Ahorrar para mí
+            </Link>
+          </div>
+
+          <section className="rounded-xl border border-border p-4">
+            <p className="text-sm text-muted-foreground">
+              Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}
+            </p>
+            <p className="text-lg font-semibold">
+              {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
+            </p>
+          </section>
+
+          <section className="rounded-xl border border-border p-4">
+            <p className="text-sm text-muted-foreground">Ahorro programado</p>
+            {saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? (
+              <p className="text-base">
+                <strong>{formatMoney(saving.amount)}</strong> {FREQUENCY_LABEL[saving.frequency].toLowerCase()} ·{" "}
+                {saving.chargeAccount}
+              </p>
+            ) : (
+              <p className="text-base">No activado</p>
+            )}
+          </section>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          <section className="rounded-xl border border-border p-4">
+            <p className="text-sm text-muted-foreground">A quién le mandas</p>
+            {account.recipients.length > 0 ? (
+              <ul className="mt-1 flex flex-col gap-1">
+                {account.recipients.map((recipient) => (
+                  <li key={recipient.id} className="text-base">
+                    <strong>{recipient.name}</strong> · {PAYOUT_METHOD_LABEL[recipient.payoutMethod]}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-base">Aún no agregas a nadie</p>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-border p-4">
+            <p className="text-sm text-muted-foreground">Envíos</p>
+            {account.remittances.length > 0 ? (
+              <ul className="mt-1 flex flex-col gap-2">
+                {[...account.remittances].reverse().map((remittance) => (
+                  <li key={remittance.id} className="flex items-baseline justify-between gap-3 text-base">
+                    <span>
+                      <strong>{remittance.recipientName}</strong>
+                      <span className="block text-sm text-muted-foreground">
+                        {new Date(remittance.sentAt).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} ·{" "}
+                        {PAYOUT_METHOD_LABEL[remittance.payoutMethod]}
+                      </span>
+                    </span>
+                    <span className="text-right">
+                      {formatMoney(remittance.quote.exchange.target)}
+                      <span className="block text-sm text-muted-foreground">{formatMoney(remittance.quote.sent)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-base">Todavía no envías dinero</p>
+            )}
+            {account.remittances.length > 0 ? (
+              <Link href="/whatsapp" className={buttonVariants({ variant: "outline", className: "mt-3 w-full" })}>
+                Ver lo que le llega por WhatsApp
+              </Link>
+            ) : null}
+          </section>
+        </div>
       </div>
 
-      <section className="rounded-xl border border-border p-4">
-        <p className="text-sm text-muted-foreground">Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}</p>
-        <p className="text-lg font-semibold">
-          {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
-        </p>
-      </section>
-
-      <section className="rounded-xl border border-border p-4">
-        <p className="text-sm text-muted-foreground">Ahorro programado</p>
-        {saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? (
-          <p className="text-base">
-            <strong>{formatMoney(saving.amount)}</strong> {FREQUENCY_LABEL[saving.frequency].toLowerCase()} · {saving.chargeAccount}
-          </p>
-        ) : (
-          <p className="text-base">No activado</p>
-        )}
-      </section>
-
-      <section className="rounded-xl border border-border p-4">
-        <p className="text-sm text-muted-foreground">A quién le mandas</p>
-        {account.recipients.length > 0 ? (
-          <ul className="mt-1 flex flex-col gap-1">
-            {account.recipients.map((recipient) => (
-              <li key={recipient.id} className="text-base">
-                <strong>{recipient.name}</strong> · {PAYOUT_METHOD_LABEL[recipient.payoutMethod]}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-base">Aún no agregas a nadie</p>
-        )}
-      </section>
-
-      <section className="rounded-xl border border-border p-4">
-        <p className="text-sm text-muted-foreground">Envíos</p>
-        {account.remittances.length > 0 ? (
-          <ul className="mt-1 flex flex-col gap-2">
-            {[...account.remittances].reverse().map((remittance) => (
-              <li key={remittance.id} className="flex items-baseline justify-between gap-3 text-base">
-                <span>
-                  <strong>{remittance.recipientName}</strong>
-                  <span className="block text-sm text-muted-foreground">
-                    {new Date(remittance.sentAt).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} ·{" "}
-                    {PAYOUT_METHOD_LABEL[remittance.payoutMethod]}
-                  </span>
-                </span>
-                <span className="text-right">
-                  {formatMoney(remittance.quote.exchange.target)}
-                  <span className="block text-sm text-muted-foreground">{formatMoney(remittance.quote.sent)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-base">Todavía no envías dinero</p>
-        )}
-        {account.remittances.length > 0 ? (
-          <Link href="/whatsapp" className={buttonVariants({ variant: "outline", className: "mt-3 w-full" })}>
-            Ver lo que le llega por WhatsApp
-          </Link>
-        ) : null}
-      </section>
-
-      <Button variant="ghost" onClick={() => void restart()}>
+      <Button variant="ghost" className="md:self-center" onClick={() => void restart()}>
         Reiniciar demo
       </Button>
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site-header";
+import { PageShell } from "@/components/page-shell";
 import { WalletView } from "@/components/wallet/wallet-view";
 
 export const metadata: Metadata = {
@@ -8,11 +8,8 @@ export const metadata: Metadata = {
 
 export default function WalletPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-        <WalletView />
-      </main>
-    </>
+    <PageShell width="wide">
+      <WalletView />
+    </PageShell>
   );
 }

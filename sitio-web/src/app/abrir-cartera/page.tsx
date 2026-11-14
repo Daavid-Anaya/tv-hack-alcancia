@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site-header";
+import { PageShell } from "@/components/page-shell";
 import { WalletOpeningFlow } from "@/components/wallet-opening/wallet-opening-flow";
 
 export const metadata: Metadata = {
@@ -8,11 +8,8 @@ export const metadata: Metadata = {
 
 export default function WalletOpeningPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-        <WalletOpeningFlow />
-      </main>
-    </>
+    <PageShell width="focused">
+      <WalletOpeningFlow />
+    </PageShell>
   );
 }
