@@ -7,6 +7,7 @@ import type { Remittance } from "./remittance";
 import type { RiskProfile } from "./risk-profile";
 import type { ScheduledSaving } from "./scheduled-saving";
 import { strategyForRiskLevel, type StrategyId } from "./strategy";
+import type { Withdrawal } from "./withdrawal";
 
 export interface Account {
   readonly id: string;
@@ -20,6 +21,8 @@ export interface Account {
   readonly ledger: readonly LedgerEntry[];
   /** Transfers sent to family members (F2). */
   readonly remittances: readonly Remittance[];
+  /** F8: emergency withdrawals done and long-term ones waiting (RN-16). */
+  readonly withdrawals: readonly Withdrawal[];
   /** ISO-8601 timestamp. */
   readonly createdAt: string;
 }
@@ -62,6 +65,7 @@ export function openAccount(input: OpenAccountInput): Account {
     recipients: input.recipients,
     ledger: [],
     remittances: [],
+    withdrawals: [],
     createdAt: input.createdAt,
   };
 }
@@ -94,7 +98,13 @@ export function recordContribution(account: Account, input: RecordContributionIn
   const entries = parts
     .filter(([, amount]) => amount.cents > 0)
     .map(([pocket, amount]) =>
-      createEntry({ id: input.nextId(), pocket, kind: MOVEMENT_KIND.CONTRIBUTION, amount, occurredAt: input.occurredAt }),
+      createEntry({
+        id: input.nextId(),
+        pocket,
+        kind: MOVEMENT_KIND.CONTRIBUTION,
+        amount,
+        occurredAt: input.occurredAt,
+      }),
     );
 
   return { ...account, ledger: appendEntries(account.ledger, entries) };

@@ -6,17 +6,20 @@ import { MoneyAmount } from "@/components/money-amount";
 import { ProjectionRange } from "@/components/projection-range";
 import { buttonVariants } from "@/components/ui/button";
 import { getWalletOverview, type DualBalance, type WalletOverview } from "@/application/wallet";
-import { MOVEMENT_KIND } from "@/domain/ledger";
+import { settleWithdrawals } from "@/application/withdraw";
+import { PendingWithdrawals } from "@/components/withdraw/pending-withdrawals";
+import { WITHDRAWAL_STATUS } from "@/domain/withdrawal";
+import { MOVEMENT_KIND, type Movement } from "@/domain/ledger";
 import { subtractMoney } from "@/domain/money";
 import { DEFAULT_EMERGENCY_GOAL, EMERGENCY_SHARE_PERCENT, POCKET, needsReplenishment } from "@/domain/pocket";
 import { FUND_ANNUAL_FEE_PERCENT } from "@/domain/projection";
 import { BACKTEST_VARIANTS_TESTED } from "@/domain/strategy";
 import { getDemoServices } from "@/infrastructure/demo-container";
 import { formatDateTime, formatMoney, formatRate } from "@/lib/format";
-import { RISK_LEVEL_LABEL } from "@/lib/labels";
+import { POCKET_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
-import { ArrowDownLeft, ArrowUpRight, PiggyBank, Send, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Banknote, PiggyBank, Send, type LucideIcon } from "lucide-react";
 import { IconBadge } from "@/components/icon-badge";
 import { POCKET_ICON } from "@/lib/icons";
 
@@ -51,6 +54,18 @@ function Balance({
   );
 }
 
+/** Only the pockets the movement touched; a withdrawal always comes from a single pocket. */
+function pocketBreakdown(movement: Movement): string {
+  const parts = [
+    { label: POCKET_LABEL[POCKET.EMERGENCY], amount: movement.emergency },
+    { label: POCKET_LABEL[POCKET.LONG_TERM], amount: movement.longTerm },
+  ].filter((part) => part.amount.cents > 0);
+  if (movement.kind === MOVEMENT_KIND.WITHDRAWAL && parts.length === 1) {
+    return `De ${parts[0].label.toLowerCase()}`;
+  }
+  return parts.map((part) => `${part.label} ${formatMoney(part.amount)}`).join(" · ");
+}
+
 function percent(value: number | null): string {
   return value === null ? "En cálculo" : `${value > 0 ? "+" : ""}${value} %`;
 }
@@ -58,16 +73,20 @@ function percent(value: number | null): string {
 /** "Mi cartera" (RF-14, RF-16, RF-08). */
 export function WalletView() {
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     let active = true;
-    void getWalletOverview(getDemoServices()).then((overview) => {
-      if (active) setLoad({ status: "ready", overview });
-    });
+    // RN-16: withdrawals whose wait is over leave the wallet before showing it.
+    void settleWithdrawals(getDemoServices())
+      .then(() => getWalletOverview(getDemoServices()))
+      .then((overview) => {
+        if (active) setLoad({ status: "ready", overview });
+      });
     return () => {
       active = false;
     };
-  }, []);
+  }, [version]);
 
   if (load.status === "loading") {
     return <p className="text-muted-foreground">Cargando tu cartera…</p>;
@@ -118,7 +137,16 @@ export function WalletView() {
           <Send aria-hidden />
           Enviar dinero
         </Link>
+        <Link href="/retirar" className={buttonVariants({ size: "lg", variant: "outline", className: "col-span-2" })}>
+          <Banknote aria-hidden />
+          Sacar dinero
+        </Link>
       </div>
+
+      <PendingWithdrawals
+        withdrawals={account.withdrawals.filter((withdrawal) => withdrawal.status === WITHDRAWAL_STATUS.PENDING)}
+        onAdvanced={() => setVersion((current) => current + 1)}
+      />
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <section className={cn(panelVariants(), "flex flex-col gap-2")} aria-labelledby="goal-title">
@@ -208,18 +236,18 @@ export function WalletView() {
                     icon={movement.kind === MOVEMENT_KIND.CONTRIBUTION ? ArrowDownLeft : ArrowUpRight}
                     tone={movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "positive" : "muted"}
                   />
-                  <span className="flex-1">
+                  <span className="shrink-0">
                     {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "Aportación" : "Retiro"}
-                    <span className="block text-sm text-muted-foreground">{formatDateTime(movement.occurredAt)}</span>
+                    <span className="block text-sm whitespace-nowrap text-muted-foreground">
+                      {formatDateTime(movement.occurredAt)}
+                    </span>
                   </span>
-                  <span className="text-right">
+                  <span className="min-w-0 flex-1 text-right">
                     <span className={movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "text-positive" : undefined}>
                       {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "+" : "−"}
                       {formatMoney(movement.total)}
                     </span>
-                    <span className="block text-xs text-muted-foreground">
-                      Emerg. {formatMoney(movement.emergency)} · L. plazo {formatMoney(movement.longTerm)}
-                    </span>
+                    <span className="block text-xs text-muted-foreground">{pocketBreakdown(movement)}</span>
                   </span>
                 </li>
               ))}

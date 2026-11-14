@@ -2,6 +2,8 @@ import type { ContributeDeps } from "@/application/contribute";
 import type { RegistrationDeps } from "@/application/registration";
 import type { SendMoneyDeps } from "@/application/send-money";
 import type { WhatsAppDeps } from "@/application/whatsapp";
+import { settleWithdrawals, type WithdrawDeps } from "@/application/withdraw";
+import { DemoClock } from "./demo-clock";
 import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
 import { LocalStorageReceiverRepository } from "./local-storage-receiver-repository";
 import { SimulatedKyc } from "./simulated-kyc";
@@ -15,8 +17,10 @@ export interface DemoSettings {
   rejectNextIdentityCheck: boolean;
 }
 
-export interface DemoServices extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps {
+export interface DemoServices extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps, WithdrawDeps {
   readonly settings: DemoSettings;
+  /** The same clock as `clock`, with the presenter's controls. */
+  readonly demoClock: DemoClock;
 }
 
 const SIMULATED_KYC_DELAY_MS = 900;
@@ -51,8 +55,10 @@ export function getDemoServices(): DemoServices {
 
   const settings: DemoSettings = { rejectNextIdentityCheck: false };
   const storage = browserStorage();
+  const demoClock = new DemoClock(storage);
   services = {
     settings,
+    demoClock,
     otp: new SimulatedOtp(),
     kyc: new SimulatedKyc({
       delayMs: SIMULATED_KYC_DELAY_MS,
@@ -66,7 +72,7 @@ export function getDemoServices(): DemoServices {
     receivers: new LocalStorageReceiverRepository(storage),
     pricing: new SimulatedPricing(),
     payments: new SimulatedPaymentGateway(),
-    clock: { now: () => new Date() },
+    clock: demoClock,
     ids: { next: () => crypto.randomUUID() },
   };
   return services;
@@ -74,6 +80,14 @@ export function getDemoServices(): DemoServices {
 
 /** "Reiniciar demo": forgets every account, card and chat of the demo. */
 export async function resetDemo(): Promise<void> {
-  const { accounts, receivers } = getDemoServices();
+  const { accounts, receivers, demoClock } = getDemoServices();
+  demoClock.reset();
   await Promise.all([accounts.clear(), receivers.clear()]);
+}
+
+/** "Adelantar días (demo)": moves the demo clock and processes withdrawals whose wait is over (RN-16). */
+export async function advanceDemoDays(days: number): Promise<void> {
+  const demo = getDemoServices();
+  demo.demoClock.advanceDays(days);
+  await settleWithdrawals(demo);
 }

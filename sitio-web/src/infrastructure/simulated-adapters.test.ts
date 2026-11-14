@@ -13,6 +13,7 @@ import { SimulatedKyc } from "./simulated-kyc";
 import { SimulatedPaymentGateway } from "./simulated-payment-gateway";
 import { SimulatedPricing } from "./simulated-pricing";
 import { SimulatedOtp } from "./simulated-otp";
+import { DemoClock } from "./demo-clock";
 
 const at = "2026-11-13T12:00:00.000Z";
 
@@ -54,7 +55,12 @@ describe("SimulatedOtp", () => {
 });
 
 describe("SimulatedKyc", () => {
-  const request = { documentType: IDENTITY_DOCUMENT.INE, fullName: "Juan Pérez", documentImage: "ine.jpg", selfie: "selfie.jpg" };
+  const request = {
+    documentType: IDENTITY_DOCUMENT.INE,
+    fullName: "Juan Pérez",
+    documentImage: "ine.jpg",
+    selfie: "selfie.jpg",
+  };
 
   it("approves a document with its selfie", async () => {
     expect(await new SimulatedKyc().verify(request)).toEqual({ status: KYC_STATUS.APPROVED, reason: null });
@@ -123,6 +129,43 @@ describe("LocalStorageAccountRepository", () => {
       ...account,
       identity: { ...account.identity, holderName: "" },
     });
+  });
+
+  it("upgrades accounts saved before withdrawals existed (version 3)", async () => {
+    const storage = memoryStorage();
+    const versionThreeAccount: Record<string, unknown> = { ...account };
+    delete versionThreeAccount.withdrawals;
+    storage.setItem(LocalStorageAccountRepository.KEY, JSON.stringify({ version: 3, account: versionThreeAccount }));
+
+    expect(await new LocalStorageAccountRepository(storage).load()).toEqual({ ...account, withdrawals: [] });
+  });
+});
+
+describe("DemoClock", () => {
+  const realNow = () => new Date("2026-11-13T12:00:00.000Z");
+
+  it("tells the real time until the presenter moves it forward", () => {
+    const clock = new DemoClock(memoryStorage(), realNow);
+    expect(clock.now().toISOString()).toBe("2026-11-13T12:00:00.000Z");
+
+    clock.advanceDays(10);
+    expect(clock.now().toISOString()).toBe("2026-11-23T12:00:00.000Z");
+  });
+
+  it("keeps the jump after a reload and forgets it on reset", () => {
+    const storage = memoryStorage();
+    new DemoClock(storage, realNow).advanceDays(2);
+    const reloaded = new DemoClock(storage, realNow);
+    expect(reloaded.now().toISOString()).toBe("2026-11-15T12:00:00.000Z");
+
+    reloaded.reset();
+    expect(new DemoClock(storage, realNow).now().toISOString()).toBe("2026-11-13T12:00:00.000Z");
+  });
+
+  it("ignores a corrupted offset", () => {
+    const storage = memoryStorage();
+    storage.setItem(DemoClock.KEY, "not a number");
+    expect(new DemoClock(storage, realNow).now().toISOString()).toBe("2026-11-13T12:00:00.000Z");
   });
 });
 

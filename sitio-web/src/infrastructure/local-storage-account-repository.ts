@@ -13,7 +13,7 @@ interface StoredAccount {
   readonly account: Account;
 }
 
-const STORAGE_VERSION = 3;
+const STORAGE_VERSION = 4;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -28,6 +28,8 @@ const UPGRADES: Record<number, (account: Record<string, unknown>) => Record<stri
     ...account,
     identity: { ...(isRecord(account.identity) ? account.identity : {}), holderName: "" },
   }),
+  // Version 3 was saved before withdrawals (F8) existed.
+  3: (account) => ({ ...account, withdrawals: [] }),
 };
 
 function readAccount(value: unknown): Account | null {

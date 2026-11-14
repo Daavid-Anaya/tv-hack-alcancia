@@ -9,7 +9,7 @@ export interface ExchangeRates {
 
 /** Remitter fee (IE-01) and live exchange rates with their FIX reference (IE-08). */
 export interface PricingPort {
-  /** Dollars sent that arrive in pesos (F2). */
+  /** Dollars sent or withdrawn that arrive in pesos (F2, F8). */
   current(): Promise<RemittancePricing>;
   /** Pesos saved that become dollars (F4, F5): the applied rate is above FIX. */
   contributionRates(): Promise<ExchangeRates>;
