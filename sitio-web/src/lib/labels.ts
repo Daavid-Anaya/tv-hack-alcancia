@@ -1,5 +1,7 @@
 import { KYC_REJECTION_REASON, type KycRejectionReason } from "@/application/ports/kyc-port";
+import { PAYMENT_METHOD, type PaymentMethod } from "@/domain/deposit";
 import { IDENTITY_DOCUMENT, type IdentityDocument } from "@/domain/identity";
+import { POCKET, type Pocket } from "@/domain/pocket";
 import { PAYOUT_METHOD, type PayoutMethod } from "@/domain/recipient";
 import { SAVING_FREQUENCY, type SavingFrequency } from "@/domain/scheduled-saving";
 import { RISK_LEVEL, type RiskLevel } from "@/domain/strategy";
@@ -46,4 +48,21 @@ export const KYC_REJECTION_MESSAGE: Record<KycRejectionReason, string> = {
   [KYC_REJECTION_REASON.UNREADABLE_DOCUMENT]:
     "No pudimos leer tu identificación. Busca un lugar con buena luz y que se vean las cuatro esquinas.",
   [KYC_REJECTION_REASON.MISSING_SELFIE]: "Nos falta tu selfie. Grábala de nuevo, son solo 3 segundos.",
+};
+
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  [PAYMENT_METHOD.OXXO_CASH]: "Efectivo en OXXO",
+  [PAYMENT_METHOD.TRANSFER]: "Transferencia",
+  [PAYMENT_METHOD.DEBIT_CARD]: "Tarjeta de débito",
+};
+
+export const PAYMENT_METHOD_HINT: Record<PaymentMethod, string> = {
+  [PAYMENT_METHOD.OXXO_CASH]: "Te damos un código y pagas en caja.",
+  [PAYMENT_METHOD.TRANSFER]: "A tu CLABE personal, desde la app de tu banco.",
+  [PAYMENT_METHOD.DEBIT_CARD]: "Pagas aquí mismo con tu tarjeta.",
+};
+
+export const POCKET_LABEL: Record<Pocket, string> = {
+  [POCKET.EMERGENCY]: "Emergencias",
+  [POCKET.LONG_TERM]: "Largo plazo",
 };

@@ -7,7 +7,10 @@ import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-sto
 import { usd } from "@/domain/money";
 import { createReceiver } from "@/domain/receiver";
 import { LocalStorageReceiverRepository } from "./local-storage-receiver-repository";
+import { PAYMENT_METHOD } from "@/domain/deposit";
+import { mxn } from "@/domain/money";
 import { SimulatedKyc } from "./simulated-kyc";
+import { SimulatedPaymentGateway } from "./simulated-payment-gateway";
 import { SimulatedPricing } from "./simulated-pricing";
 import { SimulatedOtp } from "./simulated-otp";
 
@@ -156,5 +159,29 @@ describe("SimulatedPricing", () => {
       referenceRate: 18.2,
     });
     expect(await new SimulatedPricing().contributionRates()).toEqual({ appliedRate: 18.45, referenceRate: 18.2 });
+  });
+});
+
+describe("SimulatedPaymentGateway", () => {
+  const gateway = new SimulatedPaymentGateway(() => "123456789012");
+
+  it("charges the OXXO deposit fee only for cash", async () => {
+    expect(await gateway.fee(PAYMENT_METHOD.OXXO_CASH)).toEqual(mxn(1_200));
+    expect(await gateway.fee(PAYMENT_METHOD.TRANSFER)).toEqual(mxn(0));
+    expect(await gateway.fee(PAYMENT_METHOD.DEBIT_CARD)).toEqual(mxn(0));
+  });
+
+  it("gives a 14-digit OXXO code, a personal 18-digit CLABE and no reference for cards", async () => {
+    const oxxo = await gateway.instructions(PAYMENT_METHOD.OXXO_CASH, "account-1");
+    const clabe = await gateway.instructions(PAYMENT_METHOD.TRANSFER, "account-1");
+
+    expect(oxxo).toEqual({ method: PAYMENT_METHOD.OXXO_CASH, reference: "93123456789012" });
+    expect(clabe.reference).toMatch(/^\d{18}$/);
+    expect(await gateway.instructions(PAYMENT_METHOD.TRANSFER, "account-1")).toEqual(clabe);
+    expect((await gateway.instructions(PAYMENT_METHOD.TRANSFER, "account-2")).reference).not.toBe(clabe.reference);
+    expect(await gateway.instructions(PAYMENT_METHOD.DEBIT_CARD, "account-1")).toEqual({
+      method: PAYMENT_METHOD.DEBIT_CARD,
+      reference: null,
+    });
   });
 });

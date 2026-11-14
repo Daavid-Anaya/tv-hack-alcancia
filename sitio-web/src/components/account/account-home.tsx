@@ -83,9 +83,14 @@ export function AccountHome() {
         </div>
       </section>
 
-      <Link href="/enviar" className={buttonVariants({ size: "lg" })}>
-        Enviar dinero
-      </Link>
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/enviar" className={buttonVariants({ size: "lg" })}>
+          Enviar dinero
+        </Link>
+        <Link href="/aportar" className={buttonVariants({ size: "lg", variant: "outline" })}>
+          Ahorrar para mí
+        </Link>
+      </div>
 
       <section className="rounded-xl border border-border p-4">
         <p className="text-sm text-muted-foreground">Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}</p>

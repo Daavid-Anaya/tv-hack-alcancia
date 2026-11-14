@@ -1,3 +1,4 @@
+import type { ContributeDeps } from "@/application/contribute";
 import type { RegistrationDeps } from "@/application/registration";
 import type { SendMoneyDeps } from "@/application/send-money";
 import type { WhatsAppDeps } from "@/application/whatsapp";
@@ -5,6 +6,7 @@ import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-sto
 import { LocalStorageReceiverRepository } from "./local-storage-receiver-repository";
 import { SimulatedKyc } from "./simulated-kyc";
 import { SimulatedOtp } from "./simulated-otp";
+import { SimulatedPaymentGateway } from "./simulated-payment-gateway";
 import { SimulatedPricing } from "./simulated-pricing";
 
 /** Switches the presenter can flip during the demo. */
@@ -13,7 +15,7 @@ export interface DemoSettings {
   rejectNextIdentityCheck: boolean;
 }
 
-export interface DemoServices extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps {
+export interface DemoServices extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps {
   readonly settings: DemoSettings;
 }
 
@@ -63,6 +65,7 @@ export function getDemoServices(): DemoServices {
     accounts: new LocalStorageAccountRepository(storage),
     receivers: new LocalStorageReceiverRepository(storage),
     pricing: new SimulatedPricing(),
+    payments: new SimulatedPaymentGateway(),
     clock: { now: () => new Date() },
     ids: { next: () => crypto.randomUUID() },
   };
