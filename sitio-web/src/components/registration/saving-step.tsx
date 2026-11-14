@@ -145,7 +145,7 @@ export function SavingStep({ onComplete }: SavingStepProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className={cn(panelVariants(), "flex items-start gap-3 text-sm")}>
+            <label className={cn(panelVariants({ interactive: true }), "flex items-start gap-3 text-sm")}>
               <input
                 type="checkbox"
                 className="mt-0.5 size-5 shrink-0 accent-primary"

@@ -74,7 +74,7 @@ export function AccountHome() {
 
       <div className="grid gap-6 md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
         <div className="flex flex-col gap-6">
-          <section className={panelVariants({ size: "lg" })} aria-labelledby="balance-title">
+          <section className={panelVariants({ tone: "hero", size: "lg" })} aria-labelledby="balance-title">
             <p id="balance-title" className="text-sm text-muted-foreground">
               Saldo total
             </p>
@@ -115,7 +115,7 @@ export function AccountHome() {
             </p>
           </section>
 
-          <section className={panelVariants()}>
+          <section className={panelVariants({ tone: "subtle" })}>
             <p className="text-sm text-muted-foreground">Ahorro programado</p>
             {saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? (
               <p className="text-base">
@@ -129,7 +129,7 @@ export function AccountHome() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <section className={panelVariants()}>
+          <section className={panelVariants({ tone: "subtle" })}>
             <p className="text-sm text-muted-foreground">A quién le mandas</p>
             {account.recipients.length > 0 ? (
               <ul className="mt-1 flex flex-col gap-1">

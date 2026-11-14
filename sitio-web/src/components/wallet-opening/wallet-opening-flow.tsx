@@ -133,7 +133,7 @@ export function WalletOpeningFlow() {
               valor en pesos también cambia. Tu bolsa de emergencias no se invierte y la puedes sacar sin castigo.
             </p>
           </section>
-          <label className={cn(panelVariants(), "flex items-start gap-3 text-sm")}>
+          <label className={cn(panelVariants({ interactive: true }), "flex items-start gap-3 text-sm")}>
             <input
               type="checkbox"
               className="mt-0.5 size-5 shrink-0 accent-primary"
@@ -164,7 +164,7 @@ export function WalletOpeningFlow() {
             Cada vez que respondas “1 · Guardar” en WhatsApp, moveremos de tu tarjeta Spin a tu cartera solo lo que tú
             pidas. No hay cargos automáticos.
           </p>
-          <label className={cn(panelVariants(), "flex items-start gap-3 text-sm")}>
+          <label className={cn(panelVariants({ interactive: true }), "flex items-start gap-3 text-sm")}>
             <input
               type="checkbox"
               className="mt-0.5 size-5 shrink-0 accent-primary"

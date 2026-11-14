@@ -65,7 +65,7 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
       ) : null}
       {path ? <ProjectionChart path={path} /> : null}
 
-      <div className="text-sm text-muted-foreground">
+      <div className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground md:p-4">
         <p className="font-medium text-foreground">Supuestos de ejemplo, no son una promesa:</p>
         <ul className="mt-1 list-disc pl-5">
           <li>

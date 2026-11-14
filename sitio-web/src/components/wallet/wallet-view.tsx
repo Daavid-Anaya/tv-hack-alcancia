@@ -92,7 +92,10 @@ export function WalletView() {
     <div className="flex flex-col gap-6 lg:gap-8">
       <h1 className="text-2xl font-normal tracking-tight md:text-3xl">Mi cartera</h1>
 
-      <section className={cn(panelVariants({ size: "lg" }), "flex flex-col gap-4 lg:p-8")} aria-label="Saldos">
+      <section
+        className={cn(panelVariants({ tone: "hero", size: "lg" }), "flex flex-col gap-4 lg:p-8")}
+        aria-label="Saldos"
+      >
         <div className="grid grid-cols-2 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-end">
           <div className="col-span-2 md:col-span-1">
             <Balance label="Saldo total" balance={overview.total} large />
@@ -141,7 +144,7 @@ export function WalletView() {
           <p className="text-sm text-muted-foreground">Esta bolsa no se invierte y la puedes sacar sin castigo.</p>
         </section>
 
-        <section className={cn(panelVariants(), "flex flex-col gap-2")} aria-labelledby="cost-title">
+        <section className={cn(panelVariants({ tone: "subtle" }), "flex flex-col gap-2")} aria-labelledby="cost-title">
           <h2 id="cost-title" className="font-medium">
             Costo y custodia
           </h2>
