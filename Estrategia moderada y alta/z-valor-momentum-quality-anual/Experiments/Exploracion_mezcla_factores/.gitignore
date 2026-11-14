@@ -1,0 +1,6 @@
+/Portfolio/
+/Backtest/
+/Diagnosticos/
+*.log
+*.lock
+__pycache__/
