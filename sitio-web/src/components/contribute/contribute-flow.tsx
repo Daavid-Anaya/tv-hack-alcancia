@@ -162,7 +162,12 @@ export function ContributeFlow() {
         <form onSubmit={submitAmount} className="flex flex-col gap-6" noValidate>
           <div className="flex flex-col gap-2">
             <h1 className="text-2xl font-normal tracking-tight">Ahorrar para mí</h1>
-            <p className="text-muted-foreground">Desde $50 pesos, cuando puedas.</p>
+            <p className="text-muted-foreground">
+              Desde $50 pesos, cuando puedas. ¿Prefieres que sea automático?{" "}
+              <Link href="/ahorro-programado" className="font-medium text-primary underline-offset-4 hover:underline">
+                Ahorro programado
+              </Link>
+            </p>
           </div>
           <div className="grid grid-cols-4 gap-2">
             {QUICK_AMOUNTS.map((quick) => (

@@ -1,6 +1,7 @@
 import type { ChangeStrategyDeps } from "@/application/change-strategy";
 import type { ContributeDeps } from "@/application/contribute";
 import type { RegistrationDeps } from "@/application/registration";
+import { processScheduledCharges, type ScheduledSavingDeps } from "@/application/scheduled-saving";
 import type { SendMoneyDeps } from "@/application/send-money";
 import type { WalletDeps } from "@/application/wallet";
 import type { WhatsAppDeps } from "@/application/whatsapp";
@@ -21,7 +22,15 @@ export interface DemoSettings {
 }
 
 export interface DemoServices
-  extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps, WithdrawDeps, WalletDeps, ChangeStrategyDeps {
+  extends
+    RegistrationDeps,
+    SendMoneyDeps,
+    WhatsAppDeps,
+    ContributeDeps,
+    WithdrawDeps,
+    WalletDeps,
+    ChangeStrategyDeps,
+    ScheduledSavingDeps {
   readonly settings: DemoSettings;
   /** The same clock as `clock`, with the presenter's controls. */
   readonly demoClock: DemoClock;
@@ -90,9 +99,22 @@ export async function resetDemo(): Promise<void> {
   await Promise.all([accounts.clear(), receivers.clear()]);
 }
 
-/** "Adelantar días (demo)": moves the demo clock and processes withdrawals whose wait is over (RN-16). */
-export async function advanceDemoDays(days: number): Promise<void> {
+/** Everything the clock makes due: long-term withdrawals after their wait (RN-16) and scheduled charges (F9). */
+export async function settleDueOperations(): Promise<void> {
   const demo = getDemoServices();
-  demo.demoClock.advanceDays(days);
   await settleWithdrawals(demo);
+  await processScheduledCharges(demo);
+}
+
+/** "Adelantar días (demo)": moves the demo clock and processes whatever became due. */
+export async function advanceDemoDays(days: number): Promise<void> {
+  getDemoServices().demoClock.advanceDays(days);
+  await settleDueOperations();
+}
+
+/** "Adelantar al próximo cargo (demo)": jumps to the day of the next scheduled charge (F9). */
+export async function advanceToNextCharge(nextChargeAt: string): Promise<void> {
+  const { demoClock } = getDemoServices();
+  const days = Math.ceil((new Date(nextChargeAt).getTime() - demoClock.now().getTime()) / 86_400_000);
+  await advanceDemoDays(Math.max(days, 0));
 }

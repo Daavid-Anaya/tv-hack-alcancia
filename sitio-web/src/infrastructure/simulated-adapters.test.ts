@@ -148,6 +148,27 @@ describe("LocalStorageAccountRepository", () => {
 
     expect(await new LocalStorageAccountRepository(storage).load()).toEqual({ ...account, strategyChanges: [] });
   });
+
+  it("gives a scheduled saving saved before charge dates existed its next charge (version 5)", async () => {
+    const storage = memoryStorage();
+    const oldSaving = {
+      amount: { cents: 2_500, currency: "USD" },
+      frequency: "biweekly",
+      chargeAccount: "Tarjeta terminación 4242",
+      authorizedAt: "2026-11-13T12:00:00.000Z",
+      status: "active",
+    };
+    storage.setItem(
+      LocalStorageAccountRepository.KEY,
+      JSON.stringify({ version: 5, account: { ...account, scheduledSaving: oldSaving } }),
+    );
+
+    expect((await new LocalStorageAccountRepository(storage).load())?.scheduledSaving).toEqual({
+      ...oldSaving,
+      nextChargeAt: "2026-11-27T12:00:00.000Z",
+      charges: [],
+    });
+  });
 });
 
 describe("DemoClock", () => {

@@ -8,13 +8,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { Account } from "@/domain/account";
 import { pocketBalance, totalBalance } from "@/domain/ledger";
 import { POCKET } from "@/domain/pocket";
-import { SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
+import { SCHEDULED_SAVING_STATUS, upcomingCharge } from "@/domain/scheduled-saving";
 import { getStrategy } from "@/domain/strategy";
-import { getDemoServices, resetDemo } from "@/infrastructure/demo-container";
-import { formatMoney, maskPhone } from "@/lib/format";
+import { getDemoServices, resetDemo, settleDueOperations } from "@/infrastructure/demo-container";
+import { formatDateTime, formatMoney, maskPhone } from "@/lib/format";
 import { FREQUENCY_LABEL, PAYOUT_METHOD_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
-import { PiggyBank, Send } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { BellRing, PiggyBank, Send } from "lucide-react";
 import { PocketSplit } from "@/components/pocket-split";
 
 type LoadState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
@@ -26,8 +27,9 @@ export function AccountHome() {
 
   useEffect(() => {
     let active = true;
-    void getDemoServices()
-      .accounts.load()
+    // F9 and RN-16: whatever the clock made due is processed before showing the account.
+    void settleDueOperations()
+      .then(() => getDemoServices().accounts.load())
       .then((account) => {
         if (active) setState({ status: "ready", account });
       });
@@ -60,6 +62,7 @@ export function AccountHome() {
 
   const strategy = getStrategy(account.strategyId);
   const saving = account.scheduledSaving;
+  const upcoming = saving ? upcomingCharge(saving, getDemoServices().clock.now()) : null;
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
@@ -117,14 +120,37 @@ export function AccountHome() {
 
           <section className={panelVariants({ tone: "subtle" })}>
             <p className="text-sm text-muted-foreground">Ahorro programado</p>
-            {saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? (
+            {saving && saving.status !== SCHEDULED_SAVING_STATUS.CANCELLED ? (
               <p className="text-base">
                 <strong>{formatMoney(saving.amount)}</strong> {FREQUENCY_LABEL[saving.frequency].toLowerCase()} ·{" "}
                 {saving.chargeAccount}
+                {saving.status === SCHEDULED_SAVING_STATUS.PAUSED ? " · en pausa" : ""}
               </p>
             ) : (
               <p className="text-base">No activado</p>
             )}
+            {upcoming ? (
+              <p
+                className={cn(
+                  "mt-1 text-sm",
+                  upcoming.noticeSent ? "flex items-start gap-1.5" : "text-muted-foreground",
+                )}
+              >
+                {upcoming.noticeSent ? <BellRing className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> : null}
+                <span>
+                  {upcoming.noticeSent ? "Aviso: " : "Próximo cargo: "}
+                  {formatMoney(upcoming.amount)} el {formatDateTime(upcoming.date)}
+                </span>
+              </p>
+            ) : null}
+            <Link
+              href="/ahorro-programado"
+              className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {saving && saving.status !== SCHEDULED_SAVING_STATUS.CANCELLED
+                ? "Pausar, cambiar o cancelar"
+                : "Activar mi ahorro programado"}
+            </Link>
           </section>
         </div>
 

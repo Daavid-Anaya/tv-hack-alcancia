@@ -37,6 +37,8 @@ function juan(): Account {
       chargeAccount: "Tarjeta terminación 4242",
       authorizedAt: opened,
       status: SCHEDULED_SAVING_STATUS.ACTIVE,
+      nextChargeAt: "2026-11-15T12:00:00.000Z",
+      charges: [],
     },
     recipients: [],
     createdAt: opened,

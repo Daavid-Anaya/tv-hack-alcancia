@@ -6,14 +6,13 @@ import { MoneyAmount } from "@/components/money-amount";
 import { ProjectionRange } from "@/components/projection-range";
 import { buttonVariants } from "@/components/ui/button";
 import { getWalletOverview, type DualBalance, type WalletOverview } from "@/application/wallet";
-import { settleWithdrawals } from "@/application/withdraw";
 import { PendingWithdrawals } from "@/components/withdraw/pending-withdrawals";
 import { WITHDRAWAL_STATUS } from "@/domain/withdrawal";
 import { MOVEMENT_KIND, type Movement } from "@/domain/ledger";
 import { subtractMoney } from "@/domain/money";
 import { DEFAULT_EMERGENCY_GOAL, EMERGENCY_SHARE_PERCENT, POCKET, needsReplenishment } from "@/domain/pocket";
 import { FUND_ANNUAL_FEE_PERCENT } from "@/domain/projection";
-import { getDemoServices } from "@/infrastructure/demo-container";
+import { getDemoServices, settleDueOperations } from "@/infrastructure/demo-container";
 import { formatDateTime, formatMoney, formatPercent, formatRate } from "@/lib/format";
 import { POCKET_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
@@ -73,8 +72,8 @@ export function WalletView() {
 
   useEffect(() => {
     let active = true;
-    // RN-16: withdrawals whose wait is over leave the wallet before showing it.
-    void settleWithdrawals(getDemoServices())
+    // RN-16 and F9: due withdrawals and scheduled charges are processed before showing the wallet.
+    void settleDueOperations()
       .then(() => getWalletOverview(getDemoServices()))
       .then((overview) => {
         if (active) setLoad({ status: "ready", overview });

@@ -33,6 +33,8 @@ describe("RF-10 / RN-01 scheduled saving", () => {
       chargeAccount: card,
       authorizedAt: at,
       status: SCHEDULED_SAVING_STATUS.ACTIVE,
+      nextChargeAt: "2026-11-27T12:00:00.000Z",
+      charges: [],
     });
   });
 

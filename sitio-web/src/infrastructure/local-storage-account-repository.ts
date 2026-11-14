@@ -1,5 +1,6 @@
 import type { AccountRepository } from "@/application/ports/account-repository";
 import type { Account } from "@/domain/account";
+import { nextChargeDate, type SavingFrequency } from "@/domain/scheduled-saving";
 
 /** The subset of the Web Storage API this adapter needs. */
 export interface KeyValueStorage {
@@ -13,7 +14,7 @@ interface StoredAccount {
   readonly account: Account;
 }
 
-const STORAGE_VERSION = 5;
+const STORAGE_VERSION = 6;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -32,6 +33,16 @@ const UPGRADES: Record<number, (account: Record<string, unknown>) => Record<stri
   3: (account) => ({ ...account, withdrawals: [] }),
   // Version 4 was saved before strategy changes (F7) were recorded.
   4: (account) => ({ ...account, strategyChanges: [] }),
+  // Version 5 kept the scheduled saving without its charge dates (F9).
+  5: (account) => {
+    const saving = account.scheduledSaving;
+    if (!isRecord(saving)) return account;
+    const frequency = saving.frequency as SavingFrequency;
+    return {
+      ...account,
+      scheduledSaving: { ...saving, nextChargeAt: nextChargeDate(String(saving.authorizedAt), frequency), charges: [] },
+    };
+  },
 };
 
 function readAccount(value: unknown): Account | null {

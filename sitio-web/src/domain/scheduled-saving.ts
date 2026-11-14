@@ -1,3 +1,4 @@
+import { previewContribution, recordContribution, type Account } from "./account";
 import { money, usd, type Money } from "./money";
 
 export const SAVING_FREQUENCY = {
@@ -30,12 +31,26 @@ export interface ChargeAuthorization {
   readonly authorizedAt: string;
 }
 
+/** F9 step 5: one recurring charge and how it was split between the pockets (RN-03). */
+export interface ScheduledCharge {
+  readonly id: string;
+  readonly amount: Money;
+  /** ISO-8601 timestamp. */
+  readonly chargedAt: string;
+  readonly emergency: Money;
+  readonly longTerm: Money;
+}
+
 export interface ScheduledSaving {
   readonly amount: Money;
   readonly frequency: SavingFrequency;
   readonly chargeAccount: string;
+  /** ISO-8601 timestamp of the latest express authorization (RN-01, RNF-07). */
   readonly authorizedAt: string;
   readonly status: ScheduledSavingStatus;
+  /** ISO-8601 timestamp of the next scheduled charge; it keeps moving while paused. */
+  readonly nextChargeAt: string;
+  readonly charges: readonly ScheduledCharge[];
 }
 
 /** CF-01 is undefined in the SRS; demo assumption: $25 USD every two weeks. */
@@ -73,6 +88,8 @@ export function activateScheduledSaving(
     chargeAccount,
     authorizedAt: authorization.authorizedAt,
     status: SCHEDULED_SAVING_STATUS.ACTIVE,
+    nextChargeAt: nextChargeDate(authorization.authorizedAt, proposal.frequency),
+    charges: [],
   };
 }
 
@@ -85,4 +102,118 @@ const CHARGES_PER_YEAR: Record<SavingFrequency, number> = {
 /** Dollars a scheduled saving adds in one year, used by the projection (RF-08). */
 export function annualSavingAmount(saving: Pick<ScheduledSaving, "amount" | "frequency">): Money {
   return money(saving.amount.cents * CHARGES_PER_YEAR[saving.frequency], saving.amount.currency);
+}
+
+const DAY_MS = 86_400_000;
+const FREQUENCY_DAYS: Partial<Record<SavingFrequency, number>> = {
+  [SAVING_FREQUENCY.WEEKLY]: 7,
+  [SAVING_FREQUENCY.BIWEEKLY]: 14,
+};
+
+/** The charge after `fromIso`: a week, two weeks or a calendar month later (the 31st becomes the month's last day). */
+export function nextChargeDate(fromIso: string, frequency: SavingFrequency): string {
+  const from = new Date(fromIso);
+  const days = FREQUENCY_DAYS[frequency];
+  if (days !== undefined) return new Date(from.getTime() + days * DAY_MS).toISOString();
+  const next = new Date(from);
+  next.setUTCDate(1);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();
+  next.setUTCDate(Math.min(from.getUTCDate(), lastDay));
+  return next.toISOString();
+}
+
+/** Demo assumption: the PRD asks for a notice before each charge without saying how long before. */
+export const NOTICE_DAYS_BEFORE_CHARGE = 2;
+
+export interface UpcomingCharge {
+  readonly amount: Money;
+  readonly date: string;
+  /** F9 step 4: the notice with amount and date already went out, and the holder can still pause. */
+  readonly noticeSent: boolean;
+}
+
+export function upcomingCharge(saving: ScheduledSaving, now: Date): UpcomingCharge | null {
+  if (saving.status !== SCHEDULED_SAVING_STATUS.ACTIVE) return null;
+  const noticeAt = new Date(saving.nextChargeAt).getTime() - NOTICE_DAYS_BEFORE_CHARGE * DAY_MS;
+  return { amount: saving.amount, date: saving.nextChargeAt, noticeSent: now.getTime() >= noticeAt };
+}
+
+/** Guards against a runaway loop if the clock jumps years ahead. */
+const MAX_CHARGES_PER_SETTLEMENT = 520;
+
+/**
+ * F9 step 5: charges every date that is due, each split between the pockets (RN-03).
+ * While paused the dates pass without a charge; a cancelled saving never charges.
+ */
+export function settleScheduledCharges(account: Account, now: Date, nextId: () => string): Account {
+  let current = account;
+  for (let i = 0; i < MAX_CHARGES_PER_SETTLEMENT; i++) {
+    const saving = current.scheduledSaving;
+    if (!saving || saving.status === SCHEDULED_SAVING_STATUS.CANCELLED) return current;
+    if (new Date(saving.nextChargeAt).getTime() > now.getTime()) return current;
+
+    const nextChargeAt = nextChargeDate(saving.nextChargeAt, saving.frequency);
+    if (saving.status === SCHEDULED_SAVING_STATUS.PAUSED) {
+      current = { ...current, scheduledSaving: { ...saving, nextChargeAt } };
+      continue;
+    }
+    const id = nextId();
+    const allocation = previewContribution(current, saving.amount);
+    const charged = recordContribution(current, { amount: saving.amount, nextId, occurredAt: saving.nextChargeAt });
+    const charge: ScheduledCharge = {
+      id,
+      amount: saving.amount,
+      chargedAt: saving.nextChargeAt,
+      emergency: allocation.emergency,
+      longTerm: allocation.longTerm,
+    };
+    current = { ...charged, scheduledSaving: { ...saving, nextChargeAt, charges: [...saving.charges, charge] } };
+  }
+  return current;
+}
+
+export class InvalidScheduledSavingChangeError extends Error {
+  constructor(reason: string) {
+    super(`Scheduled saving cannot be changed: ${reason}`);
+    this.name = "InvalidScheduledSavingChangeError";
+  }
+}
+
+function requireNotCancelled(saving: ScheduledSaving): void {
+  if (saving.status === SCHEDULED_SAVING_STATUS.CANCELLED) {
+    throw new InvalidScheduledSavingChangeError("it is cancelled; activate a new one instead");
+  }
+}
+
+/** F9 steps 4 and 6: pause with one tap; nothing is charged until it is resumed. */
+export function pauseScheduledSaving(saving: ScheduledSaving): ScheduledSaving {
+  requireNotCancelled(saving);
+  return { ...saving, status: SCHEDULED_SAVING_STATUS.PAUSED };
+}
+
+export function resumeScheduledSaving(saving: ScheduledSaving): ScheduledSaving {
+  requireNotCancelled(saving);
+  return { ...saving, status: SCHEDULED_SAVING_STATUS.ACTIVE };
+}
+
+export function cancelScheduledSaving(saving: ScheduledSaving): ScheduledSaving {
+  return { ...saving, status: SCHEDULED_SAVING_STATUS.CANCELLED };
+}
+
+/** F9 step 6 (RN-01): a new amount or frequency is a new recurring charge, so it needs express authorization again. */
+export function changeScheduledSaving(
+  saving: ScheduledSaving,
+  proposal: ScheduledSavingProposal,
+  authorization: Pick<ChargeAuthorization, "expressConsent" | "authorizedAt">,
+): ScheduledSaving {
+  requireNotCancelled(saving);
+  if (!authorization.expressConsent) throw new InvalidScheduledSavingChangeError("express consent is required");
+  if (proposal.amount.cents <= 0) throw new InvalidScheduledSavingChangeError("the amount must be positive");
+  return {
+    ...saving,
+    amount: proposal.amount,
+    frequency: proposal.frequency,
+    authorizedAt: authorization.authorizedAt,
+  };
 }
