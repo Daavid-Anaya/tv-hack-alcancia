@@ -63,7 +63,7 @@ export function RecipientStep({
   return (
     <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">¿A quién le mandas dinero?</h1>
+        <h1 className="text-2xl font-normal tracking-tight">¿A quién le mandas dinero?</h1>
         <p className="text-muted-foreground">Agrega a tu familiar en México. Le avisaremos por WhatsApp cada envío.</p>
       </div>
 

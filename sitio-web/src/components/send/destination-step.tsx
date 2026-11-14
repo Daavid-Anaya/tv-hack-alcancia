@@ -13,7 +13,8 @@ import { PAYOUT_METHOD_LABEL } from "@/lib/labels";
 
 const OWN_WALLET = "own-wallet";
 
-export type DestinationChoice = { readonly kind: "recipient"; readonly recipient: Recipient } | { readonly kind: "own_wallet" };
+export type DestinationChoice =
+  { readonly kind: "recipient"; readonly recipient: Recipient } | { readonly kind: "own_wallet" };
 
 interface DestinationStepProps {
   readonly amount: Money;
@@ -65,7 +66,7 @@ export function DestinationStep({ amount, recipients, onSelect, onAddRecipient, 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">¿A dónde van los {formatMoney(amount)}?</h1>
+        <h1 className="text-2xl font-normal tracking-tight">¿A dónde van los {formatMoney(amount)}?</h1>
         <p className="text-muted-foreground">Elige un solo destino para este envío.</p>
       </div>
 

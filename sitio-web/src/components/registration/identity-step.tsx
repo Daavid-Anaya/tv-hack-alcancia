@@ -43,9 +43,12 @@ export function IdentityStep({
   const [askedForHelp, setAskedForHelp] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  useEffect(() => () => {
-    if (timer.current) clearInterval(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    [],
+  );
 
   const recordSelfie = () => {
     let remaining = SELFIE_SECONDS;
@@ -90,7 +93,7 @@ export function IdentityStep({
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold">No pudimos verificarte</h1>
+          <h1 className="text-2xl font-normal tracking-tight">No pudimos verificarte</h1>
           <p role="alert" className="text-muted-foreground">
             {KYC_REJECTION_MESSAGE[rejection]}
           </p>
@@ -118,7 +121,7 @@ export function IdentityStep({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Verifica tu identidad</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Verifica tu identidad</h1>
         <p className="text-muted-foreground">{subtitle}</p>
       </div>
 

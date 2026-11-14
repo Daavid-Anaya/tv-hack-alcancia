@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { MoneyAmount } from "@/components/money-amount";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Account } from "@/domain/account";
 import { pocketBalance, totalBalance } from "@/domain/ledger";
@@ -45,7 +46,7 @@ export function AccountHome() {
   if (!account) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">Todavía no tienes cuenta</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Todavía no tienes cuenta</h1>
         <p className="text-muted-foreground">Regístrate en unos minutos con tu celular y tu identificación mexicana.</p>
         <Link href="/registro" className={buttonVariants()}>
           Empezar a ahorrar
@@ -61,7 +62,7 @@ export function AccountHome() {
     <div className="flex flex-col gap-6 lg:gap-8">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">Tu cuenta · {maskPhone(account.phone)}</p>
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-normal tracking-tight">
           {account.identity.holderName
             ? `¡Hola, ${account.identity.holderName.split(" ")[0]}!`
             : "¡Bienvenido a Alcancía!"}
@@ -70,24 +71,26 @@ export function AccountHome() {
 
       <div className="grid gap-6 md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
         <div className="flex flex-col gap-6">
-          <section className="rounded-xl bg-primary p-5 text-primary-foreground" aria-labelledby="balance-title">
-            <p id="balance-title" className="text-sm opacity-80">
+          <section className="rounded-xl border border-border bg-card p-5 md:p-6" aria-labelledby="balance-title">
+            <p id="balance-title" className="text-sm text-muted-foreground">
               Saldo total
             </p>
-            <p className="text-3xl font-semibold lg:text-4xl">{formatMoney(totalBalance(account.ledger))}</p>
+            <p className="text-4xl font-normal tracking-tight lg:text-5xl">
+              <MoneyAmount amount={totalBalance(account.ledger)} />
+            </p>
             <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
               <div>
-                <p className="opacity-80">Emergencias</p>
+                <p className="text-muted-foreground">Emergencias</p>
                 <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.EMERGENCY))}</p>
               </div>
               <div>
-                <p className="opacity-80">Largo plazo</p>
+                <p className="text-muted-foreground">Largo plazo</p>
                 <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.LONG_TERM))}</p>
               </div>
             </div>
             <Link
               href="/cartera"
-              className="mt-4 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               Ver mi cartera
             </Link>
@@ -106,7 +109,7 @@ export function AccountHome() {
             <p className="text-sm text-muted-foreground">
               Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}
             </p>
-            <p className="text-lg font-semibold">
+            <p className="text-lg font-medium">
               {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
             </p>
           </section>

@@ -33,7 +33,12 @@ type PocketChoice = Pocket | typeof SPLIT;
 type FlowState =
   | { readonly step: "amount" }
   | { readonly step: "how"; readonly amount: Money }
-  | { readonly step: "review"; readonly quote: DepositQuote; readonly pocket: Pocket | null; readonly split: PocketAllocation }
+  | {
+      readonly step: "review";
+      readonly quote: DepositQuote;
+      readonly pocket: Pocket | null;
+      readonly split: PocketAllocation;
+    }
   | {
       readonly step: "pay";
       readonly quote: DepositQuote;
@@ -85,7 +90,7 @@ export function ContributeFlow() {
   if (!account) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">Primero abre tu cuenta</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Primero abre tu cuenta</h1>
         <p className="text-muted-foreground">Para ahorrar necesitas verificar tu identidad. Toma unos minutos.</p>
         <Link href="/registro" className={buttonVariants()}>
           Empezar a ahorrar
@@ -152,7 +157,7 @@ export function ContributeFlow() {
       {flow.step === "amount" ? (
         <form onSubmit={submitAmount} className="flex flex-col gap-6" noValidate>
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-semibold">Ahorrar para mí</h1>
+            <h1 className="text-2xl font-normal tracking-tight">Ahorrar para mí</h1>
             <p className="text-muted-foreground">Desde $50 pesos, cuando puedas.</p>
           </div>
           <div className="grid grid-cols-4 gap-2">
@@ -189,7 +194,7 @@ export function ContributeFlow() {
 
       {flow.step === "how" ? (
         <div className="flex flex-col gap-6">
-          <h1 className="text-2xl font-semibold">Ahorras {formatMoney(flow.amount)}</h1>
+          <h1 className="text-2xl font-normal tracking-tight">Ahorras {formatMoney(flow.amount)}</h1>
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-2 text-sm font-medium">¿Cómo pagas?</legend>
             {PAYMENT_METHODS.map((option) => (
@@ -222,7 +227,11 @@ export function ContributeFlow() {
                 checked={pocket === option}
                 onChange={() => setPocket(option)}
                 title={`Todo a ${POCKET_LABEL[option].toLowerCase()}`}
-                hint={option === POCKET.EMERGENCY ? "No se invierte; lo sacas cuando lo necesites." : "Se invierte para tu retiro."}
+                hint={
+                  option === POCKET.EMERGENCY
+                    ? "No se invierte; lo sacas cuando lo necesites."
+                    : "Se invierte para tu retiro."
+                }
               />
             ))}
           </fieldset>
@@ -240,7 +249,7 @@ export function ContributeFlow() {
       {flow.step === "review" ? (
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h1 className="text-2xl font-semibold">Revisa antes de pagar</h1>
+            <h1 className="text-2xl font-normal tracking-tight">Revisa antes de pagar</h1>
             <p className="text-muted-foreground">{PAYMENT_METHOD_LABEL[flow.quote.method]}</p>
           </div>
           <MoneyBreakdown
@@ -252,7 +261,10 @@ export function ContributeFlow() {
               { label: "Comisión de Alcancía", value: formatMoney(mxn(0)) },
               { label: "Pagas en total", value: formatMoney(flow.quote.totalToPay) },
               { label: "Tipo de cambio aplicado", value: formatRate(flow.quote.exchange.appliedRate) },
-              { label: "Tipo de cambio de referencia (FIX de Banxico)", value: formatRate(flow.quote.exchange.referenceRate) },
+              {
+                label: "Tipo de cambio de referencia (FIX de Banxico)",
+                value: formatRate(flow.quote.exchange.referenceRate),
+              },
               { label: "Margen cambiario", value: formatMoney(flow.quote.exchange.margin) },
               { label: "Llega a tu cartera", value: formatMoney(flow.quote.exchange.target), emphasis: true },
             ]}
@@ -260,7 +272,9 @@ export function ContributeFlow() {
           <p className="text-sm text-muted-foreground">
             Emergencias {formatMoney(flow.split.emergency)} · Largo plazo {formatMoney(flow.split.longTerm)}
           </p>
-          <p className="text-xs text-muted-foreground">Demo: comisión de OXXO y tipos de cambio son cifras de ejemplo.</p>
+          <p className="text-xs text-muted-foreground">
+            Demo: comisión de OXXO y tipos de cambio son cifras de ejemplo.
+          </p>
           <div className="flex flex-col gap-2">
             <Button onClick={() => void getInstructions(flow.quote, flow.pocket)} disabled={isWorking}>
               {flow.quote.method === PAYMENT_METHOD.OXXO_CASH
@@ -280,7 +294,7 @@ export function ContributeFlow() {
         <div className="flex flex-col gap-6">
           {flow.instructions.reference ? (
             <>
-              <h1 className="text-2xl font-semibold">
+              <h1 className="text-2xl font-normal tracking-tight">
                 {flow.quote.method === PAYMENT_METHOD.OXXO_CASH ? "Tu código de OXXO" : "Tu CLABE personal"}
               </h1>
               <p className="rounded-xl border border-primary/40 bg-primary/5 p-4 text-center font-mono text-2xl tracking-wider">
@@ -294,13 +308,17 @@ export function ContributeFlow() {
               <p className="text-sm text-muted-foreground">
                 Alcancía nunca te pedirá que deposites a otra persona ni a otra cuenta.
               </p>
-              <Button variant="outline" onClick={() => void paymentArrived(flow.quote, flow.pocket)} disabled={isWorking}>
+              <Button
+                variant="outline"
+                onClick={() => void paymentArrived(flow.quote, flow.pocket)}
+                disabled={isWorking}
+              >
                 Modo demo: simular que llegó el pago
               </Button>
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-semibold">Paga {formatMoney(flow.quote.totalToPay)}</h1>
+              <h1 className="text-2xl font-normal tracking-tight">Paga {formatMoney(flow.quote.totalToPay)}</h1>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="contributionCard">Últimos 4 números de tu tarjeta de débito</Label>
                 <Input
@@ -328,7 +346,7 @@ export function ContributeFlow() {
             <p className="text-4xl" aria-hidden>
               ✓
             </p>
-            <h1 className="text-2xl font-semibold">¡Recibimos tu pago!</h1>
+            <h1 className="text-2xl font-normal tracking-tight">¡Recibimos tu pago!</h1>
             <p className="text-muted-foreground">
               {formatDateTime(flow.at)} · {PAYMENT_METHOD_LABEL[flow.quote.method]}
             </p>

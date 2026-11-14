@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { MoneyAmount } from "@/components/money-amount";
 import { ProjectionRange } from "@/components/projection-range";
 import { buttonVariants } from "@/components/ui/button";
 import { getWalletOverview, type DualBalance, type WalletOverview } from "@/application/wallet";
@@ -31,9 +32,11 @@ function Balance({
 }) {
   return (
     <div>
-      <p className="text-sm opacity-80">{label}</p>
-      <p className={large ? "text-3xl font-semibold" : "text-lg font-semibold"}>{formatMoney(balance.usd)}</p>
-      <p className="text-sm opacity-80">≈ {formatMoney(balance.mxn)}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className={large ? "text-4xl tracking-tight md:text-5xl" : "text-2xl tracking-tight"}>
+        <MoneyAmount amount={balance.usd} />
+      </p>
+      <p className="text-sm text-muted-foreground">≈ {formatMoney(balance.mxn)}</p>
     </div>
   );
 }
@@ -63,7 +66,7 @@ export function WalletView() {
   if (!overview) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">Todavía no tienes cartera</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Todavía no tienes cartera</h1>
         <Link href="/registro" className={buttonVariants()}>
           Empezar a ahorrar
         </Link>
@@ -77,10 +80,10 @@ export function WalletView() {
 
   return (
     <div className="flex flex-col gap-6 lg:gap-8">
-      <h1 className="text-2xl font-semibold md:text-3xl">Mi cartera</h1>
+      <h1 className="text-2xl font-normal tracking-tight md:text-3xl">Mi cartera</h1>
 
       <section
-        className="flex flex-col gap-4 rounded-xl bg-primary p-5 text-primary-foreground md:p-6 lg:p-8"
+        className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 md:p-6 lg:p-8"
         aria-label="Saldos"
       >
         <div className="grid grid-cols-2 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-end">
@@ -90,7 +93,7 @@ export function WalletView() {
           <Balance label="Emergencias" balance={overview.emergency} />
           <Balance label="Largo plazo" balance={overview.longTerm} />
         </div>
-        <p className="text-xs opacity-80">
+        <p className="text-xs text-muted-foreground">
           Pesos al tipo de cambio de referencia (FIX) de hoy: {formatRate(overview.referenceRate)}. Cifra de ejemplo en
           la demo.
         </p>
@@ -110,7 +113,7 @@ export function WalletView() {
           className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
           aria-labelledby="goal-title"
         >
-          <h2 id="goal-title" className="font-semibold">
+          <h2 id="goal-title" className="font-medium">
             Meta de emergencias
           </h2>
           <div
@@ -136,7 +139,7 @@ export function WalletView() {
           className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
           aria-labelledby="cost-title"
         >
-          <h2 id="cost-title" className="font-semibold">
+          <h2 id="cost-title" className="font-medium">
             Costo y custodia
           </h2>
           <p>
@@ -159,7 +162,7 @@ export function WalletView() {
             <p className="text-sm text-muted-foreground">
               Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}
             </p>
-            <h2 id="strategy-title" className="text-lg font-semibold">
+            <h2 id="strategy-title" className="text-lg font-medium">
               {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
             </h2>
           </div>
@@ -191,7 +194,7 @@ export function WalletView() {
           className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
           aria-labelledby="history-title"
         >
-          <h2 id="history-title" className="font-semibold">
+          <h2 id="history-title" className="font-medium">
             Movimientos
           </h2>
           {overview.movements.length > 0 ? (
@@ -203,8 +206,10 @@ export function WalletView() {
                     <span className="block text-sm text-muted-foreground">{formatDateTime(movement.occurredAt)}</span>
                   </span>
                   <span className="text-right">
-                    {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "+" : "−"}
-                    {formatMoney(movement.total)}
+                    <span className={movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "text-positive" : undefined}>
+                      {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "+" : "−"}
+                      {formatMoney(movement.total)}
+                    </span>
                     <span className="block text-xs text-muted-foreground">
                       Emerg. {formatMoney(movement.emergency)} · L. plazo {formatMoney(movement.longTerm)}
                     </span>

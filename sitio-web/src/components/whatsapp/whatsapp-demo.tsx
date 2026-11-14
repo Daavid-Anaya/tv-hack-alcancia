@@ -42,7 +42,7 @@ export function WhatsAppDemo() {
   if (!state) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">Todavía no hay mensajes</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Todavía no hay mensajes</h1>
         <p className="text-muted-foreground">
           Primero Juan tiene que registrarse, agregar a su familiar y enviarle dinero.
         </p>
@@ -74,7 +74,7 @@ export function WhatsAppDemo() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">Así lo ve en su celular</p>
-        <h1 className="text-2xl font-semibold md:text-3xl">WhatsApp de {receiver.name}</h1>
+        <h1 className="text-2xl font-normal tracking-tight md:text-3xl">WhatsApp de {receiver.name}</h1>
       </div>
 
       <div className="mx-auto grid w-full max-w-md gap-6 md:max-w-2xl lg:max-w-none lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
@@ -83,10 +83,7 @@ export function WhatsAppDemo() {
           aria-label={`Conversación de WhatsApp de ${receiver.name}`}
         >
           <header className="flex items-center gap-3 bg-emerald-700 px-4 py-3 text-white">
-            <span
-              className="flex size-9 items-center justify-center rounded-full bg-white/20 font-semibold"
-              aria-hidden
-            >
+            <span className="flex size-9 items-center justify-center rounded-full bg-white/20 font-medium" aria-hidden>
               A
             </span>
             <span className="flex flex-col">

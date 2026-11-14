@@ -49,9 +49,12 @@ export function StoreTerminal({ receiverName, cardBalance, cardBlocked, onCashOu
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-dashed border-border p-4" aria-labelledby="store-title">
+    <section
+      className="flex flex-col gap-4 rounded-xl border border-dashed border-border p-4"
+      aria-labelledby="store-title"
+    >
       <div className="flex flex-col gap-1">
-        <h2 id="store-title" className="text-lg font-semibold">
+        <h2 id="store-title" className="text-lg font-medium">
           Simulación: {receiverName} en el OXXO
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -63,7 +66,13 @@ export function StoreTerminal({ receiverName, cardBalance, cardBlocked, onCashOu
       <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3" noValidate>
         <div className="flex flex-col gap-2">
           <Label htmlFor="cashOutAmount">¿Cuánto quiere sacar? (pesos)</Label>
-          <Input id="cashOutAmount" inputMode="decimal" placeholder="1000" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Input
+            id="cashOutAmount"
+            inputMode="decimal"
+            placeholder="1000"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="pin">NIP en la terminal</Label>
@@ -77,7 +86,9 @@ export function StoreTerminal({ receiverName, cardBalance, cardBlocked, onCashOu
             onChange={(e) => setPin(e.target.value)}
             className="w-32 font-mono tracking-widest"
           />
-          <p className="text-xs text-muted-foreground">El NIP solo se escribe en la terminal. Nadie de Alcancía te lo pedirá.</p>
+          <p className="text-xs text-muted-foreground">
+            El NIP solo se escribe en la terminal. Nadie de Alcancía te lo pedirá.
+          </p>
         </div>
         <FieldError message={error ?? undefined} />
         <Button type="submit" variant="secondary" disabled={isPaying}>

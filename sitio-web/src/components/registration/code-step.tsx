@@ -43,7 +43,7 @@ export function CodeStep({ phone, demoCode, onSubmit, onResend, onChangePhone }:
   return (
     <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Escribe el código</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Escribe el código</h1>
         <p className="text-muted-foreground">Lo mandamos por SMS al {maskPhone(phone)}.</p>
       </div>
 

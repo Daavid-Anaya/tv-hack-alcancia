@@ -54,7 +54,7 @@ export function WalletOpeningFlow() {
   if (receiver.wallet && step !== "done") {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">Tu cartera ya está abierta</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Tu cartera ya está abierta</h1>
         <Link href="/whatsapp" className={buttonVariants()}>
           Regresar a WhatsApp
         </Link>
@@ -109,26 +109,26 @@ export function WalletOpeningFlow() {
 
       {step === "contract" ? (
         <div className="flex flex-col gap-6">
-          <h1 className="text-2xl font-semibold">Antes de abrir tu cartera</h1>
+          <h1 className="text-2xl font-normal tracking-tight">Antes de abrir tu cartera</h1>
           <section className="flex flex-col gap-2">
-            <h2 className="font-semibold">¿Qué es?</h2>
+            <h2 className="font-medium">¿Qué es?</h2>
             <p className="text-muted-foreground">
               Un ahorro a tu nombre, en dólares, que se invierte en un fondo a través de un socio regulado. Solo tú
               puedes sacar tu dinero.
             </p>
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="font-semibold">¿Cuánto cuesta?</h2>
+            <h2 className="font-medium">¿Cuánto cuesta?</h2>
             <p className="text-muted-foreground">
               Una comisión de {FUND_ANNUAL_FEE_PERCENT} % al año sobre tu saldo: si tienes $1,000.00 USD, son $5.30 USD
               al año. Guardar no tiene costo.
             </p>
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="font-semibold">¿Qué riesgos tiene?</h2>
+            <h2 className="font-medium">¿Qué riesgos tiene?</h2>
             <p className="text-muted-foreground">
-              Lo invertido puede subir o bajar, y puedes tener pérdidas. Como está en dólares, si el peso cambia, su valor
-              en pesos también cambia. Tu bolsa de emergencias no se invierte y la puedes sacar sin castigo.
+              Lo invertido puede subir o bajar, y puedes tener pérdidas. Como está en dólares, si el peso cambia, su
+              valor en pesos también cambia. Tu bolsa de emergencias no se invierte y la puedes sacar sin castigo.
             </p>
           </section>
           <label className="flex items-start gap-3 rounded-xl border border-border p-4 text-sm">
@@ -157,7 +157,7 @@ export function WalletOpeningFlow() {
 
       {step === "authorization" ? (
         <div className="flex flex-col gap-6">
-          <h1 className="text-2xl font-semibold">Guarda desde tu tarjeta</h1>
+          <h1 className="text-2xl font-normal tracking-tight">Guarda desde tu tarjeta</h1>
           <p className="text-muted-foreground">
             Cada vez que respondas “1 · Guardar” en WhatsApp, moveremos de tu tarjeta Spin a tu cartera solo lo que tú
             pidas. No hay cargos automáticos.
@@ -179,7 +179,7 @@ export function WalletOpeningFlow() {
 
       {step === "done" && receiver.wallet ? (
         <div className="flex flex-col gap-4" role="status">
-          <h1 className="text-2xl font-semibold">¡Tu cartera está abierta!</h1>
+          <h1 className="text-2xl font-normal tracking-tight">¡Tu cartera está abierta!</h1>
           <p className="text-muted-foreground">
             Tu estrategia es {getStrategy(receiver.wallet.strategyId).name}. Te lo confirmamos por WhatsApp.
           </p>

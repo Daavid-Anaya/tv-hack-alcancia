@@ -19,7 +19,12 @@ import { SendDone, type SendResult } from "./send-done";
 type FlowState =
   | { readonly step: "amount" }
   | { readonly step: "destination"; readonly amount: Money; readonly quote: RemittanceQuote }
-  | { readonly step: "recipient"; readonly amount: Money; readonly quote: RemittanceQuote; readonly recipient: Recipient }
+  | {
+      readonly step: "recipient";
+      readonly amount: Money;
+      readonly quote: RemittanceQuote;
+      readonly recipient: Recipient;
+    }
   | { readonly step: "own_wallet"; readonly amount: Money; readonly quote: RemittanceQuote }
   | { readonly step: "done"; readonly result: SendResult };
 
@@ -58,7 +63,7 @@ export function SendMoneyFlow() {
   if (!account) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">Primero abre tu cuenta</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Primero abre tu cuenta</h1>
         <p className="text-muted-foreground">Para enviar necesitas verificar tu identidad. Toma unos minutos.</p>
         <Link href="/registro" className={buttonVariants()}>
           Empezar a ahorrar

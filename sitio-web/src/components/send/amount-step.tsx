@@ -39,14 +39,14 @@ export function AmountStep({ initialAmount, onSubmit }: AmountStepProps) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">¿Cuánto quieres enviar?</h1>
+        <h1 className="text-2xl font-normal tracking-tight">¿Cuánto quieres enviar?</h1>
         <p className="text-muted-foreground">Escribe el monto en dólares. Antes de confirmar verás todos los costos.</p>
       </div>
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="amount">Monto en dólares (USD)</Label>
         <div className="flex items-center gap-2">
-          <span className="text-2xl font-semibold" aria-hidden>
+          <span className="text-2xl font-medium" aria-hidden>
             $
           </span>
           <Input

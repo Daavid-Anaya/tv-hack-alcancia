@@ -38,7 +38,7 @@ export function OwnWalletStep({ account, amount, onConfirm, onBack }: OwnWalletS
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Ahorro en tu cartera</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Ahorro en tu cartera</h1>
         <p className="text-muted-foreground">Queda a tu nombre, en dólares. Alcancía no cobra por aportar.</p>
       </div>
 

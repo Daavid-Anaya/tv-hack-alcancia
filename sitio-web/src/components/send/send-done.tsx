@@ -24,7 +24,7 @@ export function SendDone({ result, onSendAgain }: SendDoneProps) {
         <p className="text-4xl" aria-hidden>
           ✓
         </p>
-        <h1 className="text-2xl font-semibold">¡Listo!</h1>
+        <h1 className="text-2xl font-normal tracking-tight">¡Listo!</h1>
         {result.kind === "recipient" ? (
           <p className="text-muted-foreground">
             Le avisamos a {result.remittance.recipientName} por WhatsApp que ya puede cobrar.

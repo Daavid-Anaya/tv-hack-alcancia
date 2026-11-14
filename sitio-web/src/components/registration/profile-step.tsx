@@ -35,19 +35,19 @@ export function ProfileStep({ onComplete }: ProfileStepProps) {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground">Tu perfil de riesgo es</p>
-          <h1 className="text-2xl font-semibold">{RISK_LEVEL_LABEL[profile.level]}</h1>
+          <h1 className="text-2xl font-normal tracking-tight">{RISK_LEVEL_LABEL[profile.level]}</h1>
         </div>
 
         <div className="rounded-xl border border-primary/40 bg-primary/5 p-4">
           <p className="text-sm text-muted-foreground">Tu estrategia</p>
-          <p className="text-xl font-semibold">{strategy.name}</p>
+          <p className="text-xl font-medium">{strategy.name}</p>
           <p className="text-muted-foreground">{strategy.subtitle}</p>
         </div>
 
         <div className="flex flex-col gap-2 text-sm text-muted-foreground">
           <p>
-            Tu ahorro vive en dólares. Si el peso sube o baja, el valor en pesos de tu ahorro también cambia: ese
-            riesgo es tuyo. Siempre verás tu saldo en dólares y en pesos.
+            Tu ahorro vive en dólares. Si el peso sube o baja, el valor en pesos de tu ahorro también cambia: ese riesgo
+            es tuyo. Siempre verás tu saldo en dólares y en pesos.
           </p>
           <p>Si después prefieres otra estrategia, puedes cambiarla por decisión propia.</p>
         </div>
@@ -65,7 +65,7 @@ export function ProfileStep({ onComplete }: ProfileStepProps) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-8" noValidate>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Conozcamos cómo ahorras</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Conozcamos cómo ahorras</h1>
         <p className="text-muted-foreground">Son 5 preguntas. Con ellas elegimos la estrategia que va contigo.</p>
       </div>
 

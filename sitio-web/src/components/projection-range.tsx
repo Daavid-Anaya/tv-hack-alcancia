@@ -32,7 +32,7 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-border p-4" aria-labelledby="projection-title">
-      <h2 id="projection-title" className="text-lg font-semibold">
+      <h2 id="projection-title" className="text-lg font-medium">
         ¿Cuánto podrías tener a los {PROJECTION_ASSUMPTIONS.retirementAge}?
       </h2>
 
@@ -52,7 +52,7 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
       </div>
 
       {projection ? (
-        <p className="text-2xl font-semibold" aria-live="polite">
+        <p className="text-2xl font-medium" aria-live="polite">
           Entre {formatMoney(projection.low)} y {formatMoney(projection.high)}
           <span className="block text-sm font-normal text-muted-foreground">en {projection.years} años</span>
         </p>
@@ -66,7 +66,9 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
             {PROJECTION_ASSUMPTIONS.highGrossAnnualReturnPercent} % antes de comisión.
           </li>
           <li>Ya descontada la comisión del fondo de {PROJECTION_ASSUMPTIONS.fundAnnualFeePercent} % anual.</li>
-          <li>Tu ahorro programado sigue igual hasta los {PROJECTION_ASSUMPTIONS.retirementAge} y va al largo plazo.</li>
+          <li>
+            Tu ahorro programado sigue igual hasta los {PROJECTION_ASSUMPTIONS.retirementAge} y va al largo plazo.
+          </li>
           <li>La bolsa de emergencias no se invierte, por eso no cuenta aquí.</li>
           <li>No son resultados del backtest; los rendimientos pueden ser menores, incluso negativos.</li>
         </ul>

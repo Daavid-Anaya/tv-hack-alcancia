@@ -38,7 +38,7 @@ export function PhoneStep({ onSubmit }: PhoneStepProps) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">¿Cuál es tu celular?</h1>
+        <h1 className="text-2xl font-normal tracking-tight">¿Cuál es tu celular?</h1>
         <p className="text-muted-foreground">Te mandamos un código por SMS para confirmar que es tuyo.</p>
       </div>
 

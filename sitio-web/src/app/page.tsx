@@ -19,7 +19,7 @@ export default function HomePage() {
       <div className="flex flex-col gap-10 lg:gap-12">
         <div className="grid gap-8 md:gap-10 lg:grid-cols-2 lg:items-center lg:gap-16 lg:py-8">
           <section className="flex flex-col gap-4 md:gap-6">
-            <h1 className="text-3xl font-semibold leading-tight text-balance md:text-5xl">
+            <h1 className="text-3xl font-normal tracking-tight leading-tight text-balance md:text-5xl">
               Ahorra para tu retiro, con lo que puedas y cuando puedas.
             </h1>
             <p className="text-lg text-muted-foreground md:text-xl">Sin trámites y con todo a la vista.</p>

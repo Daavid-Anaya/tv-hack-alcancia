@@ -29,7 +29,11 @@ const savingSchema = z
       context.addIssue({ code: "custom", path: ["amount"], message: "Escribe un monto en dólares, por ejemplo 25." });
     }
     if (!/^\d{4}$/.test(values.cardLast4)) {
-      context.addIssue({ code: "custom", path: ["cardLast4"], message: "Escribe los últimos 4 números de tu tarjeta." });
+      context.addIssue({
+        code: "custom",
+        path: ["cardLast4"],
+        message: "Escribe los últimos 4 números de tu tarjeta.",
+      });
     }
     if (!values.authorized) {
       context.addIssue({
@@ -90,7 +94,7 @@ export function SavingStep({ onComplete }: SavingStepProps) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Ahorra sin pensarlo</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Ahorra sin pensarlo</h1>
         <p className="text-muted-foreground">
           Te proponemos un ahorro automático. No se cobra nada hasta que tú lo autorices.
         </p>
@@ -146,9 +150,9 @@ export function SavingStep({ onComplete }: SavingStepProps) {
                 {...register("authorized")}
               />
               <span>
-                Autorizo a Alcancía a cargar <strong>{amountLabel}</strong> {FREQUENCY_LABEL[frequency].toLowerCase()} a mi
-                tarjeta {cardLabel}, que está a mi nombre. Me avisarán antes de cada cargo y puedo pausarlo o cancelarlo
-                cuando quiera.
+                Autorizo a Alcancía a cargar <strong>{amountLabel}</strong> {FREQUENCY_LABEL[frequency].toLowerCase()} a
+                mi tarjeta {cardLabel}, que está a mi nombre. Me avisarán antes de cada cargo y puedo pausarlo o
+                cancelarlo cuando quiera.
               </span>
             </label>
             <FieldError id="authorized-error" message={errors.authorized?.message} />

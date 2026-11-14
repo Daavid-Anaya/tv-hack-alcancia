@@ -14,10 +14,14 @@ export function MoneyBreakdown({ rows }: { readonly rows: readonly BreakdownRow[
       {rows.map((row, index) => (
         <div
           key={index}
-          className={row.emphasis ? "flex items-baseline justify-between gap-4 bg-primary/5 p-4" : "flex items-baseline justify-between gap-4 p-4"}
+          className={
+            row.emphasis
+              ? "flex items-baseline justify-between gap-4 bg-primary/5 p-4"
+              : "flex items-baseline justify-between gap-4 p-4"
+          }
         >
           <dt className={row.emphasis ? "font-medium" : "text-muted-foreground"}>{row.label}</dt>
-          <dd className={row.emphasis ? "text-right text-lg font-semibold" : "text-right font-medium"}>{row.value}</dd>
+          <dd className={row.emphasis ? "text-right text-lg font-medium" : "text-right font-medium"}>{row.value}</dd>
         </div>
       ))}
     </dl>

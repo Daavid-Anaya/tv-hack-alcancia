@@ -35,7 +35,7 @@ export function RecipientQuoteStep({ recipient, quote, onConfirm, onBack }: Reci
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">Envío a {recipient.name}</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Envío a {recipient.name}</h1>
         <p className="text-muted-foreground">Revisa todo antes de confirmar.</p>
       </div>
 
@@ -67,7 +67,8 @@ export function RecipientQuoteStep({ recipient, quote, onConfirm, onBack }: Reci
       />
 
       <p className="text-sm text-muted-foreground">
-        El margen cambiario es la diferencia en pesos entre el tipo de referencia y el aplicado. {PAYOUT_REQUIREMENT[payoutMethod]}
+        El margen cambiario es la diferencia en pesos entre el tipo de referencia y el aplicado.{" "}
+        {PAYOUT_REQUIREMENT[payoutMethod]}
       </p>
       <p className="text-xs text-muted-foreground">Demo: comisión y tipos de cambio son cifras de ejemplo.</p>
 
