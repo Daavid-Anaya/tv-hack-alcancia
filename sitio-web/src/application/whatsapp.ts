@@ -1,4 +1,11 @@
-import { openAccount } from "@/domain/account";
+import { openAccount, previewContribution } from "@/domain/account";
+import {
+  BelowMinimumContributionError,
+  PAYMENT_METHOD,
+  quoteDeposit,
+  type DepositQuote,
+  type PaymentMethod,
+} from "@/domain/deposit";
 import { quoteMxnToUsd, type ExchangeQuote } from "@/domain/exchange";
 import type { VerifiedIdentity } from "@/domain/identity";
 import { pocketBalance, totalBalance } from "@/domain/ledger";
@@ -9,16 +16,19 @@ import {
   blockCard,
   cashOut,
   createReceiver,
+  depositToWallet,
   openReceiverWallet,
   receiveRemittance,
   saveFromCard,
   type Receiver,
+  RECEIVER_ERROR,
   type ReceiverErrorReason,
 } from "@/domain/receiver";
 import type { PayoutMethod, Recipient } from "@/domain/recipient";
 import { scoreRiskProfile, type RiskAnswers } from "@/domain/risk-profile";
 import type { StrategyId } from "@/domain/strategy";
 import type { AccountRepository } from "./ports/account-repository";
+import type { PaymentGatewayPort } from "./ports/payment-gateway-port";
 import type { PricingPort } from "./ports/pricing-port";
 import type { Clock, IdGenerator } from "./ports/system-ports";
 
@@ -47,7 +57,10 @@ export const CHAT_EVENT = {
   NO_WALLET: "no_wallet",
   STRATEGY_INFO: "strategy_info",
   HUMAN_REQUESTED: "human_requested",
+  /** F6 step 2: asks how she wants to pay. */
   PAYMENT_DETAILS: "payment_details",
+  PAYMENT_REFERENCE: "payment_reference",
+  CONTRIBUTION_RECEIVED: "contribution_received",
   NOT_UNDERSTOOD: "not_understood",
 } as const;
 
@@ -89,6 +102,21 @@ export type ChatEvent = EventBase &
     | { readonly type: typeof CHAT_EVENT.STRATEGY_INFO; readonly strategyId: StrategyId | null }
     | { readonly type: typeof CHAT_EVENT.HUMAN_REQUESTED }
     | { readonly type: typeof CHAT_EVENT.PAYMENT_DETAILS }
+    | {
+        readonly type: typeof CHAT_EVENT.PAYMENT_REFERENCE;
+        readonly method: PaymentMethod;
+        /** OXXO code or personal CLABE. */
+        readonly reference: string;
+        /** RN-09: charged by the store or bank, not by Alcancía. */
+        readonly thirdPartyFee: Money;
+      }
+    | {
+        readonly type: typeof CHAT_EVENT.CONTRIBUTION_RECEIVED;
+        readonly quote: DepositQuote;
+        readonly allocation: PocketAllocation;
+        /** Her new wallet balance (RF-21). */
+        readonly total: Money;
+      }
     | { readonly type: typeof CHAT_EVENT.NOT_UNDERSTOOD }
   );
 
@@ -96,7 +124,7 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 
 type ChatEventPayload = DistributiveOmit<ChatEvent, keyof EventBase>;
 
-export const PENDING_QUESTION = { SAVE_AMOUNT: "save_amount" } as const;
+export const PENDING_QUESTION = { SAVE_AMOUNT: "save_amount", PAYMENT_METHOD: "payment_method" } as const;
 
 export type PendingQuestion = (typeof PENDING_QUESTION)[keyof typeof PENDING_QUESTION];
 
@@ -117,6 +145,7 @@ export interface WhatsAppDeps {
   readonly accounts: AccountRepository;
   readonly receivers: ReceiverRepository;
   readonly pricing: PricingPort;
+  readonly payments: PaymentGatewayPort;
   readonly clock: Clock;
   readonly ids: IdGenerator;
 }
@@ -128,7 +157,12 @@ export class UnknownReceiverError extends Error {
   }
 }
 
-function append(deps: WhatsAppDeps, state: ReceiverState, from: ChatSender, ...payloads: ChatEventPayload[]): ReceiverState {
+function append(
+  deps: WhatsAppDeps,
+  state: ReceiverState,
+  from: ChatSender,
+  ...payloads: ChatEventPayload[]
+): ReceiverState {
   const at = deps.clock.now().toISOString();
   const events = payloads.map((payload) => ({ ...payload, id: deps.ids.next(), at, from }) as ChatEvent);
   return { ...state, conversation: [...state.conversation, ...events] };
@@ -166,7 +200,8 @@ export async function openConversation(deps: WhatsAppDeps): Promise<ReceiverStat
   };
 
   const unseen = sender.remittances.filter(
-    (remittance) => remittance.recipientId === recipient.id && !state.receiver.receivedRemittanceIds.includes(remittance.id),
+    (remittance) =>
+      remittance.recipientId === recipient.id && !state.receiver.receivedRemittanceIds.includes(remittance.id),
   );
   for (const remittance of unseen) {
     state = bot(
@@ -260,23 +295,61 @@ async function answerMenuOption(deps: WhatsAppDeps, state: ReceiverState, option
     case "4":
       return bot(deps, state, { type: CHAT_EVENT.HUMAN_REQUESTED });
     case "5":
-      return bot(deps, state, { type: CHAT_EVENT.PAYMENT_DETAILS });
+      if (!wallet) {
+        return bot(deps, state, { type: CHAT_EVENT.NO_WALLET });
+      }
+      return bot(deps, { ...state, pending: PENDING_QUESTION.PAYMENT_METHOD }, { type: CHAT_EVENT.PAYMENT_DETAILS });
     default:
       // RN-17: nothing else is offered, withdrawals included.
       return bot(deps, state, { type: CHAT_EVENT.NOT_UNDERSTOOD }, { type: CHAT_EVENT.MENU });
   }
 }
 
+/** F6 step 2: "1" or "efectivo/OXXO" for cash, "2" or "transferencia" for a bank transfer. */
+function parsePaymentMethod(text: string): PaymentMethod | null {
+  if (/^1$|oxxo|efectivo/i.test(text)) return PAYMENT_METHOD.OXXO_CASH;
+  if (/^2$|transfer|banco|clabe/i.test(text)) return PAYMENT_METHOD.TRANSFER;
+  return null;
+}
+
+/** F6 step 3: her OXXO code or personal CLABE, with the third-party fee (RN-09). */
+async function answerPaymentMethod(
+  deps: WhatsAppDeps,
+  state: ReceiverState,
+  method: PaymentMethod,
+): Promise<ReceiverState> {
+  const { wallet } = state.receiver;
+  if (!wallet) {
+    return bot(deps, state, { type: CHAT_EVENT.NO_WALLET });
+  }
+  const [instructions, thirdPartyFee] = await Promise.all([
+    deps.payments.instructions(method, wallet.id),
+    deps.payments.fee(method),
+  ]);
+  return bot(deps, state, {
+    type: CHAT_EVENT.PAYMENT_REFERENCE,
+    method,
+    reference: instructions.reference ?? "",
+    thirdPartyFee,
+  });
+}
+
 /** RF-19: her reply, a menu option or the amount the bot asked for. */
 export async function sendReply(deps: WhatsAppDeps, phone: string, text: string): Promise<ReceiverState> {
   const trimmed = text.trim();
-  const state = append(deps, await requireState(deps, phone), CHAT_SENDER.USER, { type: CHAT_EVENT.TEXT, text: trimmed });
+  const state = append(deps, await requireState(deps, phone), CHAT_SENDER.USER, {
+    type: CHAT_EVENT.TEXT,
+    text: trimmed,
+  });
 
   const isMenuOption = /^[1-5]$/.test(trimmed);
   const isOpenWallet = /abrir mi cartera/i.test(trimmed);
   let next: ReceiverState;
+  const paymentMethod = state.pending === PENDING_QUESTION.PAYMENT_METHOD ? parsePaymentMethod(trimmed) : null;
   if (state.pending === PENDING_QUESTION.SAVE_AMOUNT && !isMenuOption) {
     next = await answerSaveAmount(deps, state, trimmed);
+  } else if (paymentMethod) {
+    next = await answerPaymentMethod(deps, { ...state, pending: null }, paymentMethod);
   } else if (isOpenWallet) {
     next = await answerMenuOption(deps, { ...state, pending: null }, "1");
   } else {
@@ -293,7 +366,11 @@ export interface StoreCashOutInput {
 }
 
 /** F3 steps 2–4: the store terminal debits her card and WhatsApp confirms it (RF-21). */
-export async function cashOutAtStore(deps: WhatsAppDeps, phone: string, input: StoreCashOutInput): Promise<ReceiverState> {
+export async function cashOutAtStore(
+  deps: WhatsAppDeps,
+  phone: string,
+  input: StoreCashOutInput,
+): Promise<ReceiverState> {
   const state = await requireState(deps, phone);
   let next: ReceiverState;
   try {
@@ -315,6 +392,52 @@ export async function cashOutAtStore(deps: WhatsAppDeps, phone: string, input: S
 export async function reportNotMe(deps: WhatsAppDeps, phone: string): Promise<ReceiverState> {
   const state = await requireState(deps, phone);
   const next = bot(deps, { ...state, receiver: blockCard(state.receiver) }, { type: CHAT_EVENT.CARD_BLOCKED });
+  await deps.receivers.save(next);
+  return next;
+}
+
+export interface ReferencePaymentInput {
+  readonly method: PaymentMethod;
+  /** Pesos she pays at the store or transfers, before the third-party fee. */
+  readonly amount: Money;
+}
+
+/** F6 step 4 (RF-21): the store or bank reports her payment; WhatsApp confirms it with her new balance. */
+export async function payWithReference(
+  deps: WhatsAppDeps,
+  phone: string,
+  input: ReferencePaymentInput,
+): Promise<ReceiverState> {
+  const state = await requireState(deps, phone);
+  let next: ReceiverState;
+  try {
+    const [rates, thirdPartyFee] = await Promise.all([
+      deps.pricing.contributionRates(),
+      deps.payments.fee(input.method),
+    ]);
+    const quote = quoteDeposit({ amount: input.amount, method: input.method, thirdPartyFee, ...rates });
+    const { wallet } = state.receiver;
+    if (!wallet) throw new ReceiverOperationError(RECEIVER_ERROR.NO_WALLET);
+    const allocation = previewContribution(wallet, quote.exchange.target);
+    const receiver = depositToWallet(state.receiver, {
+      quote,
+      nextId: () => deps.ids.next(),
+      at: deps.clock.now().toISOString(),
+    });
+    next = bot(
+      deps,
+      { ...state, receiver },
+      {
+        type: CHAT_EVENT.CONTRIBUTION_RECEIVED,
+        quote,
+        allocation,
+        total: totalBalance(receiver.wallet?.ledger ?? []),
+      },
+    );
+  } catch (error) {
+    const reason = error instanceof BelowMinimumContributionError ? RECEIVER_ERROR.DEPOSIT_BELOW_MINIMUM : null;
+    next = bot(deps, state, reason ? { type: CHAT_EVENT.REJECTED, reason } : rejection(error));
+  }
   await deps.receivers.save(next);
   return next;
 }
@@ -351,9 +474,14 @@ export async function openWalletFromLink(
     wallet,
     authorization: { expressConsent: input.authorizationConsent, chargeAccount: SAVING_CARD, authorizedAt: now },
   });
-  const next = bot(deps, { ...state, receiver }, { type: CHAT_EVENT.WALLET_OPENED, strategyId: wallet.strategyId }, {
-    type: CHAT_EVENT.MENU,
-  });
+  const next = bot(
+    deps,
+    { ...state, receiver },
+    { type: CHAT_EVENT.WALLET_OPENED, strategyId: wallet.strategyId },
+    {
+      type: CHAT_EVENT.MENU,
+    },
+  );
   await deps.receivers.save(next);
   return next;
 }

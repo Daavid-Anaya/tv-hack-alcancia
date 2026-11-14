@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { openAccount, type Account } from "@/domain/account";
 import { quoteUsdToMxn } from "@/domain/exchange";
 import { IDENTITY_DOCUMENT } from "@/domain/identity";
+import { PAYMENT_METHOD } from "@/domain/deposit";
+import { totalBalance } from "@/domain/ledger";
 import { mxn, usd } from "@/domain/money";
 import { RECEIVER_ERROR } from "@/domain/receiver";
 import { PAYOUT_METHOD } from "@/domain/recipient";
@@ -13,6 +15,7 @@ import {
   CHAT_EVENT,
   CHAT_SENDER,
   cashOutAtStore,
+  payWithReference,
   openConversation,
   openWalletFromLink,
   reportNotMe,
@@ -43,7 +46,12 @@ function juan(): Account {
         recipientId: "r1",
         recipientName: "María López",
         payoutMethod: PAYOUT_METHOD.SPIN_OXXO,
-        quote: { sent: usd(20_000), fee: usd(299), totalCharged: usd(20_299), exchange: quoteUsdToMxn(usd(20_000), 17.95, 18.2) },
+        quote: {
+          sent: usd(20_000),
+          fee: usd(299),
+          totalCharged: usd(20_299),
+          exchange: quoteUsdToMxn(usd(20_000), 17.95, 18.2),
+        },
         status: REMITTANCE_STATUS.AVAILABLE,
         sentAt: at,
       },
@@ -72,6 +80,13 @@ function setup(account: Account | null = juan()) {
     pricing: {
       current: async () => ({ sendFee: usd(299), appliedRate: 17.95, referenceRate: 18.2 }),
       contributionRates: async () => ({ appliedRate: 18.45, referenceRate: 18.2 }),
+    },
+    payments: {
+      fee: async (method) => mxn(method === PAYMENT_METHOD.OXXO_CASH ? 1_200 : 0),
+      instructions: async (method, accountId) => ({
+        method,
+        reference: method === PAYMENT_METHOD.OXXO_CASH ? `93-${accountId}` : `646-${accountId}`,
+      }),
     },
     clock: { now: () => new Date(at) },
     ids: { next: () => `id-${++next}` },
@@ -112,11 +127,19 @@ describe("F3: Doña Mary receives and cashes out", () => {
 
     const state = await cashOutAtStore(deps, MARY_PHONE, { amount: mxn(100_000), place: "OXXO Centro, Puebla" });
     expect(state.receiver.cardBalance).toEqual(mxn(259_000));
-    expect(lastEvent(state)).toMatchObject({ type: CHAT_EVENT.CASH_OUT, amount: mxn(100_000), place: "OXXO Centro, Puebla", at });
+    expect(lastEvent(state)).toMatchObject({
+      type: CHAT_EVENT.CASH_OUT,
+      amount: mxn(100_000),
+      place: "OXXO Centro, Puebla",
+      at,
+    });
 
     const rejected = await cashOutAtStore(deps, MARY_PHONE, { amount: mxn(900_000), place: "OXXO Centro, Puebla" });
     expect(rejected.receiver.cardBalance).toEqual(mxn(259_000));
-    expect(lastEvent(rejected)).toMatchObject({ type: CHAT_EVENT.REJECTED, reason: RECEIVER_ERROR.INSUFFICIENT_BALANCE });
+    expect(lastEvent(rejected)).toMatchObject({
+      type: CHAT_EVENT.REJECTED,
+      reason: RECEIVER_ERROR.INSUFFICIENT_BALANCE,
+    });
   });
 
   it("RF-21 CA2: “¿No fuiste tú?” blocks the card at once", async () => {
@@ -144,10 +167,13 @@ describe("RF-19: WhatsApp menu", () => {
     ]);
     expect(lastEvent(await sendReply(deps, MARY_PHONE, "3")).type).toBe(CHAT_EVENT.STRATEGY_INFO);
     expect(lastEvent(await sendReply(deps, MARY_PHONE, "4")).type).toBe(CHAT_EVENT.HUMAN_REQUESTED);
-    expect(lastEvent(await sendReply(deps, MARY_PHONE, "5")).type).toBe(CHAT_EVENT.PAYMENT_DETAILS);
+    expect(lastEvent(await sendReply(deps, MARY_PHONE, "5")).type).toBe(CHAT_EVENT.NO_WALLET);
 
     const withdraw = await sendReply(deps, MARY_PHONE, "quiero retirar");
-    expect(withdraw.conversation.slice(-2).map((event) => event.type)).toEqual([CHAT_EVENT.NOT_UNDERSTOOD, CHAT_EVENT.MENU]);
+    expect(withdraw.conversation.slice(-2).map((event) => event.type)).toEqual([
+      CHAT_EVENT.NOT_UNDERSTOOD,
+      CHAT_EVENT.MENU,
+    ]);
     expect(withdraw.receiver.cardBalance).toEqual(mxn(359_000));
   });
 });
@@ -173,7 +199,11 @@ describe("F4: opening her wallet and saving", () => {
     });
 
     expect(state.receiver.wallet?.strategyId).toBe(STRATEGY_ID.KHATAR);
-    expect(state.receiver.savingAuthorization).toEqual({ expressConsent: true, chargeAccount: "Tarjeta Spin", authorizedAt: at });
+    expect(state.receiver.savingAuthorization).toEqual({
+      expressConsent: true,
+      chargeAccount: "Tarjeta Spin",
+      authorizedAt: at,
+    });
     expect(state.conversation.slice(-2)).toMatchObject([
       { type: CHAT_EVENT.WALLET_OPENED, strategyId: STRATEGY_ID.KHATAR },
       { type: CHAT_EVENT.MENU },
@@ -218,5 +248,88 @@ describe("F4: opening her wallet and saving", () => {
     expect(lastEvent(state)).toMatchObject({ type: CHAT_EVENT.REJECTED, reason: RECEIVER_ERROR.BELOW_MINIMUM });
     expect(state.pending).toBeNull();
     expect(state.receiver.cardBalance).toEqual(mxn(359_000));
+  });
+});
+
+describe("F6: contributing with the details asked in WhatsApp", () => {
+  async function withWallet() {
+    const deps = setup();
+    await openConversation(deps);
+    await openWalletFromLink(deps, MARY_PHONE, {
+      identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "María López", verifiedAt: at },
+      riskAnswers: lowRiskAnswers,
+      authorizationConsent: true,
+    });
+    return deps;
+  }
+
+  it("“5” asks how to pay, then gives the OXXO code with the store fee (RF-12, RN-09)", async () => {
+    const deps = await withWallet();
+
+    const asked = await sendReply(deps, MARY_PHONE, "5");
+    expect(lastEvent(asked).type).toBe(CHAT_EVENT.PAYMENT_DETAILS);
+    expect(asked.pending).toBe("payment_method");
+
+    const details = await sendReply(deps, MARY_PHONE, "1");
+    const walletId = details.receiver.wallet!.id;
+    expect(lastEvent(details)).toMatchObject({
+      type: CHAT_EVENT.PAYMENT_REFERENCE,
+      method: PAYMENT_METHOD.OXXO_CASH,
+      reference: `93-${walletId}`,
+      thirdPartyFee: mxn(1_200),
+    });
+    expect(details.pending).toBeNull();
+  });
+
+  it("gives her personal CLABE with no fee for a transfer", async () => {
+    const deps = await withWallet();
+    await sendReply(deps, MARY_PHONE, "5");
+
+    const details = await sendReply(deps, MARY_PHONE, "transferencia");
+
+    expect(lastEvent(details)).toMatchObject({
+      type: CHAT_EVENT.PAYMENT_REFERENCE,
+      method: PAYMENT_METHOD.TRANSFER,
+      reference: `646-${details.receiver.wallet!.id}`,
+      thirdPartyFee: mxn(0),
+    });
+  });
+
+  it("another reply leaves the question and answers as the menu", async () => {
+    const deps = await withWallet();
+    await sendReply(deps, MARY_PHONE, "5");
+
+    const state = await sendReply(deps, MARY_PHONE, "4");
+
+    expect(lastEvent(state).type).toBe(CHAT_EVENT.HUMAN_REQUESTED);
+    expect(state.pending).toBeNull();
+  });
+
+  it("once paid, confirms with the split and her new balance (RF-21); her card is not touched", async () => {
+    const deps = await withWallet();
+
+    const paid = await payWithReference(deps, MARY_PHONE, { method: PAYMENT_METHOD.OXXO_CASH, amount: mxn(50_000) });
+
+    const confirmation = lastEvent(paid);
+    expect(confirmation).toMatchObject({
+      type: CHAT_EVENT.CONTRIBUTION_RECEIVED,
+      quote: { amount: mxn(50_000), thirdPartyFee: mxn(1_200), totalToPay: mxn(51_200) },
+    });
+    if (confirmation.type !== CHAT_EVENT.CONTRIBUTION_RECEIVED) throw new Error("unexpected event");
+    const landed = confirmation.quote.exchange.target;
+    expect(landed.cents).toBeGreaterThan(0);
+    expect(confirmation.allocation.emergency.cents + confirmation.allocation.longTerm.cents).toBe(landed.cents);
+    expect(confirmation.total).toEqual(totalBalance(paid.receiver.wallet!.ledger));
+    expect(confirmation.total).toEqual(landed);
+    expect(paid.receiver.cardBalance).toEqual(mxn(359_000));
+  });
+
+  it("rejects a payment below $50 MXN without touching the wallet", async () => {
+    const deps = await withWallet();
+
+    const state = await payWithReference(deps, MARY_PHONE, { method: PAYMENT_METHOD.TRANSFER, amount: mxn(2_000) });
+
+    expect(lastEvent(state)).toMatchObject({ type: CHAT_EVENT.REJECTED, reason: RECEIVER_ERROR.DEPOSIT_BELOW_MINIMUM });
+    expect(state.receiver.wallet!.ledger).toEqual([]);
   });
 });

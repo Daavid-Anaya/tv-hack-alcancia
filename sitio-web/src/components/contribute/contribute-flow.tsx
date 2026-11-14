@@ -22,7 +22,7 @@ import { pocketBalance, totalBalance } from "@/domain/ledger";
 import { mxn, type Money } from "@/domain/money";
 import { POCKET, type Pocket, type PocketAllocation } from "@/domain/pocket";
 import { getDemoServices } from "@/infrastructure/demo-container";
-import { formatDateTime, formatMoney, formatRate, parseAmountToCents } from "@/lib/format";
+import { formatDateTime, formatMoney, formatRate, groupDigits, parseAmountToCents } from "@/lib/format";
 import { PAYMENT_METHOD_HINT, PAYMENT_METHOD_LABEL, POCKET_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
@@ -52,10 +52,6 @@ type FlowState =
   | { readonly step: "done"; readonly quote: DepositQuote; readonly allocation: PocketAllocation; readonly at: string };
 
 type AccountState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
-
-function groupDigits(reference: string): string {
-  return reference.replace(/(\d{4})(?=\d)/g, "$1 ");
-}
 
 /** F5: Rosa saves from $50 pesos, in cash at OXXO, by transfer or with her card. */
 export function ContributeFlow() {

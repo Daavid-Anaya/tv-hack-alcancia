@@ -3,13 +3,34 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { cashOutAtStore, openConversation, reportNotMe, sendReply, type ReceiverState } from "@/application/whatsapp";
+import {
+  CHAT_EVENT,
+  cashOutAtStore,
+  openConversation,
+  payWithReference,
+  reportNotMe,
+  sendReply,
+  type ChatEvent,
+  type ReceiverState,
+} from "@/application/whatsapp";
 import type { Money } from "@/domain/money";
 import { getDemoServices } from "@/infrastructure/demo-container";
 import { ChatMessage } from "./chat-message";
+import { ReferencePayment } from "./reference-payment";
 import { DEMO_STORE, StoreTerminal } from "./store-terminal";
 
 const QUICK_REPLIES = ["1", "2", "3", "4", "5"];
+
+type PaymentReferenceEvent = Extract<ChatEvent, { readonly type: typeof CHAT_EVENT.PAYMENT_REFERENCE }>;
+
+/** F6: the latest code or CLABE she asked for, which the payment simulation uses. */
+function latestPaymentReference(conversation: readonly ChatEvent[]): PaymentReferenceEvent | null {
+  for (let i = conversation.length - 1; i >= 0; i--) {
+    const event = conversation[i];
+    if (event.type === CHAT_EVENT.PAYMENT_REFERENCE) return event;
+  }
+  return null;
+}
 
 type LoadState = { readonly status: "loading" } | { readonly status: "ready"; readonly state: ReceiverState | null };
 
@@ -69,6 +90,9 @@ export function WhatsAppDemo() {
   const cashOut = (amount: Money) =>
     update(cashOutAtStore(getDemoServices(), receiver.phone, { amount, place: DEMO_STORE }));
   const notMe = () => void update(reportNotMe(getDemoServices(), receiver.phone));
+  const paymentReference = latestPaymentReference(state.conversation);
+  const payWith = (reference: PaymentReferenceEvent) => (amount: Money) =>
+    update(payWithReference(getDemoServices(), receiver.phone, { method: reference.method, amount }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -138,6 +162,15 @@ export function WhatsAppDemo() {
         </section>
 
         <div className="flex flex-col gap-6 lg:sticky lg:top-6">
+          {paymentReference ? (
+            <ReferencePayment
+              key={paymentReference.id}
+              receiverName={receiver.name}
+              method={paymentReference.method}
+              reference={paymentReference.reference}
+              onPay={payWith(paymentReference)}
+            />
+          ) : null}
           <StoreTerminal
             receiverName={receiver.name}
             cardBalance={receiver.cardBalance}

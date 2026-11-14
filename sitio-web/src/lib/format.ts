@@ -88,3 +88,8 @@ export function formatIsoDate(isoDate: string): string {
     .map((part) => part.value.replace(/\.$/, ""))
     .join(" ");
 }
+
+/** Groups an OXXO code or CLABE in blocks of four digits so it can be read aloud or typed. */
+export function groupDigits(reference: string): string {
+  return reference.replace(/(\d{4})(?=\d)/g, "$1 ");
+}

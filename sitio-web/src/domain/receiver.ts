@@ -1,5 +1,6 @@
 import { recordContribution, type Account } from "./account";
 import { meetsMinimumContribution } from "./contribution";
+import type { DepositQuote } from "./deposit";
 import type { ExchangeQuote } from "./exchange";
 import { CURRENCY, addMoney, assertCurrency, mxn, subtractMoney, type Money } from "./money";
 import type { Remittance } from "./remittance";
@@ -35,6 +36,8 @@ export const RECEIVER_ERROR = {
   NO_WALLET: "no_wallet",
   MISSING_AUTHORIZATION: "missing_authorization",
   BELOW_MINIMUM: "below_minimum",
+  /** F6: a payment with her code or CLABE below the minimum is not accepted. */
+  DEPOSIT_BELOW_MINIMUM: "deposit_below_minimum",
 } as const;
 
 export type ReceiverErrorReason = (typeof RECEIVER_ERROR)[keyof typeof RECEIVER_ERROR];
@@ -135,4 +138,25 @@ export function saveFromCard(receiver: Receiver, input: SaveFromCardInput): Rece
     occurredAt: input.at,
   });
   return { ...receiver, cardBalance, wallet };
+}
+
+export interface DepositToWalletInput {
+  /** What she paid at the store or from her bank, with its conversion (RN-06, RN-09). */
+  readonly quote: DepositQuote;
+  readonly nextId: () => string;
+  /** ISO-8601 timestamp. */
+  readonly at: string;
+}
+
+/** F6 step 4: a payment with her OXXO code or CLABE lands in her own wallet; her card is not touched. */
+export function depositToWallet(receiver: Receiver, input: DepositToWalletInput): Receiver {
+  if (!receiver.wallet) {
+    throw new ReceiverOperationError(RECEIVER_ERROR.NO_WALLET);
+  }
+  const wallet = recordContribution(receiver.wallet, {
+    amount: input.quote.exchange.target,
+    nextId: input.nextId,
+    occurredAt: input.at,
+  });
+  return { ...receiver, wallet };
 }

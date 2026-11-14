@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CHAT_EVENT, CHAT_SENDER, type ChatEvent } from "@/application/whatsapp";
+import { PAYMENT_METHOD } from "@/domain/deposit";
 import { RECEIVER_ERROR, type ReceiverErrorReason } from "@/domain/receiver";
 import { getStrategy } from "@/domain/strategy";
-import { formatDateTime, formatMoney, formatRate } from "@/lib/format";
+import { formatDateTime, formatMoney, formatRate, groupDigits } from "@/lib/format";
 import { PAYOUT_REQUIREMENT } from "@/lib/labels";
 
 const REJECTION_TEXT: Record<ReceiverErrorReason, string> = {
@@ -13,6 +14,8 @@ const REJECTION_TEXT: Record<ReceiverErrorReason, string> = {
   [RECEIVER_ERROR.NO_WALLET]: "Primero abre tu cartera: responde 1.",
   [RECEIVER_ERROR.MISSING_AUTHORIZATION]: "Falta tu autorización para guardar desde tu tarjeta.",
   [RECEIVER_ERROR.BELOW_MINIMUM]: "El mínimo para guardar es $50.00 MXN. Responde 1 para intentarlo de nuevo.",
+  [RECEIVER_ERROR.DEPOSIT_BELOW_MINIMUM]:
+    "No se recibió el pago: el mínimo para aportar es $50.00 MXN. Puedes usar los mismos datos.",
 };
 
 const MENU_OPTIONS = [
@@ -86,9 +89,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
       return <p>{REJECTION_TEXT[event.reason]}</p>;
     case CHAT_EVENT.CARD_BLOCKED:
       return (
-        <p>
-          Bloqueamos tu tarjeta: nadie puede usarla. Una persona de Alcancía te llamará para revisar qué pasó.
-        </p>
+        <p>Bloqueamos tu tarjeta: nadie puede usarla. Una persona de Alcancía te llamará para revisar qué pasó.</p>
       );
     case CHAT_EVENT.WALLET_LINK:
       return (
@@ -97,7 +98,9 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
           <Link href={event.path} className="mt-1 block break-all font-medium text-sky-700 underline dark:text-sky-300">
             {typeof window === "undefined" ? event.path : `${window.location.host}${event.path}`}
           </Link>
-          <p className="mt-2 text-sm opacity-80">Solo usamos nuestro sitio oficial. Si te llega otro link, no lo abras.</p>
+          <p className="mt-2 text-sm opacity-80">
+            Solo usamos nuestro sitio oficial. Si te llega otro link, no lo abras.
+          </p>
         </>
       );
     case CHAT_EVENT.WALLET_OPENED:
@@ -110,8 +113,8 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
     case CHAT_EVENT.ASK_SAVE_AMOUNT:
       return (
         <p>
-          ¿Cuántos pesos quieres guardar? Tienes <strong>{formatMoney(event.available)}</strong> en tu tarjeta. El mínimo
-          es $50.00 MXN.
+          ¿Cuántos pesos quieres guardar? Tienes <strong>{formatMoney(event.available)}</strong> en tu tarjeta. El
+          mínimo es $50.00 MXN.
         </p>
       );
     case CHAT_EVENT.SAVED:
@@ -157,7 +160,53 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
     case CHAT_EVENT.HUMAN_REQUESTED:
       return <p>Listo. Una persona de Alcancía te escribirá aquí en unos minutos.</p>;
     case CHAT_EVENT.PAYMENT_DETAILS:
-      return <p>Pronto podrás pedir aquí los datos para que tu familia aporte a tu cartera.</p>;
+      return (
+        <>
+          <p>¿Cómo quieres pagar? Responde con un número:</p>
+          <ul className="mt-1">
+            <li>1 · Efectivo en OXXO</li>
+            <li>2 · Transferencia desde tu banco</li>
+          </ul>
+        </>
+      );
+    case CHAT_EVENT.PAYMENT_REFERENCE: {
+      const isCash = event.method === PAYMENT_METHOD.OXXO_CASH;
+      return (
+        <>
+          <p>
+            {isCash ? "Tu código para pagar en caja de OXXO:" : "Tu CLABE personal para transferir desde tu banco:"}
+          </p>
+          <p className="mt-1 font-mono text-lg font-medium tracking-wide">{groupDigits(event.reference)}</p>
+          <p className="mt-1 text-sm">
+            {event.thirdPartyFee.cents > 0
+              ? `La tienda cobra ${formatMoney(event.thirdPartyFee)} por recibir el pago; Alcancía no cobra nada.`
+              : "Sin costo: ni tu banco ni Alcancía cobran por la transferencia."}
+          </p>
+          <p className="mt-1 text-sm">
+            El mínimo es $50.00 MXN. {isCash ? "Sirve cada vez que quieras aportar." : "Es solo tuya y no cambia."}
+          </p>
+        </>
+      );
+    }
+    case CHAT_EVENT.CONTRIBUTION_RECEIVED:
+      return (
+        <>
+          <p>
+            Recibimos tu pago de <strong>{formatMoney(event.quote.amount)}</strong>: son{" "}
+            <strong>{formatMoney(event.quote.exchange.target)}</strong> en tu cartera.
+          </p>
+          <p className="mt-1 text-sm">
+            Emergencias {formatMoney(event.allocation.emergency)} · Largo plazo {formatMoney(event.allocation.longTerm)}
+          </p>
+          <p className="mt-1">
+            Tu nuevo saldo: <strong>{formatMoney(event.total)}</strong>
+          </p>
+          <p className="mt-1 text-sm">
+            {event.quote.method === PAYMENT_METHOD.OXXO_CASH ? "Efectivo en OXXO" : "Transferencia"} ·{" "}
+            {formatDateTime(event.at)}
+          </p>
+        </>
+      );
     case CHAT_EVENT.NOT_UNDERSTOOD:
       return <p>No entendí tu mensaje.</p>;
   }
