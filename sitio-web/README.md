@@ -4,11 +4,14 @@ Frontend de Alcancía. Para el hackathon **solo se construye el frontend**: los 
 
 ## Arrancar
 
+El proyecto usa **pnpm** (el único archivo de bloqueo es `pnpm-lock.yaml`); no uses `npm install`.
+
 ```bash
-npm install
-npm run dev     # http://localhost:3000
-npm run lint    # incluye las reglas de arquitectura
-npm run build
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm test       # pruebas con Vitest
+pnpm lint       # incluye las reglas de arquitectura
+pnpm build
 ```
 
 ## Stack
