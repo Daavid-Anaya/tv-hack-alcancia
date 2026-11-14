@@ -6,7 +6,7 @@ import { RECEIVER_ERROR, type ReceiverErrorReason } from "@/domain/receiver";
 import { getStrategy } from "@/domain/strategy";
 import { HypotheticalResultsNote, SampleDataBadge } from "@/components/strategy/hypothetical-results-note";
 import { formatDateTime, formatMoney, formatPercent, formatRate, groupDigits } from "@/lib/format";
-import { PAYOUT_REQUIREMENT, RISK_LEVEL_LABEL } from "@/lib/labels";
+import { PAYOUT_REQUIREMENT, RELATIONSHIP_TO_HOLDER, RISK_LEVEL_LABEL } from "@/lib/labels";
 
 const REJECTION_TEXT: Record<ReceiverErrorReason, string> = {
   [RECEIVER_ERROR.INVALID_AMOUNT]: "Escribe un monto mayor a cero.",
@@ -77,7 +77,10 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
               <li key={option}>{option}</li>
             ))}
           </ul>
-          <p className="mt-2 text-sm opacity-80">Por WhatsApp nunca se retira dinero.</p>
+          <p className="mt-2 text-sm opacity-80">
+            Para que un familiar aporte a tu cartera, escribe <strong>INVITAR</strong>. Por WhatsApp nunca se retira
+            dinero.
+          </p>
           <NipReminder />
         </>
       );
@@ -264,6 +267,66 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
         <p>
           <strong>{getStrategy(event.strategyId).name}</strong> ya es tu estrategia; no cambiamos nada.
         </p>
+      );
+    case CHAT_EVENT.CONTRIBUTOR_INVITED:
+      return (
+        <p>
+          Invitamos a <strong>{event.name}</strong> a aportar a tu cartera. Cuando acepte y diga qué relación tiene
+          contigo, te pediremos un código para confirmarlo. Solo podrá depositar: nunca retirar ni ver tu saldo.
+        </p>
+      );
+    case CHAT_EVENT.CONTRIBUTOR_ALREADY:
+      return (
+        <p>
+          <strong>{event.name}</strong> ya es aportante de tu cartera.
+        </p>
+      );
+    case CHAT_EVENT.CONTRIBUTOR_NO_CANDIDATE:
+      return <p>Por ahora solo puedes invitar al familiar que te envía dinero con Alcancía.</p>;
+    case CHAT_EVENT.CONTRIBUTOR_CONFIRM:
+      return (
+        <>
+          <p>
+            <strong>{event.name}</strong> aceptó tu invitación y dice que es{" "}
+            {RELATIONSHIP_TO_HOLDER[event.relationship]}. Para aceptarlo como aportante, escribe el código que te
+            enviamos por SMS. Responde 0 si no lo conoces.
+          </p>
+          {event.demoCode ? (
+            <p className="mt-2 rounded-lg border border-dashed border-current/30 px-2 py-1 text-xs">
+              SMS de la demo: <span className="font-mono font-medium tracking-widest">{event.demoCode}</span>
+            </p>
+          ) : null}
+        </>
+      );
+    case CHAT_EVENT.CONTRIBUTOR_CODE_INVALID:
+      return <p>El código no coincide. Escríbelo de nuevo o responde 0 para no aceptarlo.</p>;
+    case CHAT_EVENT.CONTRIBUTOR_ACCEPTED:
+      return (
+        <p>
+          Listo: <strong>{event.name}</strong> ya puede depositar en tu cartera. El dinero será tuyo; no podrá retirarlo
+          ni ver tu saldo.
+        </p>
+      );
+    case CHAT_EVENT.CONTRIBUTOR_DECLINED:
+      return (
+        <p>
+          No aceptamos a <strong>{event.name}</strong>. No podrá depositar en tu cartera.
+        </p>
+      );
+    case CHAT_EVENT.CONTRIBUTOR_DEPOSIT:
+      return (
+        <>
+          <p>
+            <strong>{event.name}</strong> depositó <strong>{formatMoney(event.amount)}</strong> en tu cartera. Es tuyo.
+          </p>
+          <p className="mt-1 text-sm">
+            Emergencias {formatMoney(event.allocation.emergency)} · Largo plazo {formatMoney(event.allocation.longTerm)}
+          </p>
+          <p className="mt-1">
+            Tu nuevo saldo: <strong>{formatMoney(event.total)}</strong>
+          </p>
+          <NipReminder />
+        </>
       );
     case CHAT_EVENT.HUMAN_REQUESTED:
       return <p>Listo. Una persona de Alcancía te escribirá aquí en unos minutos.</p>;

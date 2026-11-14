@@ -9,7 +9,8 @@ import { PAYOUT_METHOD_LABEL, PAYOUT_REQUIREMENT } from "@/lib/labels";
 
 export type SendResult =
   | { readonly kind: "recipient"; readonly remittance: Remittance }
-  | { readonly kind: "own_wallet"; readonly amount: Money; readonly allocation: PocketAllocation };
+  | { readonly kind: "own_wallet"; readonly amount: Money; readonly allocation: PocketAllocation }
+  | { readonly kind: "family_wallet"; readonly amount: Money; readonly receiverName: string };
 
 interface SendDoneProps {
   readonly result: SendResult;
@@ -28,6 +29,10 @@ export function SendDone({ result, onSendAgain }: SendDoneProps) {
         {result.kind === "recipient" ? (
           <p className="text-muted-foreground">
             Le avisamos a {result.remittance.recipientName} por WhatsApp que ya puede cobrar.
+          </p>
+        ) : result.kind === "family_wallet" ? (
+          <p className="text-muted-foreground">
+            Depositaste {formatMoney(result.amount)} en la cartera de {result.receiverName}. Le avisamos por WhatsApp.
           </p>
         ) : (
           <p className="text-muted-foreground">Tu ahorro ya está en tu cartera.</p>
@@ -50,7 +55,7 @@ export function SendDone({ result, onSendAgain }: SendDoneProps) {
           />
           <p className="text-sm text-muted-foreground">{PAYOUT_REQUIREMENT[result.remittance.payoutMethod]}</p>
         </>
-      ) : (
+      ) : result.kind === "family_wallet" ? null : (
         <MoneyBreakdown
           rows={[
             { label: "Aportaste", value: formatMoney(result.amount) },

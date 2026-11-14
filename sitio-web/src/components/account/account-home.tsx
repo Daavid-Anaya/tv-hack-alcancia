@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MoneyAmount } from "@/components/money-amount";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { loadFamilyInvitations, type FamilyInvitation } from "@/application/contributors";
 import type { Account } from "@/domain/account";
+import { CONTRIBUTOR_STATUS, type ContributorStatus } from "@/domain/contributor";
 import { pocketBalance, totalBalance } from "@/domain/ledger";
 import { POCKET } from "@/domain/pocket";
 import { SCHEDULED_SAVING_STATUS, upcomingCharge } from "@/domain/scheduled-saving";
@@ -15,10 +17,33 @@ import { formatDateTime, formatMoney, maskPhone } from "@/lib/format";
 import { FREQUENCY_LABEL, PAYOUT_METHOD_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
-import { BellRing, PiggyBank, Send } from "lucide-react";
+import { BellRing, HeartHandshake, PiggyBank, Send } from "lucide-react";
 import { PocketSplit } from "@/components/pocket-split";
 
-type LoadState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
+type LoadState =
+  | { readonly status: "loading" }
+  | {
+      readonly status: "ready";
+      readonly account: Account | null;
+      readonly invitations: readonly FamilyInvitation[];
+    };
+
+/** F10: what each invitation status asks of him, and where to go. */
+const INVITATION_TEXT: Record<ContributorStatus, { readonly title: (name: string) => string; readonly link: string }> =
+  {
+    [CONTRIBUTOR_STATUS.INVITED]: {
+      title: (name) => `${name} te invitó a aportar a su cartera`,
+      link: "Ver la invitación",
+    },
+    [CONTRIBUTOR_STATUS.DECLARED]: {
+      title: (name) => `Esperando que ${name} confirme con su código`,
+      link: "Ver el estado",
+    },
+    [CONTRIBUTOR_STATUS.ACCEPTED]: {
+      title: (name) => `Eres aportante de la cartera de ${name}`,
+      link: "Ver cómo aportar",
+    },
+  };
 
 /** F1 step 7: the account home the user lands on after registering. */
 export function AccountHome() {
@@ -29,9 +54,9 @@ export function AccountHome() {
     let active = true;
     // F9 and RN-16: whatever the clock made due is processed before showing the account.
     void settleDueOperations()
-      .then(() => getDemoServices().accounts.load())
-      .then((account) => {
-        if (active) setState({ status: "ready", account });
+      .then(() => Promise.all([getDemoServices().accounts.load(), loadFamilyInvitations(getDemoServices())]))
+      .then(([account, invitations]) => {
+        if (active) setState({ status: "ready", account, invitations });
       });
     return () => {
       active = false;
@@ -169,6 +194,29 @@ export function AccountHome() {
               <p className="text-base">Aún no agregas a nadie</p>
             )}
           </section>
+
+          {state.invitations.map((invitation) => {
+            const text = INVITATION_TEXT[invitation.status];
+            return (
+              <section
+                key={invitation.receiverPhone}
+                className={panelVariants({
+                  tone: invitation.status === CONTRIBUTOR_STATUS.INVITED ? "highlight" : "subtle",
+                })}
+              >
+                <p className="flex items-start gap-2 text-base">
+                  <HeartHandshake className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
+                  {text.title(invitation.receiverName)}
+                </p>
+                <Link
+                  href="/aportante"
+                  className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {text.link}
+                </Link>
+              </section>
+            );
+          })}
 
           <section className={panelVariants()}>
             <p className="text-sm text-muted-foreground">Envíos</p>

@@ -5,28 +5,41 @@ import { ChoiceCard } from "@/components/choice-card";
 import { FieldError } from "@/components/field-error";
 import { RecipientStep } from "@/components/registration/recipient-step";
 import { Button } from "@/components/ui/button";
+import type { FamilyInvitation } from "@/application/contributors";
 import type { RecipientInput } from "@/application/registration";
 import type { Money } from "@/domain/money";
 import type { Recipient } from "@/domain/recipient";
 import { formatMoney } from "@/lib/format";
 import { PAYOUT_METHOD_LABEL } from "@/lib/labels";
-import { User, Wallet } from "lucide-react";
+import { HeartHandshake, User, Wallet } from "lucide-react";
 
 const OWN_WALLET = "own-wallet";
+const FAMILY_WALLET_PREFIX = "family-wallet:";
 
 export type DestinationChoice =
-  { readonly kind: "recipient"; readonly recipient: Recipient } | { readonly kind: "own_wallet" };
+  | { readonly kind: "recipient"; readonly recipient: Recipient }
+  | { readonly kind: "own_wallet" }
+  | { readonly kind: "family_wallet"; readonly wallet: FamilyInvitation };
 
 interface DestinationStepProps {
   readonly amount: Money;
   readonly recipients: readonly Recipient[];
+  /** RF-07: wallets of family members who accepted him as a contributor (RN-05). */
+  readonly familyWallets: readonly FamilyInvitation[];
   readonly onSelect: (destination: DestinationChoice) => void;
   readonly onAddRecipient: (recipient: RecipientInput) => Promise<Recipient>;
   readonly onBack: () => void;
 }
 
 /** F2 step 2 (RF-07): one destination per operation, never split. */
-export function DestinationStep({ amount, recipients, onSelect, onAddRecipient, onBack }: DestinationStepProps) {
+export function DestinationStep({
+  amount,
+  recipients,
+  familyWallets,
+  onSelect,
+  onAddRecipient,
+  onBack,
+}: DestinationStepProps) {
   const [selected, setSelected] = useState<string | null>(recipients[0]?.id ?? null);
   const [isAdding, setIsAdding] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -54,6 +67,11 @@ export function DestinationStep({ amount, recipients, onSelect, onAddRecipient, 
   const confirm = () => {
     if (selected === OWN_WALLET) {
       onSelect({ kind: "own_wallet" });
+      return;
+    }
+    const wallet = familyWallets.find((candidate) => FAMILY_WALLET_PREFIX + candidate.receiverPhone === selected);
+    if (wallet) {
+      onSelect({ kind: "family_wallet", wallet });
       return;
     }
     const recipient = recipients.find((candidate) => candidate.id === selected);
@@ -94,6 +112,18 @@ export function DestinationStep({ amount, recipients, onSelect, onAddRecipient, 
           icon={Wallet}
           hint="Se guarda a tu nombre, en dólares y sin comisión."
         />
+        {familyWallets.map((wallet) => (
+          <ChoiceCard
+            key={wallet.receiverPhone}
+            name="destination"
+            value={FAMILY_WALLET_PREFIX + wallet.receiverPhone}
+            checked={selected === FAMILY_WALLET_PREFIX + wallet.receiverPhone}
+            onChange={() => setSelected(FAMILY_WALLET_PREFIX + wallet.receiverPhone)}
+            title={`Cartera de ${wallet.receiverName}`}
+            icon={HeartHandshake}
+            hint="Eres aportante: depositas y el dinero es suyo, sin comisión."
+          />
+        ))}
         <FieldError message={showError ? "Elige a dónde va el dinero." : undefined} />
       </fieldset>
 

@@ -1,5 +1,15 @@
 import { openAccount, previewContribution } from "@/domain/account";
 import {
+  CONTRIBUTOR_ERROR,
+  CONTRIBUTOR_STATUS,
+  ContributorError,
+  acceptContributor,
+  declineContributor,
+  findContributor,
+  inviteContributor,
+  type Relationship,
+} from "@/domain/contributor";
+import {
   BelowMinimumContributionError,
   PAYMENT_METHOD,
   quoteDeposit,
@@ -72,6 +82,14 @@ export const CHAT_EVENT = {
   STRATEGY_CHANGED: "strategy_changed",
   STRATEGY_CHANGE_CANCELLED: "strategy_change_cancelled",
   STRATEGY_SAME: "strategy_same",
+  CONTRIBUTOR_INVITED: "contributor_invited",
+  CONTRIBUTOR_ALREADY: "contributor_already",
+  CONTRIBUTOR_NO_CANDIDATE: "contributor_no_candidate",
+  CONTRIBUTOR_CONFIRM: "contributor_confirm",
+  CONTRIBUTOR_CODE_INVALID: "contributor_code_invalid",
+  CONTRIBUTOR_ACCEPTED: "contributor_accepted",
+  CONTRIBUTOR_DECLINED: "contributor_declined",
+  CONTRIBUTOR_DEPOSIT: "contributor_deposit",
   HUMAN_REQUESTED: "human_requested",
   AGENT_JOINED: "agent_joined",
   CASH_OUT_BLOCKED: "cash_out_blocked",
@@ -138,6 +156,29 @@ export type ChatEvent = EventBase &
     | { readonly type: typeof CHAT_EVENT.STRATEGY_CHANGED; readonly change: StrategyChange }
     | { readonly type: typeof CHAT_EVENT.STRATEGY_CHANGE_CANCELLED }
     | { readonly type: typeof CHAT_EVENT.STRATEGY_SAME; readonly strategyId: StrategyId }
+    /** F10 step 1 (RF-24): the invitation went to the family member who sends her money. */
+    | { readonly type: typeof CHAT_EVENT.CONTRIBUTOR_INVITED; readonly name: string }
+    | { readonly type: typeof CHAT_EVENT.CONTRIBUTOR_ALREADY; readonly name: string }
+    | { readonly type: typeof CHAT_EVENT.CONTRIBUTOR_NO_CANDIDATE }
+    /** F10 step 3 (RN-18): he declared the relationship; she confirms with the code sent by SMS. */
+    | {
+        readonly type: typeof CHAT_EVENT.CONTRIBUTOR_CONFIRM;
+        readonly phone: string;
+        readonly name: string;
+        readonly relationship: Relationship;
+        readonly demoCode: string | null;
+      }
+    | { readonly type: typeof CHAT_EVENT.CONTRIBUTOR_CODE_INVALID }
+    | { readonly type: typeof CHAT_EVENT.CONTRIBUTOR_ACCEPTED; readonly name: string }
+    | { readonly type: typeof CHAT_EVENT.CONTRIBUTOR_DECLINED; readonly name: string }
+    /** F10 step 4: a contributor deposited; the money is hers (RN-05). */
+    | {
+        readonly type: typeof CHAT_EVENT.CONTRIBUTOR_DEPOSIT;
+        readonly name: string;
+        readonly amount: Money;
+        readonly allocation: PocketAllocation;
+        readonly total: Money;
+      }
     | { readonly type: typeof CHAT_EVENT.HUMAN_REQUESTED }
     | { readonly type: typeof CHAT_EVENT.AGENT_JOINED; readonly agentName: string }
     /** F11 step 4 (RN-20): someone tried to cash out without her card and PIN; nothing was paid. */
@@ -171,6 +212,7 @@ export const PENDING_QUESTION = {
   STRATEGY_CHOICE: "strategy_choice",
   STRATEGY_CONFIRMATION: "strategy_confirmation",
   STRATEGY_CODE: "strategy_code",
+  CONTRIBUTOR_CODE: "contributor_code",
 } as const;
 
 export type PendingQuestion = (typeof PENDING_QUESTION)[keyof typeof PENDING_QUESTION];
@@ -219,6 +261,9 @@ function append(
 
 const bot = (deps: WhatsAppDeps, state: ReceiverState, ...payloads: ChatEventPayload[]) =>
   append(deps, state, CHAT_SENDER.BOT, ...payloads);
+
+/** Lets other use cases, such as a contributor's deposit, write to her verified chat. */
+export const botReply = bot;
 
 async function requireState(deps: WhatsAppDeps, phone: string): Promise<ReceiverState> {
   const state = await deps.receivers.load(phone);
@@ -495,6 +540,64 @@ async function answerStrategyStep(
   return null;
 }
 
+/** F10 step 1 (RF-24): "INVITAR" invites the family member who sends her money. */
+async function answerInvite(deps: WhatsAppDeps, state: ReceiverState): Promise<ReceiverState> {
+  if (!state.receiver.wallet) {
+    return bot(deps, state, { type: CHAT_EVENT.NO_WALLET });
+  }
+  const sender = await deps.accounts.load();
+  const isHerSender = sender?.recipients.some((recipient) => recipient.phone === state.receiver.phone) ?? false;
+  if (!sender || !isHerSender) {
+    return bot(deps, state, { type: CHAT_EVENT.CONTRIBUTOR_NO_CANDIDATE });
+  }
+  const name = sender.identity.holderName || "Tu familiar";
+  try {
+    const receiver = inviteContributor(state.receiver, {
+      phone: sender.phone,
+      name,
+      at: deps.clock.now().toISOString(),
+    });
+    return bot(deps, { ...state, receiver }, { type: CHAT_EVENT.CONTRIBUTOR_INVITED, name });
+  } catch (error) {
+    if (error instanceof ContributorError && error.reason === CONTRIBUTOR_ERROR.ALREADY_ACCEPTED) {
+      return bot(deps, state, { type: CHAT_EVENT.CONTRIBUTOR_ALREADY, name });
+    }
+    throw error;
+  }
+}
+
+/** The contributor she is being asked to confirm, as the bot last asked. */
+function contributorInConfirmation(state: ReceiverState): string | null {
+  for (let i = state.conversation.length - 1; i >= 0; i--) {
+    const event = state.conversation[i];
+    if (event.type === CHAT_EVENT.CONTRIBUTOR_CONFIRM) return event.phone;
+  }
+  return null;
+}
+
+/** F10 step 3 (RN-18): her code accepts the contributor; "0" turns him down. */
+async function answerContributorCode(
+  deps: WhatsAppDeps,
+  state: ReceiverState,
+  text: string,
+): Promise<ReceiverState | null> {
+  if (state.pending !== PENDING_QUESTION.CONTRIBUTOR_CODE) return null;
+  const phone = contributorInConfirmation(state);
+  const contributor = phone ? findContributor(state.receiver, phone) : null;
+  const answered = { ...state, pending: null };
+  if (!contributor || contributor.status !== CONTRIBUTOR_STATUS.DECLARED) return null;
+
+  if (text === "0") {
+    const receiver = declineContributor(state.receiver, contributor.phone);
+    return bot(deps, { ...answered, receiver }, { type: CHAT_EVENT.CONTRIBUTOR_DECLINED, name: contributor.name });
+  }
+  if (!(await deps.otp.verify(state.receiver.phone, text))) {
+    return bot(deps, state, { type: CHAT_EVENT.CONTRIBUTOR_CODE_INVALID });
+  }
+  const receiver = acceptContributor(state.receiver, contributor.phone, deps.clock.now().toISOString());
+  return bot(deps, { ...answered, receiver }, { type: CHAT_EVENT.CONTRIBUTOR_ACCEPTED, name: contributor.name });
+}
+
 /** RF-19: her reply, a menu option or the amount the bot asked for. */
 export async function sendReply(deps: WhatsAppDeps, phone: string, text: string): Promise<ReceiverState> {
   const trimmed = text.trim();
@@ -508,7 +611,12 @@ export async function sendReply(deps: WhatsAppDeps, phone: string, text: string)
   let next: ReceiverState;
   const paymentMethod = state.pending === PENDING_QUESTION.PAYMENT_METHOD ? parsePaymentMethod(trimmed) : null;
   const strategyStep = await answerStrategyStep(deps, state, trimmed);
-  if (strategyStep) {
+  const contributorStep = await answerContributorCode(deps, state, trimmed);
+  if (/^invitar$/i.test(trimmed)) {
+    next = await answerInvite(deps, { ...state, pending: null });
+  } else if (contributorStep) {
+    next = contributorStep;
+  } else if (strategyStep) {
     next = strategyStep;
   } else if (state.pending === PENDING_QUESTION.SAVE_AMOUNT && !isMenuOption) {
     next = await answerSaveAmount(deps, state, trimmed);

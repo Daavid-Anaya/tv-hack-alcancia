@@ -1,5 +1,6 @@
 import { recordContribution, type Account } from "./account";
 import { meetsMinimumContribution } from "./contribution";
+import type { Contributor } from "./contributor";
 import type { DepositQuote } from "./deposit";
 import type { ExchangeQuote } from "./exchange";
 import { CURRENCY, addMoney, assertCurrency, mxn, subtractMoney, type Money } from "./money";
@@ -19,6 +20,8 @@ export interface Receiver {
   readonly wallet: Account | null;
   /** RN-01: lets Alcancía take from her card only the amounts she asks to save. */
   readonly savingAuthorization: ChargeAuthorization | null;
+  /** RF-24: family members she invited or accepted to deposit into her wallet (RN-05). */
+  readonly contributors: readonly Contributor[];
 }
 
 export interface CashOut {
@@ -61,6 +64,7 @@ export function createReceiver(input: { readonly phone: string; readonly name: s
     cashOuts: [],
     wallet: null,
     savingAuthorization: null,
+    contributors: [],
   };
 }
 

@@ -1,4 +1,5 @@
 import { KYC_REJECTION_REASON, type KycRejectionReason } from "@/application/ports/kyc-port";
+import { RELATIONSHIP, type Relationship } from "@/domain/contributor";
 import { PAYMENT_METHOD, type PaymentMethod } from "@/domain/deposit";
 import { IDENTITY_DOCUMENT, type IdentityDocument } from "@/domain/identity";
 import { POCKET, type Pocket } from "@/domain/pocket";
@@ -65,4 +66,22 @@ export const PAYMENT_METHOD_HINT: Record<PaymentMethod, string> = {
 export const POCKET_LABEL: Record<Pocket, string> = {
   [POCKET.EMERGENCY]: "Emergencias",
   [POCKET.LONG_TERM]: "Largo plazo",
+};
+
+/** F10 step 2: the contributor's relationship, as he declares it about the holder. */
+export const RELATIONSHIP_LABEL: Record<Relationship, string> = {
+  [RELATIONSHIP.CHILD]: "Soy su hijo o hija",
+  [RELATIONSHIP.GRANDCHILD]: "Soy su nieto o nieta",
+  [RELATIONSHIP.SIBLING]: "Soy su hermano o hermana",
+  [RELATIONSHIP.SPOUSE]: "Soy su pareja",
+  [RELATIONSHIP.OTHER_FAMILY]: "Otro familiar",
+};
+
+/** The same relationship, as the holder reads it in WhatsApp. */
+export const RELATIONSHIP_TO_HOLDER: Record<Relationship, string> = {
+  [RELATIONSHIP.CHILD]: "tu hijo o hija",
+  [RELATIONSHIP.GRANDCHILD]: "tu nieto o nieta",
+  [RELATIONSHIP.SIBLING]: "tu hermano o hermana",
+  [RELATIONSHIP.SPOUSE]: "tu pareja",
+  [RELATIONSHIP.OTHER_FAMILY]: "un familiar tuyo",
 };

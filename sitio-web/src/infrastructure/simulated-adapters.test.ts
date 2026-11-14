@@ -216,6 +216,18 @@ describe("LocalStorageReceiverRepository", () => {
     expect(await repository.load("+522221234567")).toBeNull();
   });
 
+  it("gives receivers saved before contributors existed an empty list (version 1)", async () => {
+    const storage = memoryStorage();
+    const { contributors: _unused, ...oldReceiver } = state.receiver;
+    void _unused;
+    storage.setItem(
+      LocalStorageReceiverRepository.KEY,
+      JSON.stringify({ version: 1, byPhone: { "+522221234567": { ...state, receiver: oldReceiver } } }),
+    );
+
+    expect(await new LocalStorageReceiverRepository(storage).load("+522221234567")).toEqual(state);
+  });
+
   it("treats corrupted data as empty", async () => {
     const storage = memoryStorage();
     storage.setItem(LocalStorageReceiverRepository.KEY, "{oops");

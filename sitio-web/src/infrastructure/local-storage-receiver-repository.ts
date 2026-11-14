@@ -1,7 +1,17 @@
 import type { ReceiverRepository, ReceiverState } from "@/application/whatsapp";
 import type { KeyValueStorage } from "./local-storage-account-repository";
 
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
+
+/** Version 1 receivers had no contributors (F10). */
+function upgradeFromV1(byPhone: Record<string, ReceiverState>): Record<string, ReceiverState> {
+  return Object.fromEntries(
+    Object.entries(byPhone).map(([phone, state]) => [
+      phone,
+      { ...state, receiver: { ...state.receiver, contributors: state.receiver.contributors ?? [] } },
+    ]),
+  );
+}
 
 interface StoredReceivers {
   readonly version: number;
@@ -21,7 +31,10 @@ export class LocalStorageReceiverRepository implements ReceiverRepository {
       const parsed: unknown = JSON.parse(raw);
       if (typeof parsed !== "object" || parsed === null) return {};
       const stored = parsed as Partial<StoredReceivers>;
-      return stored.version === STORAGE_VERSION && stored.byPhone ? stored.byPhone : {};
+      if (!stored.byPhone) return {};
+      if (stored.version === STORAGE_VERSION) return stored.byPhone;
+      if (stored.version === 1) return upgradeFromV1(stored.byPhone);
+      return {};
     } catch {
       return {};
     }

@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { depositToFamilyWallet, loadFamilyInvitations, type FamilyInvitation } from "@/application/contributors";
 import type { RecipientInput } from "@/application/registration";
 import { addRecipient, confirmSendToOwnWallet, confirmSendToRecipient, quoteSend } from "@/application/send-money";
 import type { Account } from "@/domain/account";
 import type { Money } from "@/domain/money";
 import type { PayoutMethod, Recipient } from "@/domain/recipient";
 import type { RemittanceQuote } from "@/domain/remittance";
+import { CONTRIBUTOR_STATUS } from "@/domain/contributor";
 import { getDemoServices } from "@/infrastructure/demo-container";
 import { AmountStep } from "./amount-step";
 import { DestinationStep, type DestinationChoice } from "./destination-step";
+import { FamilyWalletStep } from "./family-wallet-step";
 import { OwnWalletStep } from "./own-wallet-step";
 import { RecipientQuoteStep } from "./recipient-quote-step";
 import { SendDone, type SendResult } from "./send-done";
@@ -26,9 +29,33 @@ type FlowState =
       readonly recipient: Recipient;
     }
   | { readonly step: "own_wallet"; readonly amount: Money; readonly quote: RemittanceQuote }
+  | {
+      readonly step: "family_wallet";
+      readonly amount: Money;
+      readonly quote: RemittanceQuote;
+      readonly wallet: FamilyInvitation;
+    }
   | { readonly step: "done"; readonly result: SendResult };
 
-type AccountState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
+type AccountState =
+  | { readonly status: "loading" }
+  | {
+      readonly status: "ready";
+      readonly account: Account | null;
+      readonly familyWallets: readonly FamilyInvitation[];
+    };
+
+async function loadAccountState(): Promise<AccountState> {
+  const [account, invitations] = await Promise.all([
+    getDemoServices().accounts.load(),
+    loadFamilyInvitations(getDemoServices()),
+  ]);
+  return {
+    status: "ready",
+    account,
+    familyWallets: invitations.filter((invitation) => invitation.status === CONTRIBUTOR_STATUS.ACCEPTED),
+  };
+}
 
 /** F2: Juan sends money to his mother or to his own wallet. */
 export function SendMoneyFlow() {
@@ -38,18 +65,14 @@ export function SendMoneyFlow() {
   const [error, setError] = useState<string | null>(null);
 
   const reloadAccount = async () => {
-    const account = await getDemoServices().accounts.load();
-    setAccountState({ status: "ready", account });
-    return account;
+    setAccountState(await loadAccountState());
   };
 
   useEffect(() => {
     let active = true;
-    void getDemoServices()
-      .accounts.load()
-      .then((account) => {
-        if (active) setAccountState({ status: "ready", account });
-      });
+    void loadAccountState().then((next) => {
+      if (active) setAccountState(next);
+    });
     return () => {
       active = false;
     };
@@ -59,7 +82,7 @@ export function SendMoneyFlow() {
     return <p className="text-muted-foreground">Cargando…</p>;
   }
 
-  const { account } = accountState;
+  const { account, familyWallets } = accountState;
   if (!account) {
     return (
       <div className="flex flex-col gap-4">
@@ -89,11 +112,13 @@ export function SendMoneyFlow() {
     });
 
   const selectDestination = (amount: Money, quote: RemittanceQuote, destination: DestinationChoice) => {
-    setFlow(
-      destination.kind === "recipient"
-        ? { step: "recipient", amount, quote, recipient: destination.recipient }
-        : { step: "own_wallet", amount, quote },
-    );
+    if (destination.kind === "recipient") {
+      setFlow({ step: "recipient", amount, quote, recipient: destination.recipient });
+    } else if (destination.kind === "family_wallet") {
+      setFlow({ step: "family_wallet", amount, quote, wallet: destination.wallet });
+    } else {
+      setFlow({ step: "own_wallet", amount, quote });
+    }
   };
 
   const saveRecipient = async (input: RecipientInput) => {
@@ -120,6 +145,12 @@ export function SendMoneyFlow() {
       setFlow({ step: "done", result: { kind: "own_wallet", amount, allocation } });
     });
 
+  const depositToFamily = (wallet: FamilyInvitation, amount: Money) =>
+    run(async () => {
+      await depositToFamilyWallet(getDemoServices(), wallet.receiverPhone, amount);
+      setFlow({ step: "done", result: { kind: "family_wallet", amount, receiverName: wallet.receiverName } });
+    });
+
   return (
     <div className="flex flex-col gap-6">
       {flow.step === "amount" ? <AmountStep initialAmount={lastAmount} onSubmit={submitAmount} /> : null}
@@ -127,6 +158,7 @@ export function SendMoneyFlow() {
         <DestinationStep
           amount={flow.amount}
           recipients={account.recipients}
+          familyWallets={familyWallets}
           onSelect={(destination) => selectDestination(flow.amount, flow.quote, destination)}
           onAddRecipient={saveRecipient}
           onBack={() => setFlow({ step: "amount" })}
@@ -145,6 +177,14 @@ export function SendMoneyFlow() {
           account={account}
           amount={flow.amount}
           onConfirm={() => saveToOwnWallet(flow.amount)}
+          onBack={() => setFlow({ step: "destination", amount: flow.amount, quote: flow.quote })}
+        />
+      ) : null}
+      {flow.step === "family_wallet" ? (
+        <FamilyWalletStep
+          receiverName={flow.wallet.receiverName}
+          amount={flow.amount}
+          onConfirm={() => depositToFamily(flow.wallet, flow.amount)}
           onBack={() => setFlow({ step: "destination", amount: flow.amount, quote: flow.quote })}
         />
       ) : null}
