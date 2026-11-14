@@ -464,7 +464,7 @@ El sistema debe permitir sacar dinero de la bolsa de emergencias o de la bolsa d
 - **CA3.** El retiro de emergencias no tiene castigo (RN-15).
 - **CA4.** Si el retiro deja la bolsa de emergencias bajo su meta, el sistema le recomienda reponerla y las aportaciones siguientes vuelven a repartirse según RN-03.
 - **CA5.** Antes de confirmar un retiro de largo plazo, se le explica que es su ahorro para el retiro y que no tiene penalización (RN-16).
-- **CA6.** El retiro de largo plazo exige una confirmación adicional y se procesa al terminar el periodo de espera (30 días, CF-03).
+- **CA6.** El retiro de largo plazo exige una confirmación adicional y se procesa al terminar el periodo de espera (10 días, CF-03).
 - **CA7.** El dinero llega en pesos al tipo de cambio del momento (F8, paso 7).
 - **CA8.** No existe ninguna vía para retirar por WhatsApp (RN-17).
 
@@ -476,7 +476,7 @@ Ciclo del retiro de largo plazo según RN-16 y F8:
 stateDiagram-v2
   [*] --> Solicitado
   Solicitado --> Confirmado: confirmación adicional y verificación fuerte
-  Confirmado --> EnEspera: inicia el periodo de espera (30 días, CF-03)
+  Confirmado --> EnEspera: inicia el periodo de espera (10 días, CF-03)
   EnEspera --> Procesado: termina el periodo
   Procesado --> [*]
 ```
@@ -615,7 +615,7 @@ Las reglas se transcriben del PRD. La columna "Se aplica en" indica los requisit
 | ID | Regla | Se aplica en |
 | --- | --- | --- |
 | RN-15 | La bolsa de emergencias se retira sin castigo | RF-17 |
-| RN-16 | La bolsa de largo plazo se puede retirar antes de los 65 sin penalización, con un periodo de espera de 30 días y una confirmación adicional. Se comunica tal cual: no es un plan de pensiones con penalización | RF-17 |
+| RN-16 | La bolsa de largo plazo se puede retirar antes de los 65 sin penalización, con un periodo de espera de 10 días y una confirmación adicional. Se comunica tal cual: no es un plan de pensiones con penalización | RF-17 |
 | RN-17 | El dinero solo sale a una cuenta o tarjeta a nombre del titular, con verificación fuerte. Nunca se retira por WhatsApp | RF-17, RF-19 |
 | RN-18 | Cambiar la estrategia, el celular o la cuenta de retiro exige un OTP por SMS, en la web y por WhatsApp | RF-15, RF-24 |
 | RN-19 | Nunca se pide NIP, contraseña ni que el usuario deposite a un tercero. Todo mensaje de cobro lo recuerda | RF-18 |
@@ -692,7 +692,7 @@ Cada evento registra el brazo A/B del usuario (RNF-08).
 | --- | --- | --- | --- |
 | CF-01 | Monto sugerido del ahorro programado, por brazo | No definido en el PRD | RN-01, RNF-09 |
 | CF-02 | Meta de la bolsa de emergencias | $1,000 USD | RN-03, RNF-09 |
-| CF-03 | Periodo de espera del retiro de largo plazo | 30 días | RN-16, RNF-09 |
+| CF-03 | Periodo de espera del retiro de largo plazo | 10 días | RN-16, RNF-09 |
 | CF-04 | Brazos del piloto | No definido en el PRD | RNF-09 |
 | CF-05 | Nivel de verificación exigido por socio | Según el socio | RF-02 |
 
@@ -800,7 +800,7 @@ Decisión del equipo (v0.2): estos puntos no se atienden en el MVP. Solo se adel
 
 | ID | Decisión | Versión | Cambios aplicados |
 | --- | --- | --- | --- |
-| P-01 | El retiro de la bolsa de largo plazo entra al MVP, sin penalización, con espera de 30 días y confirmación adicional | 0.2 | Alcance del MVP, RF-17, RN-16, F8 |
+| P-01 | El retiro de la bolsa de largo plazo entra al MVP, sin penalización, con espera de 10 días y confirmación adicional | 0.2 | Alcance del MVP, RF-17, RN-16, F8 |
 | P-02 | Las tres estrategias entran al MVP, una por nivel de perfil: bajo → KHATAR (antes SIKUN), moderado → TAVAN, alto → KIVUN | 0.2 | Alcance del MVP, RN-10, RN-11, RF-15 |
 | P-24 | El usuario puede cambiar a cualquiera de las otras estrategias, de mayor o menor riesgo que la de su perfil, mediante decisión expresa dentro de la plataforma (casilla o confirmación, OTP y registro) | 0.3–0.4 | RN-11, RF-15, RNF-07, F7, ED-04, ED-12 |
 | P-03 | Si el 30 % excede lo que falta para la meta, el excedente se invierte en largo plazo. Si un retiro deja la bolsa de emergencias bajo la meta, se recomienda reponerla y el reparto 30/70 se reactiva | 0.2 | RN-03, RF-13, RF-17, F8 |

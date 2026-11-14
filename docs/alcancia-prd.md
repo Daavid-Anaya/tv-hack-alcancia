@@ -175,7 +175,7 @@ Las referencias vienen de otros pilotos; las metas son propias.
 | ID | Regla |
 | --- | --- |
 | RN-15 | La bolsa de emergencias se retira sin castigo |
-| RN-16 | La bolsa de largo plazo es ahorro voluntario sin beneficio fiscal. se puede retirar antes de los 65 sin penalización, con un periodo de espera de 30 días y una confirmación adicional, para proteger el ahorro de decisiones impulsivas. Se comunica tal cual: no es un plan de pensiones con penalización |
+| RN-16 | La bolsa de largo plazo es ahorro voluntario sin beneficio fiscal. se puede retirar antes de los 65 sin penalización, con un periodo de espera de 10 días y una confirmación adicional, para proteger el ahorro de decisiones impulsivas. Se comunica tal cual: no es un plan de pensiones con penalización |
 | RN-17 | El dinero solo sale a una cuenta o tarjeta a nombre del titular, con verificación fuerte. Nunca se retira por WhatsApp |
 | RN-18 | Cambiar la estrategia, el celular o la cuenta de retiro exige un código de un solo uso por SMS, en la web y por WhatsApp |
 | RN-19 | Nunca se pide NIP, contraseña ni que el usuario deposite a un tercero. Todo mensaje de cobro lo recuerda |
@@ -229,7 +229,7 @@ Las referencias vienen de otros pilotos; las metas son propias.
 | ¿PPR? | Eliminado del producto |
 | ¿La distribuidora acepta aportantes registrados en la cartera de otra persona? | Sí. Entra al MVP (RN-05, RF-24) |
 | ¿Con qué se mantiene líquida la bolsa de emergencias? | Saldo en dólares (USD) |
-| ¿Se puede retirar la bolsa de largo plazo en el MVP? | Sí. Sin penalización, con espera de 30 días y confirmación adicional (RN-16, RF-17) |
+| ¿Se puede retirar la bolsa de largo plazo en el MVP? | Sí. Sin penalización, con espera de 10 días y confirmación adicional (RN-16, RF-17) |
 | ¿Qué pasa con el reparto 30/70 cerca de la meta de emergencias? | Si el 30 % excede lo que falta, el excedente se invierte en largo plazo. Si un retiro deja la bolsa bajo la meta, se recomienda reponerla y el reparto se reactiva (RN-03) |
 
 **Decisiones pendientes (propuestas en este documento):**
