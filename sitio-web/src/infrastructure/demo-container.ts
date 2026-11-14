@@ -1,3 +1,4 @@
+import type { ChangeStrategyDeps } from "@/application/change-strategy";
 import type { ContributeDeps } from "@/application/contribute";
 import type { RegistrationDeps } from "@/application/registration";
 import type { SendMoneyDeps } from "@/application/send-money";
@@ -20,7 +21,7 @@ export interface DemoSettings {
 }
 
 export interface DemoServices
-  extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps, WithdrawDeps, WalletDeps {
+  extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps, WithdrawDeps, WalletDeps, ChangeStrategyDeps {
   readonly settings: DemoSettings;
   /** The same clock as `clock`, with the presenter's controls. */
   readonly demoClock: DemoClock;

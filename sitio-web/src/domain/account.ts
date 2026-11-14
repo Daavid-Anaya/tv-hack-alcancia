@@ -7,6 +7,7 @@ import type { Remittance } from "./remittance";
 import type { RiskProfile } from "./risk-profile";
 import type { ScheduledSaving } from "./scheduled-saving";
 import { strategyForRiskLevel, type StrategyId } from "./strategy";
+import type { StrategyChange } from "./strategy-change";
 import type { Withdrawal } from "./withdrawal";
 
 export interface Account {
@@ -14,8 +15,10 @@ export interface Account {
   readonly phone: string;
   readonly identity: VerifiedIdentity;
   readonly riskProfile: RiskProfile;
-  /** RN-11: strategy assigned by the risk profile. */
+  /** RN-11: strategy assigned by the risk profile, or the one the holder chose instead (F7). */
   readonly strategyId: StrategyId;
+  /** F7: every strategy change, with its express decision (RNF-07). */
+  readonly strategyChanges: readonly StrategyChange[];
   readonly scheduledSaving: ScheduledSaving | null;
   readonly recipients: readonly Recipient[];
   readonly ledger: readonly LedgerEntry[];
@@ -61,6 +64,7 @@ export function openAccount(input: OpenAccountInput): Account {
     identity,
     riskProfile,
     strategyId: strategyForRiskLevel(riskProfile.level).id,
+    strategyChanges: [],
     scheduledSaving: input.scheduledSaving,
     recipients: input.recipients,
     ledger: [],

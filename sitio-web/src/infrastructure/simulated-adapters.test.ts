@@ -139,6 +139,15 @@ describe("LocalStorageAccountRepository", () => {
 
     expect(await new LocalStorageAccountRepository(storage).load()).toEqual({ ...account, withdrawals: [] });
   });
+
+  it("upgrades accounts saved before strategy changes were recorded (version 4)", async () => {
+    const storage = memoryStorage();
+    const versionFourAccount: Record<string, unknown> = { ...account };
+    delete versionFourAccount.strategyChanges;
+    storage.setItem(LocalStorageAccountRepository.KEY, JSON.stringify({ version: 4, account: versionFourAccount }));
+
+    expect(await new LocalStorageAccountRepository(storage).load()).toEqual({ ...account, strategyChanges: [] });
+  });
 });
 
 describe("DemoClock", () => {

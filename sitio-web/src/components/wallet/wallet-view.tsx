@@ -208,12 +208,14 @@ export function WalletView() {
             </div>
           </dl>
           <HypotheticalResultsNote results={performance} />
-          <Link
-            href={`/estrategias/${strategy.id}`}
-            className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
-            Ver los resultados completos
-          </Link>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+            <Link href={`/estrategias/${strategy.id}`} className="text-primary underline-offset-4 hover:underline">
+              Ver los resultados completos
+            </Link>
+            <Link href="/mi-estrategia" className="text-primary underline-offset-4 hover:underline">
+              Cambiar de estrategia
+            </Link>
+          </div>
         </section>
       </div>
 
