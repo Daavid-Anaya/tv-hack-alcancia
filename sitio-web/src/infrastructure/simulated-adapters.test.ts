@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+import { KYC_REJECTION_REASON, KYC_STATUS } from "@/application/ports/kyc-port";
+import { openAccount } from "@/domain/account";
+import { IDENTITY_DOCUMENT } from "@/domain/identity";
+import { RISK_LEVEL } from "@/domain/strategy";
+import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
+import { SimulatedKyc } from "./simulated-kyc";
+import { SimulatedOtp } from "./simulated-otp";
+
+const at = "2026-11-13T12:00:00.000Z";
+
+function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+  };
+}
+
+const account = openAccount({
+  id: "a1",
+  phone: "+12135550199",
+  identity: { documentType: IDENTITY_DOCUMENT.INE, verifiedAt: at },
+  riskProfile: { score: 6, level: RISK_LEVEL.LOW },
+  scheduledSaving: null,
+  recipients: [],
+  createdAt: at,
+});
+
+describe("SimulatedOtp", () => {
+  it("shows the code in the demo and accepts it only once", async () => {
+    const otp = new SimulatedOtp(() => "654321");
+
+    expect(await otp.send("+1")).toEqual({ phone: "+1", demoCode: "654321" });
+    expect(await otp.verify("+1", "111111")).toBe(false);
+    expect(await otp.verify("+1", "654321")).toBe(true);
+    expect(await otp.verify("+1", "654321")).toBe(false);
+  });
+
+  it("generates 6-digit codes by default", async () => {
+    const { demoCode } = await new SimulatedOtp().send("+1");
+
+    expect(demoCode).toMatch(/^\d{6}$/);
+  });
+});
+
+describe("SimulatedKyc", () => {
+  const request = { documentType: IDENTITY_DOCUMENT.INE, documentImage: "ine.jpg", selfie: "selfie.jpg" };
+
+  it("approves a document with its selfie", async () => {
+    expect(await new SimulatedKyc().verify(request)).toEqual({ status: KYC_STATUS.APPROVED, reason: null });
+  });
+
+  it("rejects when the selfie is missing", async () => {
+    expect(await new SimulatedKyc().verify({ ...request, selfie: "" })).toEqual({
+      status: KYC_STATUS.REJECTED,
+      reason: KYC_REJECTION_REASON.MISSING_SELFIE,
+    });
+  });
+
+  it("can simulate an unreadable document to demo the retry path", async () => {
+    expect(await new SimulatedKyc({ shouldReject: () => true }).verify(request)).toEqual({
+      status: KYC_STATUS.REJECTED,
+      reason: KYC_REJECTION_REASON.UNREADABLE_DOCUMENT,
+    });
+  });
+});
+
+describe("LocalStorageAccountRepository", () => {
+  it("saves, loads and clears the demo account", async () => {
+    const repository = new LocalStorageAccountRepository(memoryStorage());
+
+    expect(await repository.load()).toBeNull();
+    await repository.save(account);
+    expect(await repository.load()).toEqual(account);
+    await repository.clear();
+    expect(await repository.load()).toBeNull();
+  });
+
+  it("treats corrupted or foreign data as no account", async () => {
+    const storage = memoryStorage();
+    const repository = new LocalStorageAccountRepository(storage);
+
+    storage.setItem(LocalStorageAccountRepository.KEY, "{not json");
+    expect(await repository.load()).toBeNull();
+
+    storage.setItem(LocalStorageAccountRepository.KEY, JSON.stringify({ version: 999, account }));
+    expect(await repository.load()).toBeNull();
+  });
+});

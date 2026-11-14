@@ -1,0 +1,123 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import type { Account } from "@/domain/account";
+import { pocketBalance, totalBalance } from "@/domain/ledger";
+import { POCKET } from "@/domain/pocket";
+import { SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
+import { getStrategy } from "@/domain/strategy";
+import { getDemoServices } from "@/infrastructure/demo-container";
+import { formatMoney, maskPhone } from "@/lib/format";
+import { FREQUENCY_LABEL, PAYOUT_METHOD_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
+
+type LoadState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
+
+/** F1 step 7: the account home the user lands on after registering. */
+export function AccountHome() {
+  const router = useRouter();
+  const [state, setState] = useState<LoadState>({ status: "loading" });
+
+  useEffect(() => {
+    let active = true;
+    void getDemoServices()
+      .accounts.load()
+      .then((account) => {
+        if (active) setState({ status: "ready", account });
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const resetDemo = async () => {
+    await getDemoServices().accounts.clear();
+    router.push("/");
+  };
+
+  if (state.status === "loading") {
+    return <p className="text-muted-foreground">Cargando tu cuenta…</p>;
+  }
+
+  const { account } = state;
+  if (!account) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-2xl font-semibold">Todavía no tienes cuenta</h1>
+        <p className="text-muted-foreground">Regístrate en unos minutos con tu celular y tu identificación mexicana.</p>
+        <Link href="/registro" className={buttonVariants()}>
+          Empezar a ahorrar
+        </Link>
+      </div>
+    );
+  }
+
+  const strategy = getStrategy(account.strategyId);
+  const saving = account.scheduledSaving;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <p className="text-sm text-muted-foreground">Tu cuenta · {maskPhone(account.phone)}</p>
+        <h1 className="text-2xl font-semibold">¡Bienvenido a Alcancía!</h1>
+      </div>
+
+      <section className="rounded-xl bg-primary p-5 text-primary-foreground" aria-labelledby="balance-title">
+        <p id="balance-title" className="text-sm opacity-80">
+          Saldo total
+        </p>
+        <p className="text-3xl font-semibold">{formatMoney(totalBalance(account.ledger))}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <p className="opacity-80">Emergencias</p>
+            <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.EMERGENCY))}</p>
+          </div>
+          <div>
+            <p className="opacity-80">Largo plazo</p>
+            <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.LONG_TERM))}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-border p-4">
+        <p className="text-sm text-muted-foreground">Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}</p>
+        <p className="text-lg font-semibold">
+          {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
+        </p>
+      </section>
+
+      <section className="rounded-xl border border-border p-4">
+        <p className="text-sm text-muted-foreground">Ahorro programado</p>
+        {saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? (
+          <p className="text-base">
+            <strong>{formatMoney(saving.amount)}</strong> {FREQUENCY_LABEL[saving.frequency].toLowerCase()} · {saving.chargeAccount}
+          </p>
+        ) : (
+          <p className="text-base">No activado</p>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-border p-4">
+        <p className="text-sm text-muted-foreground">A quién le mandas</p>
+        {account.recipients.length > 0 ? (
+          <ul className="mt-1 flex flex-col gap-1">
+            {account.recipients.map((recipient) => (
+              <li key={recipient.id} className="text-base">
+                <strong>{recipient.name}</strong> · {PAYOUT_METHOD_LABEL[recipient.payoutMethod]}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-base">Aún no agregas a nadie</p>
+        )}
+      </section>
+
+      <Button variant="ghost" onClick={() => void resetDemo()}>
+        Reiniciar demo
+      </Button>
+    </div>
+  );
+}

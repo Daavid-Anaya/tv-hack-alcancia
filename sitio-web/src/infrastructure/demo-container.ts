@@ -1,0 +1,63 @@
+import type { RegistrationDeps } from "@/application/registration";
+import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
+import { SimulatedKyc } from "./simulated-kyc";
+import { SimulatedOtp } from "./simulated-otp";
+
+/** Switches the presenter can flip during the demo. */
+export interface DemoSettings {
+  /** Makes the next identity check fail once, to show the retry path of F1. */
+  rejectNextIdentityCheck: boolean;
+}
+
+export interface DemoServices extends RegistrationDeps {
+  readonly settings: DemoSettings;
+}
+
+const SIMULATED_KYC_DELAY_MS = 900;
+
+function memoryStorage(): KeyValueStorage {
+  const data = new Map<string, string>();
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+  };
+}
+
+/** localStorage can be blocked (private mode); the demo still works in memory. */
+function browserStorage(): KeyValueStorage {
+  try {
+    const storage = window.localStorage;
+    const probe = "alcancia-demo:probe";
+    storage.setItem(probe, probe);
+    storage.removeItem(probe);
+    return storage;
+  } catch {
+    return memoryStorage();
+  }
+}
+
+let services: DemoServices | null = null;
+
+/** Composition root of the demo. Call it only from client components. */
+export function getDemoServices(): DemoServices {
+  if (services) return services;
+
+  const settings: DemoSettings = { rejectNextIdentityCheck: false };
+  services = {
+    settings,
+    otp: new SimulatedOtp(),
+    kyc: new SimulatedKyc({
+      delayMs: SIMULATED_KYC_DELAY_MS,
+      shouldReject: () => {
+        const reject = settings.rejectNextIdentityCheck;
+        settings.rejectNextIdentityCheck = false;
+        return reject;
+      },
+    }),
+    accounts: new LocalStorageAccountRepository(browserStorage()),
+    clock: { now: () => new Date() },
+    ids: { next: () => crypto.randomUUID() },
+  };
+  return services;
+}
