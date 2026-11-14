@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import type { Money } from "@/domain/money";
 import { InvalidProjectionError, PROJECTION_ASSUMPTIONS, projectRetirement } from "@/domain/projection";
 import { formatMoney } from "@/lib/format";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 interface ProjectionRangeProps {
   /** Long-term balance that keeps invested. */
@@ -31,7 +33,7 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-border p-4" aria-labelledby="projection-title">
+    <section className={cn(panelVariants(), "flex flex-col gap-4")} aria-labelledby="projection-title">
       <h2 id="projection-title" className="text-lg font-medium">
         ¿Cuánto podrías tener a los {PROJECTION_ASSUMPTIONS.retirementAge}?
       </h2>

@@ -13,6 +13,8 @@ import { FUND_ANNUAL_FEE_PERCENT } from "@/domain/projection";
 import type { RiskAnswers } from "@/domain/risk-profile";
 import { getStrategy } from "@/domain/strategy";
 import { getDemoServices } from "@/infrastructure/demo-container";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 const ONLY_INE = [IDENTITY_DOCUMENT.INE];
 
@@ -131,7 +133,7 @@ export function WalletOpeningFlow() {
               valor en pesos también cambia. Tu bolsa de emergencias no se invierte y la puedes sacar sin castigo.
             </p>
           </section>
-          <label className="flex items-start gap-3 rounded-xl border border-border p-4 text-sm">
+          <label className={cn(panelVariants(), "flex items-start gap-3 text-sm")}>
             <input
               type="checkbox"
               className="mt-0.5 size-5 shrink-0 accent-primary"
@@ -162,7 +164,7 @@ export function WalletOpeningFlow() {
             Cada vez que respondas “1 · Guardar” en WhatsApp, moveremos de tu tarjeta Spin a tu cartera solo lo que tú
             pidas. No hay cargos automáticos.
           </p>
-          <label className="flex items-start gap-3 rounded-xl border border-border p-4 text-sm">
+          <label className={cn(panelVariants(), "flex items-start gap-3 text-sm")}>
             <input
               type="checkbox"
               className="mt-0.5 size-5 shrink-0 accent-primary"

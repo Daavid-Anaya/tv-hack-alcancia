@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { buttonVariants } from "@/components/ui/button";
+import { panelVariants } from "@/components/panel";
 
 const HIGHLIGHTS = [
   { title: "Desde $50 pesos", body: "Aporta cuando puedas: efectivo en OXXO, transferencia o tarjeta." },
@@ -35,7 +36,7 @@ export default function HomePage() {
 
           <ul className="grid gap-3 sm:grid-cols-2 md:gap-4">
             {HIGHLIGHTS.map((highlight) => (
-              <li key={highlight.title} className="rounded-xl border border-border p-4 md:p-5">
+              <li key={highlight.title} className={panelVariants()}>
                 <p className="font-medium">{highlight.title}</p>
                 <p className="text-sm text-muted-foreground">{highlight.body}</p>
               </li>

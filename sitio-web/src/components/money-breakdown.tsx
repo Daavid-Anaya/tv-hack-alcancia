@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 export interface BreakdownRow {
   readonly label: ReactNode;
@@ -10,7 +12,7 @@ export interface BreakdownRow {
 /** Label/value list for costs and summaries: every cost in money (RF-05 CA3). */
 export function MoneyBreakdown({ rows }: { readonly rows: readonly BreakdownRow[] }) {
   return (
-    <dl className="flex flex-col divide-y divide-border rounded-xl border border-border">
+    <dl className={cn(panelVariants({ size: "none" }), "flex flex-col divide-y divide-border")}>
       {rows.map((row, index) => (
         <div
           key={index}

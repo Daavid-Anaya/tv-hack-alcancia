@@ -13,6 +13,8 @@ import { usd } from "@/domain/money";
 import { DEFAULT_SCHEDULED_SAVING_PROPOSAL, SAVING_FREQUENCY } from "@/domain/scheduled-saving";
 import { formatMoney, parseAmountToCents } from "@/lib/format";
 import { FREQUENCY_LABEL } from "@/lib/labels";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 const savingSchema = z
   .object({
@@ -100,7 +102,9 @@ export function SavingStep({ onComplete }: SavingStepProps) {
         </p>
       </div>
 
-      <label className="flex min-h-11 items-center gap-3 rounded-xl border border-primary/40 bg-primary/5 p-4 text-base font-medium">
+      <label
+        className={cn(panelVariants({ tone: "highlight" }), "flex min-h-11 items-center gap-3 text-base font-medium")}
+      >
         <input type="checkbox" className="size-5 accent-primary" {...register("enabled")} />
         Sí, quiero ahorrar automáticamente
       </label>
@@ -141,7 +145,7 @@ export function SavingStep({ onComplete }: SavingStepProps) {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="flex items-start gap-3 rounded-xl border border-border p-4 text-sm">
+            <label className={cn(panelVariants(), "flex items-start gap-3 text-sm")}>
               <input
                 type="checkbox"
                 className="mt-0.5 size-5 shrink-0 accent-primary"

@@ -14,6 +14,8 @@ import { BACKTEST_VARIANTS_TESTED } from "@/domain/strategy";
 import { getDemoServices } from "@/infrastructure/demo-container";
 import { formatDateTime, formatMoney, formatRate } from "@/lib/format";
 import { RISK_LEVEL_LABEL } from "@/lib/labels";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 /** Who keeps the money, as the PRD describes it (IE-04); the partner is not named yet. */
 const CUSTODIAN = "Operadora o distribuidora de fondos autorizada por la CNBV";
@@ -82,10 +84,7 @@ export function WalletView() {
     <div className="flex flex-col gap-6 lg:gap-8">
       <h1 className="text-2xl font-normal tracking-tight md:text-3xl">Mi cartera</h1>
 
-      <section
-        className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 md:p-6 lg:p-8"
-        aria-label="Saldos"
-      >
+      <section className={cn(panelVariants({ size: "lg" }), "flex flex-col gap-4 lg:p-8")} aria-label="Saldos">
         <div className="grid grid-cols-2 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] md:items-end">
           <div className="col-span-2 md:col-span-1">
             <Balance label="Saldo total" balance={overview.total} large />
@@ -109,10 +108,7 @@ export function WalletView() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <section
-          className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
-          aria-labelledby="goal-title"
-        >
+        <section className={cn(panelVariants(), "flex flex-col gap-2")} aria-labelledby="goal-title">
           <h2 id="goal-title" className="font-medium">
             Meta de emergencias
           </h2>
@@ -135,10 +131,7 @@ export function WalletView() {
           <p className="text-sm text-muted-foreground">Esta bolsa no se invierte y la puedes sacar sin castigo.</p>
         </section>
 
-        <section
-          className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
-          aria-labelledby="cost-title"
-        >
+        <section className={cn(panelVariants(), "flex flex-col gap-2")} aria-labelledby="cost-title">
           <h2 id="cost-title" className="font-medium">
             Costo y custodia
           </h2>
@@ -155,7 +148,7 @@ export function WalletView() {
         </section>
 
         <section
-          className="flex flex-col gap-3 rounded-xl border border-border p-4 md:col-span-2 md:p-5 lg:col-span-1"
+          className={cn(panelVariants(), "flex flex-col gap-3 md:col-span-2 lg:col-span-1")}
           aria-labelledby="strategy-title"
         >
           <div>
@@ -190,10 +183,7 @@ export function WalletView() {
           annualContribution={overview.projectionInput.annualContribution}
         />
 
-        <section
-          className="flex flex-col gap-2 rounded-xl border border-border p-4 md:p-5"
-          aria-labelledby="history-title"
-        >
+        <section className={cn(panelVariants(), "flex flex-col gap-2")} aria-labelledby="history-title">
           <h2 id="history-title" className="font-medium">
             Movimientos
           </h2>

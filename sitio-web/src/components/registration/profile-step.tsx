@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RISK_QUESTIONNAIRE, scoreRiskProfile, type RiskAnswers, type RiskProfile } from "@/domain/risk-profile";
 import { strategyForRiskLevel } from "@/domain/strategy";
 import { RISK_LEVEL_LABEL } from "@/lib/labels";
+import { panelVariants } from "@/components/panel";
 
 interface ProfileStepProps {
   readonly onComplete: (answers: RiskAnswers) => void;
@@ -38,7 +39,7 @@ export function ProfileStep({ onComplete }: ProfileStepProps) {
           <h1 className="text-2xl font-normal tracking-tight">{RISK_LEVEL_LABEL[profile.level]}</h1>
         </div>
 
-        <div className="rounded-xl border border-primary/40 bg-primary/5 p-4">
+        <div className={panelVariants({ tone: "highlight" })}>
           <p className="text-sm text-muted-foreground">Tu estrategia</p>
           <p className="text-xl font-medium">{strategy.name}</p>
           <p className="text-muted-foreground">{strategy.subtitle}</p>

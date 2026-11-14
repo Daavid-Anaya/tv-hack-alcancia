@@ -24,6 +24,8 @@ import { POCKET, type Pocket, type PocketAllocation } from "@/domain/pocket";
 import { getDemoServices } from "@/infrastructure/demo-container";
 import { formatDateTime, formatMoney, formatRate, parseAmountToCents } from "@/lib/format";
 import { PAYMENT_METHOD_HINT, PAYMENT_METHOD_LABEL, POCKET_LABEL } from "@/lib/labels";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 const QUICK_AMOUNTS = [mxn(5_000), mxn(10_000), mxn(20_000), mxn(50_000)];
 const PAYMENT_METHODS = [PAYMENT_METHOD.OXXO_CASH, PAYMENT_METHOD.TRANSFER, PAYMENT_METHOD.DEBIT_CARD];
@@ -297,7 +299,7 @@ export function ContributeFlow() {
               <h1 className="text-2xl font-normal tracking-tight">
                 {flow.quote.method === PAYMENT_METHOD.OXXO_CASH ? "Tu código de OXXO" : "Tu CLABE personal"}
               </h1>
-              <p className="rounded-xl border border-primary/40 bg-primary/5 p-4 text-center font-mono text-2xl tracking-wider">
+              <p className={cn(panelVariants({ tone: "highlight" }), "text-center font-mono text-2xl tracking-wider")}>
                 {groupDigits(flow.instructions.reference)}
               </p>
               <p className="text-muted-foreground">

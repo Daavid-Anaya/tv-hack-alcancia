@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { mxn, type Money } from "@/domain/money";
 import { formatMoney, parseAmountToCents } from "@/lib/format";
+import { panelVariants } from "@/components/panel";
+import { cn } from "@/lib/utils";
 
 /** Example store for the demo. */
 export const DEMO_STORE = "OXXO Centro, Puebla";
@@ -49,10 +51,7 @@ export function StoreTerminal({ receiverName, cardBalance, cardBlocked, onCashOu
   };
 
   return (
-    <section
-      className="flex flex-col gap-4 rounded-xl border border-dashed border-border p-4"
-      aria-labelledby="store-title"
-    >
+    <section className={cn(panelVariants({ tone: "dashed" }), "flex flex-col gap-4")} aria-labelledby="store-title">
       <div className="flex flex-col gap-1">
         <h2 id="store-title" className="text-lg font-medium">
           Simulación: {receiverName} en el OXXO

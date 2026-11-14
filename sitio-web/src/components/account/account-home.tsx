@@ -13,6 +13,7 @@ import { getStrategy } from "@/domain/strategy";
 import { getDemoServices, resetDemo } from "@/infrastructure/demo-container";
 import { formatMoney, maskPhone } from "@/lib/format";
 import { FREQUENCY_LABEL, PAYOUT_METHOD_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
+import { panelVariants } from "@/components/panel";
 
 type LoadState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
 
@@ -71,7 +72,7 @@ export function AccountHome() {
 
       <div className="grid gap-6 md:grid-cols-2 md:items-start lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
         <div className="flex flex-col gap-6">
-          <section className="rounded-xl border border-border bg-card p-5 md:p-6" aria-labelledby="balance-title">
+          <section className={panelVariants({ size: "lg" })} aria-labelledby="balance-title">
             <p id="balance-title" className="text-sm text-muted-foreground">
               Saldo total
             </p>
@@ -105,7 +106,7 @@ export function AccountHome() {
             </Link>
           </div>
 
-          <section className="rounded-xl border border-border p-4">
+          <section className={panelVariants()}>
             <p className="text-sm text-muted-foreground">
               Tu estrategia · perfil {RISK_LEVEL_LABEL[account.riskProfile.level].toLowerCase()}
             </p>
@@ -114,7 +115,7 @@ export function AccountHome() {
             </p>
           </section>
 
-          <section className="rounded-xl border border-border p-4">
+          <section className={panelVariants()}>
             <p className="text-sm text-muted-foreground">Ahorro programado</p>
             {saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? (
               <p className="text-base">
@@ -128,7 +129,7 @@ export function AccountHome() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <section className="rounded-xl border border-border p-4">
+          <section className={panelVariants()}>
             <p className="text-sm text-muted-foreground">A quién le mandas</p>
             {account.recipients.length > 0 ? (
               <ul className="mt-1 flex flex-col gap-1">
@@ -143,7 +144,7 @@ export function AccountHome() {
             )}
           </section>
 
-          <section className="rounded-xl border border-border p-4">
+          <section className={panelVariants()}>
             <p className="text-sm text-muted-foreground">Envíos</p>
             {account.remittances.length > 0 ? (
               <ul className="mt-1 flex flex-col gap-2">
