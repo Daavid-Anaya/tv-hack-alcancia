@@ -1,9 +1,9 @@
 import type { Account } from "@/domain/account";
 import { movementHistory, pocketBalance, totalBalance, type Movement } from "@/domain/ledger";
-import { mxn, usd, type Money } from "@/domain/money";
+import { mxn, type Money } from "@/domain/money";
 import { POCKET } from "@/domain/pocket";
 import { annualFundFee } from "@/domain/projection";
-import { SCHEDULED_SAVING_STATUS, annualSavingAmount } from "@/domain/scheduled-saving";
+import { ownAnnualSaving } from "@/domain/scheduled-saving";
 import { getStrategy, type Strategy } from "@/domain/strategy";
 import type { StrategySummary } from "@/domain/strategy-results";
 import type { AccountRepository } from "./ports/account-repository";
@@ -49,7 +49,6 @@ export async function getWalletOverview(deps: WalletDeps): Promise<WalletOvervie
   const { referenceRate } = await deps.pricing.contributionRates();
   const total = totalBalance(account.ledger);
   const longTerm = pocketBalance(account.ledger, POCKET.LONG_TERM);
-  const saving = account.scheduledSaving;
 
   return {
     account,
@@ -63,8 +62,7 @@ export async function getWalletOverview(deps: WalletDeps): Promise<WalletOvervie
     movements: movementHistory(account.ledger),
     projectionInput: {
       longTermBalance: longTerm,
-      annualContribution:
-        saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? annualSavingAmount(saving) : usd(0),
+      annualContribution: ownAnnualSaving(account.scheduledSaving),
     },
   };
 }

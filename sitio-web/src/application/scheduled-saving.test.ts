@@ -4,6 +4,7 @@ import { IDENTITY_DOCUMENT } from "@/domain/identity";
 import { pocketBalance } from "@/domain/ledger";
 import { usd } from "@/domain/money";
 import { POCKET } from "@/domain/pocket";
+import { PAYOUT_METHOD } from "@/domain/recipient";
 import {
   InvalidScheduledSavingChangeError,
   MissingChargeAuthorizationError,
@@ -12,7 +13,19 @@ import {
   activateScheduledSaving,
 } from "@/domain/scheduled-saving";
 import { RISK_LEVEL } from "@/domain/strategy";
+import {
+  CONTRIBUTOR_ERROR,
+  ContributorError,
+  RELATIONSHIP,
+  acceptContributor,
+  declareRelationship,
+  declineContributor,
+  inviteContributor,
+} from "@/domain/contributor";
+import { createReceiver, openReceiverWallet, type Receiver } from "@/domain/receiver";
+import { SAVING_DESTINATION } from "@/domain/scheduled-saving";
 import type { AccountRepository } from "./ports/account-repository";
+import { CHAT_EVENT, type ReceiverRepository, type ReceiverState } from "./whatsapp";
 import {
   activateSaving,
   cancelSaving,
@@ -39,13 +52,49 @@ function rosa(withSaving = true): Account {
           { expressConsent: true, chargeAccount: "Tarjeta terminación 4242", authorizedAt: opened },
         )
       : null,
-    recipients: [],
+    recipients: [{ id: "r1", name: "María López", phone: "+522221234567", payoutMethod: PAYOUT_METHOD.SPIN_OXXO }],
     createdAt: opened,
   });
 }
 
-function setup(initial: Account | null = rosa()) {
+const MARY_PHONE = "+522221234567";
+
+/** Doña Mary with her wallet; she accepted Rosa as contributor unless `accepted` is false. */
+function mary(accepted = true): ReceiverState {
+  const wallet = openAccount({
+    id: "w1",
+    phone: MARY_PHONE,
+    identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "María López", verifiedAt: opened },
+    riskProfile: { score: 6, level: RISK_LEVEL.LOW },
+    scheduledSaving: null,
+    recipients: [],
+    createdAt: opened,
+  });
+  const withWallet = openReceiverWallet(createReceiver({ phone: MARY_PHONE, name: "María López" }), {
+    wallet,
+    authorization: { expressConsent: true, chargeAccount: "Tarjeta Spin", authorizedAt: opened },
+  });
+  const invited = inviteContributor(withWallet, { phone: "+523312345678", name: "Rosa Hernández", at: opened });
+  const declared = declareRelationship(invited, {
+    phone: "+523312345678",
+    relationship: RELATIONSHIP.CHILD,
+    identityVerified: true,
+    at: opened,
+  });
+  const receiver: Receiver = accepted ? acceptContributor(declared, "+523312345678", opened) : declared;
+  return { receiver, conversation: [], pending: null };
+}
+
+const toMary = { kind: SAVING_DESTINATION.FAMILY_WALLET, receiverPhone: MARY_PHONE, receiverName: "María López" };
+
+function setup(initial: Account | null = rosa(), family: ReceiverState | null = null) {
   let stored = initial;
+  const receivers = new Map<string, ReceiverState>(family ? [[family.receiver.phone, family]] : []);
+  const receiverRepository: ReceiverRepository = {
+    load: async (phone) => receivers.get(phone) ?? null,
+    save: async (state) => void receivers.set(state.receiver.phone, state),
+    clear: async () => receivers.clear(),
+  };
   let now = new Date(opened);
   let n = 0;
   const accounts: AccountRepository = {
@@ -59,12 +108,15 @@ function setup(initial: Account | null = rosa()) {
   };
   const deps: ScheduledSavingDeps = {
     accounts,
+    receivers: receiverRepository,
     clock: { now: () => now },
     ids: { next: () => `id${n++}` },
   };
   return {
     deps,
     stored: () => stored,
+    family: () => receivers.get(MARY_PHONE)!,
+    setFamily: (state: ReceiverState) => void receivers.set(state.receiver.phone, state),
     advanceTo: (iso: string) => {
       now = new Date(iso);
     },
@@ -104,6 +156,7 @@ describe("processScheduledCharges (F9 step 5)", () => {
         chargedAt: "2026-11-28T12:00:00.000Z",
         emergency: usd(750),
         longTerm: usd(1_750),
+        familyWallet: null,
       },
     ]);
     expect(pocketBalance(stored()!.ledger, POCKET.LONG_TERM)).toEqual(usd(1_750));
@@ -178,5 +231,75 @@ describe("managing the saving with one tap (F9 step 6)", () => {
         expressConsent: false,
       }),
     ).rejects.toThrow(MissingChargeAuthorizationError);
+  });
+});
+
+describe("a scheduled saving for a family wallet (F10 step 4, RN-05)", () => {
+  it("offers only the family wallets that accepted her as contributor", async () => {
+    expect((await loadSavingPlan(setup(rosa(), mary()).deps)).familyWallets).toEqual([
+      { receiverPhone: MARY_PHONE, receiverName: "María López" },
+    ]);
+    expect((await loadSavingPlan(setup(rosa(), mary(false)).deps)).familyWallets).toEqual([]);
+  });
+
+  it("lands each charge in her wallet split 30/70 and tells her in WhatsApp, without touching the own wallet", async () => {
+    const { deps, stored, family, advanceTo } = setup(rosa(false), mary());
+    await activateSaving(deps, {
+      proposal: { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY },
+      chargeAccount: "Tarjeta terminación 4242",
+      expressConsent: true,
+      destination: toMary,
+    });
+    advanceTo("2026-11-28T12:00:00.000Z");
+
+    const charges = await processScheduledCharges(deps);
+
+    expect(charges).toEqual([
+      {
+        id: "id0",
+        amount: usd(2_500),
+        chargedAt: "2026-11-28T12:00:00.000Z",
+        emergency: null,
+        longTerm: null,
+        familyWallet: { receiverPhone: MARY_PHONE, receiverName: "María López" },
+      },
+    ]);
+    expect(stored()!.ledger).toEqual([]);
+    expect(pocketBalance(family().receiver.wallet!.ledger, POCKET.EMERGENCY)).toEqual(usd(750));
+    expect(pocketBalance(family().receiver.wallet!.ledger, POCKET.LONG_TERM)).toEqual(usd(1_750));
+    expect(family().conversation.map((event) => event.type)).toEqual([CHAT_EVENT.CONTRIBUTOR_DEPOSIT]);
+    expect(family().conversation[0]).toMatchObject({ name: "Rosa Hernández", amount: usd(2_500), total: usd(2_500) });
+    expect(await processScheduledCharges(deps)).toEqual([]);
+  });
+
+  it("refuses a family wallet that has not accepted her", async () => {
+    const { deps } = setup(rosa(false), mary(false));
+    await expect(
+      activateSaving(deps, {
+        proposal: { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY },
+        chargeAccount: "Tarjeta terminación 4242",
+        expressConsent: true,
+        destination: toMary,
+      }),
+    ).rejects.toMatchObject({ reason: CONTRIBUTOR_ERROR.NOT_ACCEPTED });
+    await expect(
+      changeSaving(
+        setup(rosa(), mary(false)).deps,
+        { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY },
+        true,
+        toMary,
+      ),
+    ).rejects.toThrow(ContributorError);
+  });
+
+  it("charges nothing once she stops accepting her, and the date moves on", async () => {
+    const { deps, stored, family, setFamily, advanceTo } = setup(rosa(), mary());
+    await changeSaving(deps, { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY }, true, toMary);
+    setFamily({ ...family(), receiver: declineContributor(family().receiver, "+523312345678") });
+    advanceTo("2026-11-28T12:00:00.000Z");
+
+    expect(await processScheduledCharges(deps)).toEqual([]);
+    expect(stored()!.scheduledSaving?.nextChargeAt).toBe("2026-12-12T12:00:00.000Z");
+    expect(family().receiver.wallet!.ledger).toEqual([]);
   });
 });

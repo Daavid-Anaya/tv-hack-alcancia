@@ -141,6 +141,11 @@ export interface ContributorDepositInput {
   readonly at: string;
 }
 
+/** RN-05: she has a wallet and accepted him, so he may deposit into it. */
+export function acceptsDepositsFrom(receiver: Receiver, phone: string): boolean {
+  return Boolean(receiver.wallet) && findContributor(receiver, phone)?.status === CONTRIBUTOR_STATUS.ACCEPTED;
+}
+
 /** F10 step 4 (RN-05): an accepted contributor can only deposit; it lands split like any contribution (RN-03). */
 export function depositFromContributor(receiver: Receiver, input: ContributorDepositInput): Receiver {
   requireContributor(receiver, input.contributorPhone, CONTRIBUTOR_STATUS.ACCEPTED, CONTRIBUTOR_ERROR.NOT_ACCEPTED);

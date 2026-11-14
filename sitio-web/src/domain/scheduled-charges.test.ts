@@ -7,6 +7,7 @@ import { POCKET } from "./pocket";
 import {
   InvalidScheduledSavingChangeError,
   NOTICE_DAYS_BEFORE_CHARGE,
+  SAVING_DESTINATION,
   SAVING_FREQUENCY,
   SCHEDULED_SAVING_STATUS,
   activateScheduledSaving,
@@ -81,6 +82,7 @@ describe("settleScheduledCharges (F9 step 5)", () => {
         chargedAt: "2026-11-28T12:00:00.000Z",
         emergency: usd(750),
         longTerm: usd(1_750),
+        familyWallet: null,
       },
       {
         id: "id3",
@@ -88,6 +90,7 @@ describe("settleScheduledCharges (F9 step 5)", () => {
         chargedAt: "2026-12-12T12:00:00.000Z",
         emergency: usd(750),
         longTerm: usd(1_750),
+        familyWallet: null,
       },
     ]);
     expect(charged.scheduledSaving?.nextChargeAt).toBe("2026-12-26T12:00:00.000Z");
@@ -154,5 +157,69 @@ describe("managing the scheduled saving (F9 step 6)", () => {
     expect(cancelled.status).toBe(SCHEDULED_SAVING_STATUS.CANCELLED);
     expect(() => resumeScheduledSaving(cancelled)).toThrow(InvalidScheduledSavingChangeError);
     expect(() => pauseScheduledSaving(cancelled)).toThrow(InvalidScheduledSavingChangeError);
+  });
+});
+
+describe("a scheduled saving for a family wallet (F10 step 4, RN-05)", () => {
+  const mary = { kind: SAVING_DESTINATION.FAMILY_WALLET, receiverPhone: "+522221234567", receiverName: "María López" };
+
+  function toMary(): Account {
+    const account = juan();
+    return { ...account, scheduledSaving: { ...account.scheduledSaving!, destination: mary } };
+  }
+
+  it("charges without touching his own wallet and without knowing her split", () => {
+    const charged = settleScheduledCharges(toMary(), new Date("2026-11-28T12:00:00.000Z"), ids(), {
+      canDeliverToFamily: true,
+    });
+
+    expect(charged.scheduledSaving?.charges).toEqual([
+      {
+        id: "id0",
+        amount: usd(2_500),
+        chargedAt: "2026-11-28T12:00:00.000Z",
+        emergency: null,
+        longTerm: null,
+        familyWallet: { receiverPhone: "+522221234567", receiverName: "María López" },
+      },
+    ]);
+    expect(charged.ledger).toEqual([]);
+  });
+
+  it("lets the dates pass without charging while he cannot deposit there", () => {
+    const charged = settleScheduledCharges(toMary(), new Date("2026-11-28T12:00:00.000Z"), ids());
+
+    expect(charged.scheduledSaving?.charges).toEqual([]);
+    expect(charged.scheduledSaving?.nextChargeAt).toBe("2026-12-12T12:00:00.000Z");
+  });
+
+  it("changing the destination needs the express authorization again and keeps the date", () => {
+    const saving = juan().scheduledSaving!;
+    const changed = changeScheduledSaving(
+      saving,
+      { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY },
+      { expressConsent: true, authorizedAt: "2026-11-20T09:00:00.000Z" },
+      mary,
+    );
+
+    expect(changed).toMatchObject({ destination: mary, nextChargeAt: saving.nextChargeAt });
+    expect(() =>
+      changeScheduledSaving(
+        saving,
+        { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY },
+        { expressConsent: false, authorizedAt: "2026-11-20T09:00:00.000Z" },
+        mary,
+      ),
+    ).toThrow(InvalidScheduledSavingChangeError);
+    expect(
+      changeScheduledSaving(
+        saving,
+        { amount: usd(5_000), frequency: SAVING_FREQUENCY.MONTHLY },
+        {
+          expressConsent: true,
+          authorizedAt: "2026-11-20T09:00:00.000Z",
+        },
+      ).destination,
+    ).toEqual({ kind: SAVING_DESTINATION.OWN_WALLET });
   });
 });

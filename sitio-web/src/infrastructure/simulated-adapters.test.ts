@@ -165,8 +165,39 @@ describe("LocalStorageAccountRepository", () => {
 
     expect((await new LocalStorageAccountRepository(storage).load())?.scheduledSaving).toEqual({
       ...oldSaving,
+      destination: { kind: "own_wallet" },
       nextChargeAt: "2026-11-27T12:00:00.000Z",
       charges: [],
+    });
+  });
+
+  it("sends to the own wallet a scheduled saving saved before family wallets existed (version 6)", async () => {
+    const storage = memoryStorage();
+    const oldCharge = {
+      id: "c1",
+      amount: { cents: 2_500, currency: "USD" },
+      chargedAt: "2026-11-27T12:00:00.000Z",
+      emergency: { cents: 750, currency: "USD" },
+      longTerm: { cents: 1_750, currency: "USD" },
+    };
+    const oldSaving = {
+      amount: { cents: 2_500, currency: "USD" },
+      frequency: "biweekly",
+      chargeAccount: "Tarjeta terminación 4242",
+      authorizedAt: "2026-11-13T12:00:00.000Z",
+      status: "active",
+      nextChargeAt: "2026-12-11T12:00:00.000Z",
+      charges: [oldCharge],
+    };
+    storage.setItem(
+      LocalStorageAccountRepository.KEY,
+      JSON.stringify({ version: 6, account: { ...account, scheduledSaving: oldSaving } }),
+    );
+
+    expect((await new LocalStorageAccountRepository(storage).load())?.scheduledSaving).toEqual({
+      ...oldSaving,
+      destination: { kind: "own_wallet" },
+      charges: [{ ...oldCharge, familyWallet: null }],
     });
   });
 });

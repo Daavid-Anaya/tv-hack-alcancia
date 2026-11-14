@@ -5,7 +5,7 @@ import { pocketBalance } from "@/domain/ledger";
 import { mxn, usd } from "@/domain/money";
 import { cardPayoutAccount } from "@/domain/payout-account";
 import { POCKET } from "@/domain/pocket";
-import { SAVING_FREQUENCY, SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
+import { SAVING_DESTINATION, SAVING_FREQUENCY, SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
 import { RISK_LEVEL } from "@/domain/strategy";
 import { WITHDRAWAL_STATUS } from "@/domain/withdrawal";
 import type { AccountRepository } from "./ports/account-repository";
@@ -37,6 +37,7 @@ function juan(): Account {
       chargeAccount: "Tarjeta terminación 4242",
       authorizedAt: opened,
       status: SCHEDULED_SAVING_STATUS.ACTIVE,
+      destination: { kind: SAVING_DESTINATION.OWN_WALLET },
       nextChargeAt: "2026-11-15T12:00:00.000Z",
       charges: [],
     },

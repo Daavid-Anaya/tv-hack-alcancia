@@ -3,7 +3,7 @@ import { openAccount, recordContribution, type Account } from "@/domain/account"
 import { IDENTITY_DOCUMENT } from "@/domain/identity";
 import { MOVEMENT_KIND } from "@/domain/ledger";
 import { mxn, usd } from "@/domain/money";
-import { SAVING_FREQUENCY, SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
+import { SAVING_DESTINATION, SAVING_FREQUENCY, SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
 import { RISK_LEVEL, STRATEGY_ID } from "@/domain/strategy";
 import type { StrategySummary } from "@/domain/strategy-results";
 import type { AccountRepository } from "./ports/account-repository";
@@ -26,6 +26,7 @@ function account(): Account {
           chargeAccount: "Tarjeta terminación 4242",
           authorizedAt: at,
           status: SCHEDULED_SAVING_STATUS.ACTIVE,
+          destination: { kind: SAVING_DESTINATION.OWN_WALLET },
           nextChargeAt: "2026-11-27T12:00:00.000Z",
           charges: [],
         },
@@ -93,6 +94,23 @@ describe("My wallet (RF-14, RF-16)", () => {
     const overview = await getWalletOverview(deps(account()));
 
     expect(overview?.projectionInput).toEqual({ longTermBalance: usd(70_000), annualContribution: usd(65_000) });
+  });
+
+  it("leaves out of his projection a scheduled saving that goes to a family wallet (F10 step 4)", async () => {
+    const own = account();
+    const toMary = {
+      ...own,
+      scheduledSaving: {
+        ...own.scheduledSaving!,
+        destination: {
+          kind: SAVING_DESTINATION.FAMILY_WALLET,
+          receiverPhone: "+522221234567",
+          receiverName: "María López",
+        },
+      },
+    };
+
+    expect((await getWalletOverview(deps(toMary)))?.projectionInput.annualContribution).toEqual(usd(0));
   });
 
   it("returns null without an account", async () => {

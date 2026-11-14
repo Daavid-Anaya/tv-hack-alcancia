@@ -1,6 +1,6 @@
 import type { AccountRepository } from "@/application/ports/account-repository";
 import type { Account } from "@/domain/account";
-import { nextChargeDate, type SavingFrequency } from "@/domain/scheduled-saving";
+import { SAVING_DESTINATION, nextChargeDate, type SavingFrequency } from "@/domain/scheduled-saving";
 
 /** The subset of the Web Storage API this adapter needs. */
 export interface KeyValueStorage {
@@ -14,7 +14,7 @@ interface StoredAccount {
   readonly account: Account;
 }
 
-const STORAGE_VERSION = 6;
+const STORAGE_VERSION = 7;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -41,6 +41,20 @@ const UPGRADES: Record<number, (account: Record<string, unknown>) => Record<stri
     return {
       ...account,
       scheduledSaving: { ...saving, nextChargeAt: nextChargeDate(String(saving.authorizedAt), frequency), charges: [] },
+    };
+  },
+  // Version 6 was saved before a scheduled saving could go to a family wallet (F10 step 4).
+  6: (account) => {
+    const saving = account.scheduledSaving;
+    if (!isRecord(saving)) return account;
+    const charges = Array.isArray(saving.charges) ? saving.charges : [];
+    return {
+      ...account,
+      scheduledSaving: {
+        ...saving,
+        destination: { kind: SAVING_DESTINATION.OWN_WALLET },
+        charges: charges.map((charge) => (isRecord(charge) ? { ...charge, familyWallet: null } : charge)),
+      },
     };
   },
 };

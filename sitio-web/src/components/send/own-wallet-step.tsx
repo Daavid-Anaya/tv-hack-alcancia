@@ -8,7 +8,7 @@ import { previewContribution, type Account } from "@/domain/account";
 import { pocketBalance } from "@/domain/ledger";
 import { addMoney, usd, type Money } from "@/domain/money";
 import { POCKET } from "@/domain/pocket";
-import { SCHEDULED_SAVING_STATUS, annualSavingAmount } from "@/domain/scheduled-saving";
+import { ownAnnualSaving } from "@/domain/scheduled-saving";
 import { formatMoney } from "@/lib/format";
 
 interface OwnWalletStepProps {
@@ -22,9 +22,7 @@ interface OwnWalletStepProps {
 export function OwnWalletStep({ account, amount, onConfirm, onBack }: OwnWalletStepProps) {
   const [isSaving, setIsSaving] = useState(false);
   const allocation = previewContribution(account, amount);
-  const saving = account.scheduledSaving;
-  const annualContribution =
-    saving && saving.status === SCHEDULED_SAVING_STATUS.ACTIVE ? annualSavingAmount(saving) : usd(0);
+  const annualContribution = ownAnnualSaving(account.scheduledSaving);
 
   const confirm = async () => {
     setIsSaving(true);

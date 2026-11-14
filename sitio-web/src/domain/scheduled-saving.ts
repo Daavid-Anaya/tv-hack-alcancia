@@ -31,14 +31,34 @@ export interface ChargeAuthorization {
   readonly authorizedAt: string;
 }
 
+/** Where the recurring charges go: the holder's own wallet, or a family wallet he contributes to (F10, RN-05). */
+export const SAVING_DESTINATION = {
+  OWN_WALLET: "own_wallet",
+  FAMILY_WALLET: "family_wallet",
+} as const;
+
+export interface FamilyWalletRef {
+  readonly receiverPhone: string;
+  readonly receiverName: string;
+}
+
+export type SavingDestination =
+  | { readonly kind: typeof SAVING_DESTINATION.OWN_WALLET }
+  | ({ readonly kind: typeof SAVING_DESTINATION.FAMILY_WALLET } & FamilyWalletRef);
+
+export const OWN_WALLET_DESTINATION: SavingDestination = { kind: SAVING_DESTINATION.OWN_WALLET };
+
 /** F9 step 5: one recurring charge and how it was split between the pockets (RN-03). */
 export interface ScheduledCharge {
   readonly id: string;
   readonly amount: Money;
   /** ISO-8601 timestamp. */
   readonly chargedAt: string;
-  readonly emergency: Money;
-  readonly longTerm: Money;
+  /** Null when it went to a family wallet: the contributor never sees her split (RF-24). */
+  readonly emergency: Money | null;
+  readonly longTerm: Money | null;
+  /** The family wallet that received it, or null for the own wallet (F10 step 4). */
+  readonly familyWallet: FamilyWalletRef | null;
 }
 
 export interface ScheduledSaving {
@@ -48,6 +68,7 @@ export interface ScheduledSaving {
   /** ISO-8601 timestamp of the latest express authorization (RN-01, RNF-07). */
   readonly authorizedAt: string;
   readonly status: ScheduledSavingStatus;
+  readonly destination: SavingDestination;
   /** ISO-8601 timestamp of the next scheduled charge; it keeps moving while paused. */
   readonly nextChargeAt: string;
   readonly charges: readonly ScheduledCharge[];
@@ -70,6 +91,7 @@ export class MissingChargeAuthorizationError extends Error {
 export function activateScheduledSaving(
   proposal: ScheduledSavingProposal,
   authorization: ChargeAuthorization,
+  destination: SavingDestination = OWN_WALLET_DESTINATION,
 ): ScheduledSaving {
   if (!authorization.expressConsent) {
     throw new MissingChargeAuthorizationError("express consent is required");
@@ -88,6 +110,7 @@ export function activateScheduledSaving(
     chargeAccount,
     authorizedAt: authorization.authorizedAt,
     status: SCHEDULED_SAVING_STATUS.ACTIVE,
+    destination,
     nextChargeAt: nextChargeDate(authorization.authorizedAt, proposal.frequency),
     charges: [],
   };
@@ -102,6 +125,18 @@ const CHARGES_PER_YEAR: Record<SavingFrequency, number> = {
 /** Dollars a scheduled saving adds in one year, used by the projection (RF-08). */
 export function annualSavingAmount(saving: Pick<ScheduledSaving, "amount" | "frequency">): Money {
   return money(saving.amount.cents * CHARGES_PER_YEAR[saving.frequency], saving.amount.currency);
+}
+
+/** RF-08: what the saving adds to the holder's own projection; charges for a family wallet are hers (F10). */
+export function ownAnnualSaving(saving: ScheduledSaving | null): Money {
+  if (
+    !saving ||
+    saving.status !== SCHEDULED_SAVING_STATUS.ACTIVE ||
+    saving.destination.kind !== SAVING_DESTINATION.OWN_WALLET
+  ) {
+    return usd(0);
+  }
+  return annualSavingAmount(saving);
 }
 
 const DAY_MS = 86_400_000;
@@ -142,11 +177,22 @@ export function upcomingCharge(saving: ScheduledSaving, now: Date): UpcomingChar
 /** Guards against a runaway loop if the clock jumps years ahead. */
 const MAX_CHARGES_PER_SETTLEMENT = 520;
 
+export interface SettleOptions {
+  /** F10: whether the family wallet still accepts him as a contributor; if not, the dates pass uncharged. */
+  readonly canDeliverToFamily?: boolean;
+}
+
 /**
  * F9 step 5: charges every date that is due, each split between the pockets (RN-03).
  * While paused the dates pass without a charge; a cancelled saving never charges.
+ * A charge for a family wallet leaves his own wallet untouched; the caller delivers it (F10 step 4).
  */
-export function settleScheduledCharges(account: Account, now: Date, nextId: () => string): Account {
+export function settleScheduledCharges(
+  account: Account,
+  now: Date,
+  nextId: () => string,
+  options: SettleOptions = {},
+): Account {
   let current = account;
   for (let i = 0; i < MAX_CHARGES_PER_SETTLEMENT; i++) {
     const saving = current.scheduledSaving;
@@ -154,8 +200,21 @@ export function settleScheduledCharges(account: Account, now: Date, nextId: () =
     if (new Date(saving.nextChargeAt).getTime() > now.getTime()) return current;
 
     const nextChargeAt = nextChargeDate(saving.nextChargeAt, saving.frequency);
-    if (saving.status === SCHEDULED_SAVING_STATUS.PAUSED) {
+    const toFamily = saving.destination.kind === SAVING_DESTINATION.FAMILY_WALLET ? saving.destination : null;
+    if (saving.status === SCHEDULED_SAVING_STATUS.PAUSED || (toFamily && !options.canDeliverToFamily)) {
       current = { ...current, scheduledSaving: { ...saving, nextChargeAt } };
+      continue;
+    }
+    if (toFamily) {
+      const charge: ScheduledCharge = {
+        id: nextId(),
+        amount: saving.amount,
+        chargedAt: saving.nextChargeAt,
+        emergency: null,
+        longTerm: null,
+        familyWallet: { receiverPhone: toFamily.receiverPhone, receiverName: toFamily.receiverName },
+      };
+      current = { ...current, scheduledSaving: { ...saving, nextChargeAt, charges: [...saving.charges, charge] } };
       continue;
     }
     const id = nextId();
@@ -167,6 +226,7 @@ export function settleScheduledCharges(account: Account, now: Date, nextId: () =
       chargedAt: saving.nextChargeAt,
       emergency: allocation.emergency,
       longTerm: allocation.longTerm,
+      familyWallet: null,
     };
     current = { ...charged, scheduledSaving: { ...saving, nextChargeAt, charges: [...saving.charges, charge] } };
   }
@@ -201,11 +261,15 @@ export function cancelScheduledSaving(saving: ScheduledSaving): ScheduledSaving 
   return { ...saving, status: SCHEDULED_SAVING_STATUS.CANCELLED };
 }
 
-/** F9 step 6 (RN-01): a new amount or frequency is a new recurring charge, so it needs express authorization again. */
+/**
+ * F9 step 6 (RN-01): a new amount, frequency or destination is a new recurring charge,
+ * so it needs express authorization again.
+ */
 export function changeScheduledSaving(
   saving: ScheduledSaving,
   proposal: ScheduledSavingProposal,
   authorization: Pick<ChargeAuthorization, "expressConsent" | "authorizedAt">,
+  destination: SavingDestination = saving.destination,
 ): ScheduledSaving {
   requireNotCancelled(saving);
   if (!authorization.expressConsent) throw new InvalidScheduledSavingChangeError("express consent is required");
@@ -214,6 +278,7 @@ export function changeScheduledSaving(
     ...saving,
     amount: proposal.amount,
     frequency: proposal.frequency,
+    destination,
     authorizedAt: authorization.authorizedAt,
   };
 }

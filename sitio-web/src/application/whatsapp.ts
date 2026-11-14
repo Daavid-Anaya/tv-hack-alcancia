@@ -248,8 +248,11 @@ export class UnknownReceiverError extends Error {
   }
 }
 
+/** Writing to her chat only needs the time and new ids. */
+export type ChatWriterDeps = Pick<WhatsAppDeps, "clock" | "ids">;
+
 function append(
-  deps: WhatsAppDeps,
+  deps: ChatWriterDeps,
   state: ReceiverState,
   from: ChatSender,
   ...payloads: ChatEventPayload[]
@@ -259,7 +262,7 @@ function append(
   return { ...state, conversation: [...state.conversation, ...events] };
 }
 
-const bot = (deps: WhatsAppDeps, state: ReceiverState, ...payloads: ChatEventPayload[]) =>
+const bot = (deps: ChatWriterDeps, state: ReceiverState, ...payloads: ChatEventPayload[]) =>
   append(deps, state, CHAT_SENDER.BOT, ...payloads);
 
 /** Lets other use cases, such as a contributor's deposit, write to her verified chat. */

@@ -4,7 +4,12 @@ import { PAYMENT_METHOD, type PaymentMethod } from "@/domain/deposit";
 import { IDENTITY_DOCUMENT, type IdentityDocument } from "@/domain/identity";
 import { POCKET, type Pocket } from "@/domain/pocket";
 import { PAYOUT_METHOD, type PayoutMethod } from "@/domain/recipient";
-import { SAVING_FREQUENCY, type SavingFrequency } from "@/domain/scheduled-saving";
+import {
+  SAVING_DESTINATION,
+  SAVING_FREQUENCY,
+  type SavingDestination,
+  type SavingFrequency,
+} from "@/domain/scheduled-saving";
 import { RISK_LEVEL, type RiskLevel } from "@/domain/strategy";
 
 /** Interface copy in simple Spanish (RNF-02). */
@@ -85,3 +90,10 @@ export const RELATIONSHIP_TO_HOLDER: Record<Relationship, string> = {
   [RELATIONSHIP.SPOUSE]: "tu pareja",
   [RELATIONSHIP.OTHER_FAMILY]: "un familiar tuyo",
 };
+
+/** F10 step 4: "Cartera de María López" for a family wallet, "Mi cartera" for the own one. */
+export function savingDestinationLabel(destination: SavingDestination): string {
+  return destination.kind === SAVING_DESTINATION.FAMILY_WALLET
+    ? `Cartera de ${destination.receiverName}`
+    : "Mi cartera";
+}

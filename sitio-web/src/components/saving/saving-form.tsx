@@ -10,12 +10,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usd } from "@/domain/money";
-import { SAVING_FREQUENCY, type ScheduledSavingProposal } from "@/domain/scheduled-saving";
+import {
+  OWN_WALLET_DESTINATION,
+  SAVING_DESTINATION,
+  SAVING_FREQUENCY,
+  type FamilyWalletRef,
+  type SavingDestination,
+  type ScheduledSavingProposal,
+} from "@/domain/scheduled-saving";
 import { formatMoney, parseAmountToCents } from "@/lib/format";
-import { FREQUENCY_LABEL } from "@/lib/labels";
+import { FREQUENCY_LABEL, savingDestinationLabel } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 const FREQUENCIES = [SAVING_FREQUENCY.WEEKLY, SAVING_FREQUENCY.BIWEEKLY, SAVING_FREQUENCY.MONTHLY] as const;
+
+/** The radio value of the own wallet; a family wallet uses her phone. */
+const OWN_WALLET_VALUE = "own";
+
+function destinationValue(destination: SavingDestination): string {
+  return destination.kind === SAVING_DESTINATION.FAMILY_WALLET ? destination.receiverPhone : OWN_WALLET_VALUE;
+}
+
+function destinationFor(value: string, familyWallets: readonly FamilyWalletRef[]): SavingDestination {
+  const family = familyWallets.find((wallet) => wallet.receiverPhone === value);
+  return family ? { kind: SAVING_DESTINATION.FAMILY_WALLET, ...family } : OWN_WALLET_DESTINATION;
+}
 
 function schema(asksForCard: boolean) {
   return z
@@ -23,6 +42,7 @@ function schema(asksForCard: boolean) {
       amount: z.string(),
       frequency: z.enum(FREQUENCIES),
       cardLast4: z.string(),
+      destination: z.string(),
       authorized: z.boolean(),
     })
     .superRefine((values, context) => {
@@ -54,6 +74,8 @@ export interface SavingFormResult {
   /** Only when the form asks for the card (activation). */
   readonly chargeAccount: string | null;
   readonly expressConsent: boolean;
+  /** F10 step 4: his own wallet or a family wallet that accepted him. */
+  readonly destination: SavingDestination;
 }
 
 /**
@@ -63,6 +85,8 @@ export interface SavingFormResult {
 export function SavingForm({
   initial,
   existingCard,
+  familyWallets = [],
+  initialDestination = OWN_WALLET_DESTINATION,
   submitLabel,
   onSubmit,
   onCancel,
@@ -71,6 +95,9 @@ export function SavingForm({
   readonly initial: ScheduledSavingProposal;
   /** The card already authorized; when present the form does not ask for one. */
   readonly existingCard: string | null;
+  /** F10 step 4: family wallets that accepted him; when there are none the form does not ask. */
+  readonly familyWallets?: readonly FamilyWalletRef[];
+  readonly initialDestination?: SavingDestination;
   readonly submitLabel: string;
   readonly onSubmit: (result: SavingFormResult) => void;
   readonly onCancel?: () => void;
@@ -88,11 +115,16 @@ export function SavingForm({
       amount: String(initial.amount.cents / 100),
       frequency: initial.frequency,
       cardLast4: "",
+      destination: destinationValue(initialDestination),
       authorized: false,
     },
   });
 
-  const [amount, frequency, cardLast4] = useWatch({ control, name: ["amount", "frequency", "cardLast4"] });
+  const [amount, frequency, cardLast4, destinationChoice] = useWatch({
+    control,
+    name: ["amount", "frequency", "cardLast4", "destination"],
+  });
+  const destination = destinationFor(destinationChoice, familyWallets);
   const cents = parseAmountToCents(amount);
   const amountLabel = cents ? formatMoney(usd(cents)) : "el monto elegido";
   const cardLabel = existingCard
@@ -106,6 +138,7 @@ export function SavingForm({
       proposal: { amount: usd(parseAmountToCents(values.amount) ?? 0), frequency: values.frequency },
       chargeAccount: asksForCard ? `Tarjeta terminación ${values.cardLast4}` : null,
       expressConsent: values.authorized,
+      destination: destinationFor(values.destination, familyWallets),
     }),
   );
 
@@ -129,6 +162,27 @@ export function SavingForm({
           <ChoiceCard key={option} value={option} title={FREQUENCY_LABEL[option]} {...register("frequency")} />
         ))}
       </fieldset>
+
+      {familyWallets.length > 0 ? (
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-2 text-sm font-medium">¿A qué cartera va?</legend>
+          <ChoiceCard
+            value={OWN_WALLET_VALUE}
+            title="Mi cartera"
+            hint="Suma a tu propio ahorro para el retiro."
+            {...register("destination")}
+          />
+          {familyWallets.map((wallet) => (
+            <ChoiceCard
+              key={wallet.receiverPhone}
+              value={wallet.receiverPhone}
+              title={savingDestinationLabel({ kind: SAVING_DESTINATION.FAMILY_WALLET, ...wallet })}
+              hint="Solo depositas: el dinero queda en su cartera y no ves su saldo."
+              {...register("destination")}
+            />
+          ))}
+        </fieldset>
+      ) : null}
 
       {asksForCard ? (
         <div className="flex flex-col gap-2">
@@ -157,8 +211,11 @@ export function SavingForm({
           />
           <span>
             Autorizo a Alcancía a cargar <strong>{amountLabel}</strong> {FREQUENCY_LABEL[frequency].toLowerCase()} a mi{" "}
-            {cardLabel}, que está a mi nombre. Me avisarán antes de cada cargo y puedo pausarlo o cancelarlo cuando
-            quiera.
+            {cardLabel}, que está a mi nombre
+            {destination.kind === SAVING_DESTINATION.FAMILY_WALLET
+              ? `, para depositarlo en la cartera de ${destination.receiverName}`
+              : ""}
+            . Me avisarán antes de cada cargo y puedo pausarlo o cancelarlo cuando quiera.
           </span>
         </label>
         <FieldError id="savingAuthorized-error" message={errors.authorized?.message} />

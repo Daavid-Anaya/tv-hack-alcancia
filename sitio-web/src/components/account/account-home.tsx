@@ -10,7 +10,7 @@ import type { Account } from "@/domain/account";
 import { CONTRIBUTOR_STATUS, type ContributorStatus } from "@/domain/contributor";
 import { pocketBalance, totalBalance } from "@/domain/ledger";
 import { POCKET } from "@/domain/pocket";
-import { SCHEDULED_SAVING_STATUS, upcomingCharge } from "@/domain/scheduled-saving";
+import { SAVING_DESTINATION, SCHEDULED_SAVING_STATUS, upcomingCharge } from "@/domain/scheduled-saving";
 import { getStrategy } from "@/domain/strategy";
 import { getDemoServices, resetDemo, settleDueOperations } from "@/infrastructure/demo-container";
 import { formatDateTime, formatMoney, maskPhone } from "@/lib/format";
@@ -149,6 +149,9 @@ export function AccountHome() {
               <p className="text-base">
                 <strong>{formatMoney(saving.amount)}</strong> {FREQUENCY_LABEL[saving.frequency].toLowerCase()} ·{" "}
                 {saving.chargeAccount}
+                {saving.destination.kind === SAVING_DESTINATION.FAMILY_WALLET
+                  ? ` · para la cartera de ${saving.destination.receiverName}`
+                  : ""}
                 {saving.status === SCHEDULED_SAVING_STATUS.PAUSED ? " · en pausa" : ""}
               </p>
             ) : (

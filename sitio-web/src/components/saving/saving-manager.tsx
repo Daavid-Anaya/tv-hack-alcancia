@@ -17,6 +17,7 @@ import {
 import { NoAccountError } from "@/application/send-money";
 import {
   NOTICE_DAYS_BEFORE_CHARGE,
+  SAVING_DESTINATION,
   SCHEDULED_SAVING_STATUS,
   type ScheduledCharge,
   type ScheduledSavingStatus,
@@ -53,6 +54,13 @@ async function loadState(): Promise<LoadState> {
   }
 }
 
+/** Where one charge went: split in his pockets, or deposited in a family wallet he cannot see (F10 step 4). */
+function chargeDestination(charge: ScheduledCharge): string {
+  if (charge.familyWallet) return `Depositado en la cartera de ${charge.familyWallet.receiverName}`;
+  if (!charge.emergency || !charge.longTerm) return "";
+  return `Emergencias ${formatMoney(charge.emergency)} · Largo plazo ${formatMoney(charge.longTerm)}`;
+}
+
 function ChargeConfirmation({ charge }: { readonly charge: ScheduledCharge }) {
   return (
     <div className={cn(panelVariants({ tone: "highlight" }), "flex flex-col gap-1 text-sm")} role="status">
@@ -60,7 +68,11 @@ function ChargeConfirmation({ charge }: { readonly charge: ScheduledCharge }) {
         Listo: cargamos {formatMoney(charge.amount)} · {formatDateTime(charge.chargedAt)}
       </p>
       <p className="text-muted-foreground">
-        {formatMoney(charge.emergency)} fueron a emergencias y {formatMoney(charge.longTerm)} a largo plazo.
+        {charge.familyWallet
+          ? `Lo depositamos en la cartera de ${charge.familyWallet.receiverName}. Le avisamos por WhatsApp.`
+          : charge.emergency && charge.longTerm
+            ? `${formatMoney(charge.emergency)} fueron a emergencias y ${formatMoney(charge.longTerm)} a largo plazo.`
+            : null}
       </p>
     </div>
   );
@@ -122,12 +134,13 @@ export function SavingManager() {
     act(
       async () => {
         if (isLive && saving) {
-          await changeSaving(getDemoServices(), result.proposal, result.expressConsent);
+          await changeSaving(getDemoServices(), result.proposal, result.expressConsent, result.destination);
         } else {
           await activateSaving(getDemoServices(), {
             proposal: result.proposal,
             chargeAccount: result.chargeAccount ?? "",
             expressConsent: result.expressConsent,
+            destination: result.destination,
           });
         }
         setIsEditing(false);
@@ -164,6 +177,8 @@ export function SavingManager() {
         <SavingForm
           initial={isEditing && saving ? { amount: saving.amount, frequency: saving.frequency } : plan.proposal}
           existingCard={isEditing && saving ? saving.chargeAccount : null}
+          familyWallets={plan.familyWallets}
+          initialDestination={isEditing && saving ? saving.destination : undefined}
           submitLabel={isEditing ? "Guardar el cambio" : "Activar mi ahorro programado"}
           onSubmit={(result) => void submitForm(result)}
           onCancel={isEditing ? () => setIsEditing(false) : undefined}
@@ -207,6 +222,12 @@ export function SavingManager() {
           De tu {saving.chargeAccount.toLowerCase()}, a nombre de {plan.holderName}. Lo autorizaste el{" "}
           {formatDateTime(saving.authorizedAt)}
         </p>
+        {saving.destination.kind === SAVING_DESTINATION.FAMILY_WALLET ? (
+          <p className="text-sm">
+            Va a la <strong>cartera de {saving.destination.receiverName}</strong>. Tú solo depositas: el dinero queda en
+            su cartera y no ves su saldo.
+          </p>
+        ) : null}
         {upcoming ? (
           <p className="flex items-center gap-2 text-sm">
             <CalendarClock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -294,9 +315,7 @@ function ChargeHistory({ charges }: { readonly charges: readonly ScheduledCharge
           <li key={charge.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-2">
             <span>{formatDateTime(charge.chargedAt)}</span>
             <span className="font-medium tabular-nums">{formatMoney(charge.amount)}</span>
-            <span className="basis-full text-muted-foreground">
-              Emergencias {formatMoney(charge.emergency)} · Largo plazo {formatMoney(charge.longTerm)}
-            </span>
+            <span className="basis-full text-muted-foreground">{chargeDestination(charge)}</span>
           </li>
         ))}
       </ul>

@@ -16,6 +16,7 @@ import {
   PENDING_QUESTION,
   UnknownReceiverError,
   botReply,
+  type ChatWriterDeps,
   type ReceiverState,
   type WhatsAppDeps,
 } from "./whatsapp";
@@ -40,7 +41,9 @@ async function requireReceiver(deps: WhatsAppDeps, phone: string): Promise<Recei
 }
 
 /** F10 step 2: the invitations the signed-in user received from the family members he sends money to. */
-export async function loadFamilyInvitations(deps: WhatsAppDeps): Promise<FamilyInvitation[]> {
+export async function loadFamilyInvitations(
+  deps: Pick<WhatsAppDeps, "accounts" | "receivers">,
+): Promise<FamilyInvitation[]> {
   const account = await deps.accounts.load();
   if (!account) return [];
   const invitations: FamilyInvitation[] = [];
@@ -95,24 +98,36 @@ export async function declareAsContributor(
 export async function depositToFamilyWallet(deps: WhatsAppDeps, receiverPhone: string, amount: Money): Promise<void> {
   const account = await requireAccount(deps);
   const state = await requireReceiver(deps, receiverPhone);
+  await deps.receivers.save(deliverContributorDeposit(deps, state, account, amount));
+}
+
+/**
+ * RN-05: lands one deposit of the contributor in her wallet, split like any contribution (RN-03),
+ * and tells her in her verified WhatsApp. Shared by a send and a scheduled saving (F10 step 4).
+ */
+export function deliverContributorDeposit(
+  deps: ChatWriterDeps,
+  state: ReceiverState,
+  contributor: Pick<Account, "phone" | "identity">,
+  amount: Money,
+): ReceiverState {
   if (!state.receiver.wallet) throw new ContributorError(CONTRIBUTOR_ERROR.NO_WALLET);
   const allocation = previewContribution(state.receiver.wallet, amount);
   const receiver = depositFromContributor(state.receiver, {
-    contributorPhone: account.phone,
+    contributorPhone: contributor.phone,
     amount,
     nextId: () => deps.ids.next(),
     at: deps.clock.now().toISOString(),
   });
-  const next = botReply(
+  return botReply(
     deps,
     { ...state, receiver },
     {
       type: CHAT_EVENT.CONTRIBUTOR_DEPOSIT,
-      name: account.identity.holderName || "Tu familiar",
+      name: contributor.identity.holderName || "Tu familiar",
       amount,
       allocation,
       total: totalBalance(receiver.wallet?.ledger ?? []),
     },
   );
-  await deps.receivers.save(next);
 }
