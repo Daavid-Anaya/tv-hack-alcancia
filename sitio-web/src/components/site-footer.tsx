@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PUBLIC_PAGES } from "@/components/public/public-pages";
 
 const ACCOUNT_LINKS = [
-  { href: "/registro", label: "Empezar a ahorrar" },
+  { href: "/registro", label: "Registrarme" },
   { href: "/cuenta", label: "Mi cuenta" },
   { href: "/cartera", label: "Mi cartera" },
   { href: "/aportar", label: "Aportar" },
