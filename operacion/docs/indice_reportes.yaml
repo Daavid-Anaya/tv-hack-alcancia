@@ -1,0 +1,109 @@
+# Índice central de reportes HTML. FUENTE ÚNICA del reporte vigente (exactamente uno con estado: vigente).
+# Lo actualiza `pensionadas reporte` (estado generado, o vigente con --vigente) y puede editarse a mano para
+# reclasificar (superado, intermedio, defectuoso, historico). Rutas relativas a operacion/. Los LEEME.txt de cada
+# carpeta solo dicen el estado AL GENERARSE.
+version: 1
+reportes:
+- carpeta: ../reports/reporte_20261113_productos
+  fecha: '2026-11-13'
+  estado: historico
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+  motivo: generado antes del traslado a operacion/; difiere del homónimo de operacion/reports/
+- carpeta: reports/reporte_20261113_productos
+  fecha: '2026-11-13'
+  estado: superado
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+  motivo: KHATAR en preparación; base de comparación del contrato de TAVAN
+- carpeta: reports/reporte_20261113_tavan_khatar
+  fecha: '2026-11-13'
+  estado: superado
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: config/khatar_historico.yaml
+  motivo: KHATAR «configurado», sin corrida
+- carpeta: reports/reporte_20261113_tavan_khatar_corrida
+  fecha: '2026-11-13'
+  estado: superado
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: 20261113-212729_khatar_ac5cbc42fb
+  motivo: nombre de cartera anterior («Control sin gestión táctica»)
+- carpeta: reports/reporte_20261114_tavan_khatar_trazable
+  fecha: '2026-11-14'
+  estado: intermedio
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: 20261113-212729_khatar_ac5cbc42fb
+  motivo: textos de la matriz incompletos
+- carpeta: reports/reporte_20261114_tavan_khatar_trazable_final
+  fecha: '2026-11-14'
+  estado: intermedio
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: 20261113-212729_khatar_ac5cbc42fb
+  motivo: textos de la matriz incompletos
+- carpeta: reports/reporte_20261114_khatar_entrega
+  fecha: '2026-11-14'
+  estado: superado
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: 20261113-212729_khatar_ac5cbc42fb
+  motivo: KHATAR con importes de DBC inferidos
+- carpeta: reports/reporte_20261114_khatar_dbc_oficial
+  fecha: '2026-11-14'
+  estado: defectuoso
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: 20261114-093709_khatar_1b334fdc0f
+  motivo: nota de alias que no corresponde a la corrida 093709 y regla «Cartera pasiva»; sustituido por _corregido
+- carpeta: reports/reporte_20261114_khatar_dbc_oficial_corregido
+  fecha: '2026-11-14'
+  estado: superado
+  corridas:
+    tavan: 20261113-193040_tavan_36223de542
+    khatar: 20261114-093709_khatar_1b334fdc0f
+  motivo: superado por reports/reporte_20261114_registro_unico (2026-11-14)
+- carpeta: reports/reporte_20261114_registro_unico
+  fecha: '2026-11-14T10:37:04'
+  estado: superado
+  corridas:
+    khatar: 20261114-093709_khatar_1b334fdc0f
+    tavan: 20261113-193040_tavan_36223de542
+  motivo: superado por reports/reporte_20261114_kivun_tavan63 (2026-11-14); TAVAN en su versión histórica (Experiment_1
+    + EMA 50/200) y KIVUN sin motor
+- carpeta: reports/reporte_20261114_kivun_tavan63
+  fecha: '2026-11-14T11:41:34'
+  estado: vigente
+  corridas:
+    khatar: 20261114-093709_khatar_1b334fdc0f
+    kivun: 20261114-113847_kivun_54455035e0
+    tavan: 20261114-113932_tavan_6e59f81295
+  motivo: KIVUN («Máxima diversificación, stop 20 %») y TAVAN v63 («Volumen 63 días, stop 25 %») integrados; KHATAR sin
+    cambios. Marcado vigente tras verificar pestañas, gráficos, selector, información al pasar el cursor y descargas sin
+    red (Edge headless, DNS y proxy bloqueados)
+- carpeta: reports/20261114-113222_kivun_54455035e0
+  fecha: '2026-11-14T11:32'
+  estado: intermedio
+  corridas:
+    kivun: 20261114-113222_kivun_54455035e0
+  motivo: corrida previa al control de salidas por stop y al registro de órdenes absorbidas; mismas entradas
+- carpeta: reports/20261114-113619_kivun_54455035e0
+  fecha: '2026-11-14T11:36'
+  estado: intermedio
+  corridas:
+    kivun: 20261114-113619_kivun_54455035e0
+  motivo: patrimonio idéntico a 113847; control de salidas sin clasificar posiciones nunca compradas
+- carpeta: reports/20261114-113330_tavan_6e59f81295
+  fecha: '2026-11-14T11:33'
+  estado: intermedio
+  corridas:
+    tavan: 20261114-113330_tavan_6e59f81295
+  motivo: corrida previa al control de salidas por stop y al registro de órdenes absorbidas; mismas entradas
+- carpeta: reports/20261114-113700_tavan_6e59f81295
+  fecha: '2026-11-14T11:37'
+  estado: intermedio
+  corridas:
+    tavan: 20261114-113700_tavan_6e59f81295
+  motivo: control de salidas sin clasificar posiciones nunca compradas; sustituida por 113932

@@ -1,0 +1,19 @@
+# Requisitos del reto WealthTech usados por la matriz de cumplimiento (ámbito operativo).
+# Fuente: presentación del reto (Reto_WealthTech_6.pdf, 14 páginas), resumida en docs/RETO_WEALTHTECH.md.
+# origen: "regla oficial" (diapositiva de reglas, p. 5/12), "criterio de evaluación" (método, rúbrica,
+# entregables) o "fuera del módulo". Las decisiones internas (70/30, universo US Equity/ETF en USD)
+# NO son reglas del reto y se señalan en la evidencia o la limitación de cada fila.
+requisitos:
+  R01: {requisito: "Benchmark: KN US Equity Core en la ruta con código", pagina: "5, 12", origen: "regla oficial"}
+  R02: {requisito: "Resultados en USD", pagina: "5, 12", origen: "regla oficial"}
+  R03: {requisito: "Instrumentos elegibles: acciones y ETF de cualquier clase de activo", pagina: "5", origen: "regla oficial"}
+  R04: {requisito: "Máximo 20% por acción individual", pagina: "5", origen: "regla oficial"}
+  R05: {requisito: "Resultados después de costos", pagina: "5, 7", origen: "regla oficial"}
+  R06: {requisito: "Riesgo visible", pagina: "6", origen: "criterio de evaluación"}
+  R07: {requisito: "Hipótesis económica previa y modelos que respondan al mercado", pagina: "6", origen: "criterio de evaluación"}
+  R08: {requisito: "Evaluación en datos no usados para diseñar (sobreajuste)", pagina: "6", origen: "criterio de evaluación"}
+  R09: {requisito: "Código e instrucciones de ejecución", pagina: "10", origen: "entregable"}
+  R10: {requisito: "Uso del Investment Lab y atribución", pagina: "8, 11", origen: "criterio de evaluación"}
+  R11: {requisito: "Backtest contra benchmark y lámina de método contra sobreajuste", pagina: "10", origen: "entregable"}
+  R12: {requisito: "Superar al benchmark después de costos con riesgo controlado", pagina: "4, 7", origen: "objetivo del reto"}
+  R13: {requisito: "Cliente, modelo de negocio, pitch y regulación", pagina: "9, 10", origen: "fuera del módulo"}

@@ -1,0 +1,55 @@
+# Experimento de gestión activa sobre los mismos instrumentos de la cartera.
+# NO es la validación de TAVAN Quality Momentum: no existe componente de calidad.
+# Lista, rangos, presupuesto y criterio fijados ANTES de correr (2026-11-13).
+
+presupuesto_maximo: 16          # candidatos evaluados en calibración; no se agregan más tras ver resultados
+
+# Regla común aplicada a cada activo. No se permiten parámetros por ticker en esta versión.
+candidatos:
+  - id: sma_100
+    familia: media_movil
+    parametros: {ventana: 100}
+    origen: "Velu et al. 2020, §5.3.2, regla SMA; tendencia como en el filtro EMA del bot"
+  - id: sma_200
+    familia: media_movil
+    parametros: {ventana: 200}
+    origen: "Velu et al. 2020, §5.3.2"
+  - id: ema_20_100
+    familia: cruce_ema
+    parametros: {rapida: 20, lenta: 100}
+    origen: "Cruce EMA del bot (9/26 en velas M1) llevado a horizonte diario"
+  - id: ema_50_200
+    familia: cruce_ema
+    parametros: {rapida: 50, lenta: 200}
+    origen: "Ídem, horizonte más lento"
+  - id: macd_12_26_9
+    familia: macd
+    parametros: {rapida: 12, lenta: 26, senal: 9}
+    origen: "Condición macd_cond del bot (9/26/9); parametrización diaria estándar"
+  - id: mom_126
+    familia: momentum_absoluto
+    parametros: {ventana: 126}
+    origen: "Momentum de serie de tiempo frente al efectivo; Velu et al. 2020, p. 187 (PDF 204)"
+  - id: mom_252
+    familia: momentum_absoluto
+    parametros: {ventana: 252}
+    origen: "Ídem, 12 meses"
+  - id: puntaje_bot
+    familia: puntaje_bot
+    parametros: {minimo: 3}
+    origen: "Adaptación diaria del puntaje de entrada del bot (RSI, NVOL, MACD, filtro de tendencia, cruce EMA o ruptura)"
+
+# Cada candidato se evalúa también con filtro de régimen: fuera si el régimen causal del activo es bajista.
+filtro_regimen: true
+
+criterio:
+  metrica_principal: sharpe          # neto de costos, exceso sobre DFF
+  mejora_minima_sharpe: 0.10         # frente al pasivo rebalanceado en el mismo bloque
+  tolerancia_drawdown: 0.02          # el drawdown máximo no puede empeorar más de 2 pp frente al control
+  finalistas: 3                      # mejores de calibración que pasan a validación
+  desempate: "menos parámetros, luego id alfabético"
+
+sensibilidad:
+  spread_bps: [0, 5, 10, 25]
+  efectivo: [dff, cero]
+  retraso_sesiones: [1, 2]

@@ -1,0 +1,144 @@
+# Estrategia (nombre exacto): Volumen 63 días, stop 25 %
+# Origen: C:\Proyectos\Excess-Return-on-Pensionadas-\referencias\motor_quality_momentum\Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e); archivo original intacto.
+# Copia comparada: ..\referencias\motor_kivun\Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e; idéntica); no se usa.
+# Generado por pensionadas.eventos_motor.importar_historial_eventos (pensionadas importar-eventos).
+# peso_motor = valor original; peso_bloque_invertido = peso_motor / (1 - 0.02) (reserva del motor); el escalamiento x 0.70 se aplica una sola vez al cargar.
+# base_fecha regla_documentada: señal al cierre de la sesión anterior a la fecha registrada; ejecución en la apertura de la fecha registrada. Fuente: README del motor Quality Momentum (../referencias/motor_quality_momentum/README.md), observado el 2026-11-14 durante la inspección: señal al último día hábil de mayo y noviembre; compra en el primer día hábil siguiente (junio y diciembre). El archivo ya no está disponible (reemplazado por el usuario): evidencia observada anteriormente, no verificable de nuevo.
+# base_fecha supuesto_conservador: información disponible al cierre de la fecha registrada; ejecución en la siguiente apertura válida.
+fecha_registrada,fecha_senal,base_fecha,ticker_vendido,tipo_original
+2004-08-06,2004-08-06,supuesto_conservador,DNA1,venta por stop: DNA1
+2004-08-16,2004-08-16,supuesto_conservador,APOL,venta por stop: APOL
+2005-05-13,2005-05-13,supuesto_conservador,PII,venta por stop: PII
+2005-10-28,2005-10-28,supuesto_conservador,TOL,venta por stop: TOL
+2006-07-14,2006-07-14,supuesto_conservador,TIE,venta por stop: TIE
+2006-08-08,2006-08-08,supuesto_conservador,MNST,venta por stop: MNST
+2006-08-10,2006-08-10,supuesto_conservador,EXPD,venta por stop: EXPD
+2007-07-25,2007-07-25,supuesto_conservador,NVR,venta por stop: NVR
+2007-08-06,2007-08-06,supuesto_conservador,ANDV,venta por stop: ANDV
+2007-08-15,2007-08-15,supuesto_conservador,SPGI,venta por stop: SPGI
+2007-10-18,2007-10-18,supuesto_conservador,NVR,venta por stop: NVR
+2007-11-08,2007-11-08,supuesto_conservador,TPR,venta por stop: TPR
+2007-11-21,2007-11-21,supuesto_conservador,DINO,venta por stop: DINO
+2008-01-07,2008-01-07,supuesto_conservador,ESINQ,venta por stop: ESINQ
+2008-01-10,2008-01-10,supuesto_conservador,GRMN,venta por stop: GRMN
+2008-01-17,2008-01-17,supuesto_conservador,NVDA,venta por stop: NVDA
+2008-01-23,2008-01-23,supuesto_conservador,SCCO,venta por stop: SCCO
+2008-01-28,2008-01-28,supuesto_conservador,AAPL,venta por stop: AAPL
+2008-01-30,2008-01-30,supuesto_conservador,ISRG,venta por stop: ISRG
+2008-03-03,2008-03-03,supuesto_conservador,EV1,venta por stop: EV1
+2008-05-01,2008-05-01,supuesto_conservador,GRMN,venta por stop: GRMN
+2008-07-24,2008-07-24,supuesto_conservador,HES,"venta por stop: HES, KWKAQ"
+2008-07-24,2008-07-24,supuesto_conservador,KWKAQ,"venta por stop: HES, KWKAQ"
+2008-07-29,2008-07-29,supuesto_conservador,SCCO,venta por stop: SCCO
+2008-08-05,2008-08-05,supuesto_conservador,MDRIQ,"venta por stop: MDRIQ, EOG"
+2008-08-05,2008-08-05,supuesto_conservador,EOG,"venta por stop: MDRIQ, EOG"
+2008-08-06,2008-08-06,supuesto_conservador,UPLMQ,venta por stop: UPLMQ
+2008-08-13,2008-08-13,supuesto_conservador,FTI1,venta por stop: FTI1
+2008-08-27,2008-08-27,supuesto_conservador,WDC,venta por stop: WDC
+2008-09-09,2008-09-09,supuesto_conservador,JOY,venta por stop: JOY
+2008-09-10,2008-09-10,supuesto_conservador,CLF,venta por stop: CLF
+2008-09-30,2008-09-30,supuesto_conservador,MDRIQ,"venta por stop: MDRIQ, HAL, MOS, WDC"
+2008-09-30,2008-09-30,supuesto_conservador,HAL,"venta por stop: MDRIQ, HAL, MOS, WDC"
+2008-09-30,2008-09-30,supuesto_conservador,MOS,"venta por stop: MDRIQ, HAL, MOS, WDC"
+2008-09-30,2008-09-30,supuesto_conservador,WDC,"venta por stop: MDRIQ, HAL, MOS, WDC"
+2008-10-02,2008-10-02,supuesto_conservador,SCCO,venta por stop: SCCO
+2008-10-03,2008-10-03,supuesto_conservador,KWKAQ,"venta por stop: KWKAQ, STR1, HES"
+2008-10-03,2008-10-03,supuesto_conservador,STR1,"venta por stop: KWKAQ, STR1, HES"
+2008-10-03,2008-10-03,supuesto_conservador,HES,"venta por stop: KWKAQ, STR1, HES"
+2008-10-07,2008-10-07,supuesto_conservador,ATVI,venta por stop: ATVI
+2008-10-08,2008-10-08,supuesto_conservador,SLB,"venta por stop: SLB, OXY, UPLMQ, EOG"
+2008-10-08,2008-10-08,supuesto_conservador,OXY,"venta por stop: SLB, OXY, UPLMQ, EOG"
+2008-10-08,2008-10-08,supuesto_conservador,UPLMQ,"venta por stop: SLB, OXY, UPLMQ, EOG"
+2008-10-08,2008-10-08,supuesto_conservador,EOG,"venta por stop: SLB, OXY, UPLMQ, EOG"
+2008-10-13,2008-10-13,supuesto_conservador,FTI1,venta por stop: FTI1
+2008-10-16,2008-10-16,supuesto_conservador,MCHP,venta por stop: MCHP
+2008-10-22,2008-10-22,supuesto_conservador,PAYX,venta por stop: PAYX
+2008-12-30,2008-12-30,supuesto_conservador,ROH,venta por stop: ROH
+2009-01-21,2009-01-21,supuesto_conservador,TFC,"venta por stop: TFC, WFC"
+2009-01-21,2009-01-21,supuesto_conservador,WFC,"venta por stop: TFC, WFC"
+2009-03-03,2009-03-03,supuesto_conservador,STRA,venta por stop: STRA
+2009-07-02,2009-07-02,supuesto_conservador,MYGN,venta por stop: MYGN
+2009-07-09,2009-07-09,supuesto_conservador,MDRIQ,venta por stop: MDRIQ
+2010-05-21,2010-05-21,supuesto_conservador,BLK,venta por stop: BLK
+2011-07-28,2011-07-28,supuesto_conservador,GPRO1,venta por stop: GPRO1
+2011-08-05,2011-08-05,supuesto_conservador,ATML,venta por stop: ATML
+2011-08-09,2011-08-09,supuesto_conservador,FDS,"venta por stop: FDS, EW, ALTR1"
+2011-08-09,2011-08-09,supuesto_conservador,EW,"venta por stop: FDS, EW, ALTR1"
+2011-08-09,2011-08-09,supuesto_conservador,ALTR1,"venta por stop: FDS, EW, ALTR1"
+2011-08-19,2011-08-19,supuesto_conservador,TIBX,"venta por stop: TIBX, INFA1, PLCM"
+2011-08-19,2011-08-19,supuesto_conservador,INFA1,"venta por stop: TIBX, INFA1, PLCM"
+2011-08-19,2011-08-19,supuesto_conservador,PLCM,"venta por stop: TIBX, INFA1, PLCM"
+2011-08-22,2011-08-22,supuesto_conservador,ORCL,venta por stop: ORCL
+2011-09-23,2011-09-23,supuesto_conservador,HAL,venta por stop: HAL
+2011-10-04,2011-10-04,supuesto_conservador,PLCM,venta por stop: PLCM
+2011-10-20,2011-10-20,supuesto_conservador,GMCR,venta por stop: GMCR
+2012-01-20,2012-01-20,supuesto_conservador,CTRA,venta por stop: CTRA
+2012-01-23,2012-01-23,supuesto_conservador,EQT,venta por stop: EQT
+2012-05-04,2012-05-04,supuesto_conservador,HLF,venta por stop: HLF
+2012-08-14,2012-08-14,supuesto_conservador,MNST,venta por stop: MNST
+2012-10-24,2012-10-24,supuesto_conservador,MNST,venta por stop: MNST
+2013-01-28,2013-01-28,supuesto_conservador,AAPL,venta por stop: AAPL
+2014-01-17,2014-01-17,supuesto_conservador,NUS,venta por stop: NUS
+2014-03-24,2014-03-24,supuesto_conservador,HLF,venta por stop: HLF
+2014-04-14,2014-04-14,supuesto_conservador,CSGP,venta por stop: CSGP
+2014-10-16,2014-10-16,supuesto_conservador,SHPG,venta por stop: SHPG
+2015-08-24,2015-08-24,supuesto_conservador,BIIB,"venta por stop: BIIB, SWKS"
+2015-08-24,2015-08-24,supuesto_conservador,SWKS,"venta por stop: BIIB, SWKS"
+2016-01-28,2016-01-28,supuesto_conservador,SEIC,venta por stop: SEIC
+2016-11-23,2016-11-23,supuesto_conservador,EW,venta por stop: EW
+2018-10-25,2018-10-25,supuesto_conservador,CPRT,"venta por stop: CPRT, VLO"
+2018-10-25,2018-10-25,supuesto_conservador,VLO,"venta por stop: CPRT, VLO"
+2018-11-20,2018-11-20,supuesto_conservador,ABMD,venta por stop: ABMD
+2018-11-21,2018-11-21,supuesto_conservador,BR,venta por stop: BR
+2020-02-26,2020-02-26,supuesto_conservador,PSX,venta por stop: PSX
+2020-02-28,2020-02-28,supuesto_conservador,VLO,venta por stop: VLO
+2020-03-13,2020-03-13,supuesto_conservador,PSX,"venta por stop: PSX, VLO, ACGL"
+2020-03-13,2020-03-13,supuesto_conservador,VLO,"venta por stop: PSX, VLO, ACGL"
+2020-03-13,2020-03-13,supuesto_conservador,ACGL,"venta por stop: PSX, VLO, ACGL"
+2020-03-17,2020-03-17,supuesto_conservador,SUI,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-17,2020-03-17,supuesto_conservador,SHW,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-17,2020-03-17,supuesto_conservador,SO,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-17,2020-03-17,supuesto_conservador,LRCX,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-17,2020-03-17,supuesto_conservador,NEE,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-17,2020-03-17,supuesto_conservador,TDY,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-17,2020-03-17,supuesto_conservador,ELS,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS"
+2020-03-23,2020-03-23,supuesto_conservador,CPRT,"venta por stop: CPRT, MA, WEC, TER, KLAC"
+2020-03-23,2020-03-23,supuesto_conservador,MA,"venta por stop: CPRT, MA, WEC, TER, KLAC"
+2020-03-23,2020-03-23,supuesto_conservador,WEC,"venta por stop: CPRT, MA, WEC, TER, KLAC"
+2020-03-23,2020-03-23,supuesto_conservador,TER,"venta por stop: CPRT, MA, WEC, TER, KLAC"
+2020-03-23,2020-03-23,supuesto_conservador,KLAC,"venta por stop: CPRT, MA, WEC, TER, KLAC"
+2020-03-24,2020-03-24,supuesto_conservador,MKTX,"venta por stop: MKTX, EW"
+2020-03-24,2020-03-24,supuesto_conservador,EW,"venta por stop: MKTX, EW"
+2022-01-18,2022-01-18,supuesto_conservador,GNRC,venta por stop: GNRC
+2022-01-19,2022-01-19,supuesto_conservador,MPWR,venta por stop: MPWR
+2022-01-24,2022-01-24,supuesto_conservador,NVDA,venta por stop: NVDA
+2022-01-26,2022-01-26,supuesto_conservador,EPAM,venta por stop: EPAM
+2022-01-28,2022-01-28,supuesto_conservador,BIO,venta por stop: BIO
+2022-02-18,2022-02-18,supuesto_conservador,INTU,venta por stop: INTU
+2022-02-24,2022-02-24,supuesto_conservador,POOL,venta por stop: POOL
+2022-04-25,2022-04-25,supuesto_conservador,GNRC,venta por stop: GNRC
+2022-05-06,2022-05-06,supuesto_conservador,IDXX,venta por stop: IDXX
+2022-05-10,2022-05-10,supuesto_conservador,FTNT,"venta por stop: FTNT, NVDA"
+2022-05-10,2022-05-10,supuesto_conservador,NVDA,"venta por stop: FTNT, NVDA"
+2022-05-19,2022-05-19,supuesto_conservador,ODFL,venta por stop: ODFL
+2022-06-23,2022-06-23,supuesto_conservador,MRO,venta por stop: MRO
+2022-06-24,2022-06-24,supuesto_conservador,CTRA,venta por stop: CTRA
+2022-07-06,2022-07-06,supuesto_conservador,COP,venta por stop: COP
+2022-07-07,2022-07-07,supuesto_conservador,EOG,venta por stop: EOG
+2023-02-07,2023-02-07,supuesto_conservador,TPL,venta por stop: TPL
+2023-05-04,2023-05-04,supuesto_conservador,LPLA,venta por stop: LPLA
+2023-05-05,2023-05-05,supuesto_conservador,STLD,venta por stop: STLD
+2023-05-17,2023-05-17,supuesto_conservador,TPL,venta por stop: TPL
+2023-05-31,2023-05-31,supuesto_conservador,CF,venta por stop: CF
+2023-10-12,2023-10-12,supuesto_conservador,ALGN,venta por stop: ALGN
+2023-10-23,2023-10-23,supuesto_conservador,BLDR,venta por stop: BLDR
+2024-07-22,2024-07-22,supuesto_conservador,LPLA,venta por stop: LPLA
+2024-12-19,2024-12-19,supuesto_conservador,TPL,venta por stop: TPL
+2025-04-09,2025-04-09,supuesto_conservador,AAPL,venta por stop: AAPL
+2025-05-16,2025-05-16,supuesto_conservador,FISV,venta por stop: FISV
+2025-08-08,2025-08-08,supuesto_conservador,FTNT,venta por stop: FTNT
+2026-06-30,2026-06-30,supuesto_conservador,ON,venta por stop: ON
+2026-07-06,2026-07-06,supuesto_conservador,CIEN,venta por stop: CIEN
+2026-07-29,2026-07-29,supuesto_conservador,LITE,venta por stop: LITE
+2026-07-30,2026-07-30,supuesto_conservador,MU,"venta por stop: MU, INTC"
+2026-07-30,2026-07-30,supuesto_conservador,INTC,"venta por stop: MU, INTC"

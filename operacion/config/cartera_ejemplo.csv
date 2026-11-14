@@ -1,0 +1,10 @@
+# CARTERA DE EJEMPLO, solo para verificar el funcionamiento. No es una cartera de TAVAN.
+# Pesos sobre el patrimonio total; deben sumar 0.70. El 0.30 restante es efectivo USD.
+ticker,peso
+SPY,0.20
+AAPL,0.08
+MSFT,0.08
+JNJ,0.08
+JPM,0.08
+XOM,0.08
+PG,0.10

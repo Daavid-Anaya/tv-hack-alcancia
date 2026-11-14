@@ -1,0 +1,78 @@
+# Variante de config/khatar_historico.yaml: idéntica salvo los importes oficiales de DBC (archivo_dividendos_oficiales).
+# Se conserva la corrida 20261113-212729 con los valores inferidos para comparar.
+# KHATAR Riesgo Alternativo: reproducción de los pesos semestrales del motor trend-vol-guard, benchmark KN US Equity Core.
+# Origen: ../referencias/motor_khatar/motor_trend-vol-guard.csv (intacto; SHA-256 27dea747…62608), importado a
+# config/khatar_pesos_motor.csv con `pensionadas importar-pesos` (formato largo, valores sin transformar).
+# Convención (SUPUESTO no documentado): cada fecha suma 0.99; no consta si el 1% faltante es reserva intencional del
+# motor o redondeo. Se conservan los pesos recibidos: peso_patrimonio = 0.70 × peso_motor, una sola vez y sin
+# normalizar → 69.3% en ETF y 30.7% de efectivo objetivo.
+# Fechas (SUPUESTO no documentado): cada columna es la señal al cierre; ejecución en la apertura NYSE siguiente.
+# Ese desplazamiento no demuestra ausencia de anticipación dentro del motor.
+# La gestión de tendencia y volatilidad está dentro de los pesos del motor: no se agrega ninguna capa táctica nuestra.
+producto: khatar
+nombre_corrida: "KHATAR: pesos del motor trend-vol-guard con importes oficiales de DBC (2024 y 2025) frente a KN US Equity Core"
+es_ejemplo: false
+moneda: USD
+capital_inicial_usd: 1000000
+
+cartera:
+  modo: historica
+  convencion_origen: fraccion_patrimonio_motor_sin_normalizar   # suman 0.99 por fecha; faltante sin documentar
+  convencion_fechas: sesion_anterior_historica  # configuracion historica identificada: fecha del archivo = ejecucion; senal = sesion anterior
+  archivo: config/khatar_pesos_motor.csv
+  suma_objetivo: 0.70                   # se aplica una sola vez sobre los pesos del motor
+  tolerancia_suma: 0.000001
+  peso_maximo_activo: 0.70
+
+efectivo:
+  objetivo: 0.30
+  remuneracion: dff
+  base_dias: 360
+
+fechas:
+  inicio: 2008-01-02            # ejecución de la primera señal (2007-12-31)
+  fin: 2026-08-14               # último precio disponible en ../referencias/Time_Series
+
+datos:
+  directorio_series: ../referencias/Time_Series
+  lista_us_equity: ../referencias/Copia de KN_US_Equity_Core/KN_US_Equity_Core_Tickers.csv
+  registro_etf: config/etf_elegibles.yaml       # los 19 ETF declarados con su exposición subyacente
+  archivo_efectivo: ../referencias/Time_Series/DFF.parquet
+  calendario: config/calendario_sesiones.csv
+  archivo_benchmark: ../referencias/Copia de KN_US_Equity_Core/KN_US_Equity_Core_Returns_Daily.csv
+  archivo_escisiones: config/escisiones.csv
+  catalogo: ../referencias/Time_Series/Copia de tickers_bulk.csv
+  archivo_discrepancias_revisadas: config/discrepancias_revisadas.csv   # discrepancias del ajustado revisadas (GLD 2008)
+  archivo_eventos_confirmados: config/eventos_etf_confirmados.csv   # eventos con documento; distribuciones > 5% deben figurar aquí
+  archivo_dividendos_oficiales: config/dividendos_oficiales_khatar.csv   # DBC 2024-12-23 y 2025-12-22 (10-K 2025)
+
+benchmark:
+  principal: KN_US_Equity_Core
+  opcional: SPY
+
+ejecucion:
+  retraso_sesiones: 1
+  fracciones: false
+  tolerancia_peso: 0.001
+  max_sesiones_sin_cotizacion: 5
+  participacion_maxima: 0.05
+  ventana_volumen_sesiones: 20
+  deslistado: bloquear
+
+costos:
+  spread_bps_por_lado: 5
+  comision_por_accion_usd: 0
+  comision_minima_usd: 0
+  comision_confirmada: false
+
+gestion_activa:
+  habilitada: false             # la táctica (tendencia y volatilidad) ya está en los pesos del motor
+
+regimenes:
+  adx_periodo: 14
+  adx_umbral: 20
+  media_ventana: 50
+  pendiente_ventana: 20
+  confirmacion_sesiones: 5
+  retro_umbral_giro: 0.15
+  retro_umbral_lateral_anual: 0.10

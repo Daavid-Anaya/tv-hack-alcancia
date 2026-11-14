@@ -1,0 +1,28 @@
+# Capa activa EXPERIMENTAL fija: cruce EMA 50/200 sobre los pesos externos del control.
+# Autorizada por el usuario el 2026-11-13 como experimento ilustrativo de simulación.
+# NO es ganadora: el protocolo previo de 16 candidatos (config/experimentos.yaml) no aprobó ningún
+# candidato en calibración; ese resultado negativo se conserva y se muestra.
+# NO es una hipótesis previa: se redactó después de observar el tramo 2015-2023. No hay búsqueda de
+# parámetros, selección ni optimización; la regla se ejecuta de forma determinista, sin IA.
+
+modo: fijo
+presupuesto_maximo: 1
+filtro_regimen: false
+sin_senal_en_efectivo: true     # sin EMA 200 válida el activo queda en efectivo (no se presume compra)
+
+candidatos:
+  - id: ema_50_200
+    familia: cruce_ema
+    parametros: {rapida: 50, lenta: 200}
+    origen: "Cruce EMA del bot de referencia llevado a horizonte diario (ya evaluado en el protocolo de 16)"
+
+# Regla (por activo, con el cierre de rendimiento total propio):
+#   EMA rápida > EMA lenta  -> mantener o recomprar hasta el peso externo vigente (× 0.70)
+#   EMA rápida <= EMA lenta -> vender a efectivo
+#   Señal al cierre de t, ejecución en la apertura de t+1 (retraso_sesiones de la configuración).
+#   Rebalanceo externo: los activos con señal favorable van a su peso externo; los demás a 0;
+#   lo que sale del archivo externo se vende (la salida externa prevalece sobre la señal).
+resultado_anterior: >-
+  Protocolo previo (config/experimentos.yaml, 16 candidatos, criterio Sharpe >= control + 0.10 en
+  calibración): ningún candidato aprobado; ema_50_200 obtuvo Sharpe 0.676 en calibración frente a 0.768
+  del control (corrida 20261113-163451 con los datos anteriores).

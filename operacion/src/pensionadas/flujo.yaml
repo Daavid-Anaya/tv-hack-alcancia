@@ -1,0 +1,519 @@
+# Fuente única del diagrama FLUJO (pestaña del reporte y docs/FLUJO_OPERACION.md).
+# Se renderiza con `pensionadas.flujo` (SVG local, sin CDN ni IA). `pensionadas flujo --validar` y la prueba
+# tests/test_flujo.py comprueban por análisis estático (ast, sin importar módulos) que cada función citada en un
+# nodo "implementado" existe en el módulo indicado, que los ids son únicos y que las aristas son válidas.
+# No se actualiza solo: al cambiar el ciclo del código hay que editar este archivo (y la prueba lo detecta si una
+# función citada desaparece).
+version: 4
+actualizado: 2026-11-13
+lienzo: {ancho: 1212, alto: 800}
+tipos:
+  externa: "Fuente externa (dato de entrada)"
+  calculo: "Cálculo interno"
+  rama: "Rama: faltante, orden diferida/parcial, cancelación o evento"
+  error: "Error fatal: detiene la corrida sin reporte"
+  salida: "Salida / entregable"
+bandas:
+  - {titulo: "A. Preparación (una vez por corrida)", y: 6, alto: 312}
+  - {titulo: "B. Bucle diario por sesión t (orden real de motor.simular)", y: 326, alto: 330}
+  - {titulo: "C. Cierre de la corrida", y: 664, alto: 128}
+nodos:
+  - id: precios
+    titulo: "Precios Time_Series"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 30
+    modulo: datos
+    funciones: [leer_instrumento, leer_instrumento_csv, ruta_serie]
+    entrada: "Parquet del Data Curator (Sharadar, 176 columnas) o CSV date,open,high,low,close,volume,adjusted_close (ETF de KHATAR); nunca ambos para un ticker"
+    transformacion: "Lee 11 columnas; apertura bruta = apertura ajustada × m_close / m_close_split_adjusted; dividendo bruto; split de s_split_*; rendimiento total propio"
+    salida: "Tabla contable por instrumento"
+    validaciones: "Esquema, fechas únicas y ordenadas, cierres positivos; columnas brutas vacías nunca se leen; CSV: dividendos y splits inferidos del adjusted_close sobre la cota de ruido; discrepancias revisadas solo con motivo y fuente"
+    reto: [R02, R05]
+    errores: "ErrorDatos: esquema distinto, fechas duplicadas o cierres no positivos."
+    alcance: compartido
+  - id: catalogo
+    titulo: "Catálogo tickers_bulk"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 70
+    modulo: catalogo
+    funciones: [cargar_catalogo, elegibilidad_mandato]
+    entrada: "CSV TICKERS de Sharadar (foto actual, 2026-08-18)"
+    transformacion: "Tablas de precios SEP/SFP; ficha por ticker (permaticker, categoría, moneda, domicilio)"
+    salida: "Fichas y regla de elegibilidad del mandato"
+    validaciones: "Ticker único en tablas de precios; no es point-in-time"
+    reto: [R03]
+    errores: "ValueError: columnas faltantes o ticker duplicado en tablas de precios."
+    alcance: compartido
+  - id: pesos
+    titulo: "Pesos externos (45 reb.)"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 110
+    modulo: cartera
+    funciones: [cargar_pesos_historicos]
+    entrada: "pesos_por_rebalanceo.csv del motor quality_momentum (suma 1 sin efectivo)"
+    transformacion: "Escala × 0.70 sin normalizar"
+    salida: "CarteraHistorica"
+    validaciones: "Pesos finitos, no negativos, suma 1 ± tolerancia"
+    reto: [R04, R11]
+    errores: "ErrorCartera: pesos negativos, no finitos o suma fuera de tolerancia (no se normaliza)."
+    alcance: compartido
+  - id: eventos
+    titulo: "Eventos y escisiones"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 150
+    modulo: historico
+    funciones: [cargar_eventos]
+    entrada: "config/eventos_corporativos.csv (fusiones con fuente oficial) y config/escisiones.csv"
+    transformacion: "Canjes por efectivo/acciones; escisiones como efectivo equivalente en la fecha ex"
+    salida: "Eventos por ticker"
+    validaciones: "Solo estados verificado/aproximado; valores positivos"
+    reto: [R05]
+    errores: "ErrorDatos: escisión con valor no positivo o fecha sin cotización."
+    alcance: compartido
+  - id: dff
+    titulo: "Tasa DFF"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 190
+    modulo: datos
+    funciones: [cargar_mercado]
+    entrada: "DFF.parquet (m_date, rate): fondos federales efectiva, 7 días por semana"
+    transformacion: "Alineada al calendario; devengo Act/360 con la tasa del día previo"
+    salida: "tasa_efectivo"
+    validaciones: "Cobertura completa del periodo; columnas exactas"
+    reto: [R05, R06]
+    errores: "ErrorDatos: columnas distintas de (m_date, rate) o sesión sin tasa."
+    alcance: compartido
+  - id: kn
+    titulo: "KN US Equity Core"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 230
+    modulo: datos
+    funciones: [cargar_benchmark]
+    entrada: "KN_US_Equity_Core_Returns_Daily.csv (serie publicada)"
+    transformacion: "Nivel = producto acumulado de (1 + rendimiento)"
+    salida: "Nivel del benchmark por sesión"
+    validaciones: "Cubre todas las sesiones del periodo y la previa (si no, error fatal)"
+    reto: [R01]
+    errores: "ErrorDatos/CorridaBloqueada: columnas distintas o sesión del periodo sin dato publicado."
+    alcance: compartido
+  - id: calendario
+    titulo: "Calendario NYSE"
+    tipo: externa
+    estado: implementado
+    x: 14
+    y: 270
+    modulo: calendario
+    funciones: [sesiones_nyse, cargar_calendario]
+    entrada: "config/calendario_sesiones.csv generado por reglas NYSE Rule 7.2 + cierres extraordinarios"
+    transformacion: "Sesiones del periodo"
+    salida: "Fechas de sesión"
+    validaciones: "Sin duplicados; cubre el periodo; contrastado con KN y con los Parquet"
+    reto: [R09]
+    errores: "ErrorDatos: calendario duplicado, desordenado o que no cubre el periodo."
+    alcance: compartido
+  - id: versionado
+    titulo: "Identificación y versión"
+    tipo: calculo
+    estado: implementado
+    x: 214
+    y: 120
+    modulo: datos
+    funciones: [sha256_archivo]
+    entrada: "Todas las entradas usadas"
+    transformacion: "SHA-256 por archivo; versión de datos = hash del manifiesto ordenado; run_id con hash de configuración"
+    salida: "manifiesto_corrida.json"
+    validaciones: "Se vuelven a hashear al final: un cambio invalida la corrida"
+    reto: [R09, R11]
+    errores: "CorridaBloqueada: una entrada cambió durante la corrida."
+    alcance: compartido
+  - id: validaciones
+    titulo: "Validaciones de entrada"
+    tipo: calculo
+    estado: implementado
+    x: 414
+    y: 120
+    modulo: historico
+    funciones: [preparar, tabla_casos, diagnosticar]
+    entrada: "Configuración, pesos, catálogo, eventos"
+    transformacion: "Casos por posición (deslistados, elegibilidad); cobertura por tenencia; calidad de precios en tenencias"
+    salida: "Sesión preparada o bloqueo con lista de evidencia requerida"
+    validaciones: "USD obligatorio; peso ≤ peso_maximo_activo; discrepancias de precio dentro de tenencias bloquean"
+    reto: [R02, R03, R11]
+    errores: "CorridaBloqueada: posición sin evidencia, inelegible o con discrepancia de precio en tenencia."
+    alcance: compartido
+  - id: error_fatal
+    titulo: "Error fatal"
+    tipo: error
+    estado: implementado
+    x: 414
+    y: 236
+    modulo: motor
+    funciones: [CorridaBloqueada, ErrorIntegridad]
+    entrada: "Caso sin evidencia, datos faltantes, deslistado sin valor, posición negativa, entrada modificada"
+    transformacion: "Detiene la corrida con diagnóstico"
+    salida: "Mensaje de error y código de salida ≠ 0; no se escribe reporte"
+    validaciones: "Nunca se rellena un precio ni se inventa un valor"
+    reto: [R11]
+    errores: "Código de salida 2 (rechazo) o 3 (detenida) con BLOQUEADA.md; nunca un reporte parcial."
+    alcance: compartido
+  - id: disponibilidad
+    titulo: "Calendario y disponibilidad"
+    tipo: calculo
+    estado: implementado
+    x: 614
+    y: 120
+    modulo: datos
+    funciones: [cargar_mercado, calidad_instrumento]
+    entrada: "Calendario, precios, DFF, KN"
+    transformacion: "Matrices sesión × activo con NaN donde no hay fila (sin rellenar)"
+    salida: "Mercado"
+    validaciones: "Ninguna fecha fuera del calendario; rendimiento total propio vs closeadj"
+    reto: [R09]
+    errores: "ErrorDatos: fechas de un instrumento fuera del calendario."
+    alcance: compartido
+  - id: interes_eventos
+    titulo: "1-2. Interés y eventos"
+    tipo: calculo
+    estado: implementado
+    x: 14
+    y: 370
+    modulo: motor
+    funciones: [simular]
+    entrada: "Efectivo, acciones, eventos de la sesión t"
+    transformacion: "Interés DFF × días/360; split multiplica acciones; dividendo y escisión a efectivo; canje en la sesión posterior a la última cotización"
+    salida: "Efectivo y acciones antes de la apertura"
+    validaciones: "Libro de flujos para conciliar"
+    reto: [R05]
+    errores: "CorridaBloqueada: deslistado con posición abierta sin evento documentado."
+    alcance: compartido
+  - id: evento_corporativo
+    titulo: "Rama: evento corporativo"
+    tipo: rama
+    estado: implementado
+    x: 14
+    y: 470
+    modulo: motor
+    funciones: [simular]
+    entrada: "Posición abierta en un objetivo de fusión documentada"
+    transformacion: "Entrega la posición; recibe efectivo y/o acciones del adquirente (fracciones en efectivo)"
+    salida: "Evento en eventos.csv (rombo en el detalle por acción)"
+    validaciones: "Sin evento documentado: error fatal (no se liquida al último cierre)"
+    reto: [R05]
+    errores: "CorridaBloqueada si falta el adquirente o su precio."
+    alcance: compartido
+  - id: ejecucion
+    titulo: "3. Ejecución en apertura t"
+    tipo: calculo
+    estado: implementado
+    x: 214
+    y: 370
+    modulo: motor
+    funciones: [_ejecutar, volumen_conocido]
+    entrada: "Órdenes generadas al cierre de t − retraso + diferidas"
+    transformacion: "Ventas primero; compras limitadas al efectivo tras costos; spread y comisión; acciones enteras"
+    salida: "Operaciones (operaciones.csv)"
+    validaciones: "Solo apertura real; nunca precio arrastrado; participación ≤ 5% del monto medio previo"
+    reto: [R05]
+    errores: "Ninguno fatal: lo no ejecutable se difiere o se limita."
+    alcance: compartido
+  - id: diferida
+    titulo: "Rama: faltante → diferida"
+    tipo: rama
+    estado: implementado
+    x: 214
+    y: 470
+    modulo: motor
+    funciones: [_ejecutar]
+    entrada: "Activo sin apertura válida en t"
+    transformacion: "La orden pasa a la siguiente sesión con cotización"
+    salida: "Evento orden_diferida"
+    validaciones: "Racha sin cotización > máximo: error fatal"
+    reto: [R05]
+    errores: "CorridaBloqueada si la racha sin cotización supera el máximo."
+    alcance: compartido
+  - id: parcial
+    titulo: "Rama: orden parcial"
+    tipo: rama
+    estado: implementado
+    x: 214
+    y: 560
+    modulo: motor
+    funciones: [_ejecutar]
+    entrada: "Orden mayor que el límite de participación o que el efectivo"
+    transformacion: "Se ejecuta la parte permitida; el resto se difiere"
+    salida: "Eventos orden_parcial / orden_limitada_volumen"
+    validaciones: "Control de volumen NO verificado (doble ajuste de volumen de Sharadar en algunos splits)"
+    reto: [R05]
+    errores: "Ninguno fatal; el remanente se difiere."
+    alcance: compartido
+  - id: valuacion
+    titulo: "4. Valuación al cierre"
+    tipo: calculo
+    estado: implementado
+    x: 414
+    y: 370
+    modulo: motor
+    funciones: [simular]
+    entrada: "Acciones, efectivo, cierre m_close"
+    transformacion: "Patrimonio = efectivo + Σ acciones × último cierre válido"
+    salida: "posiciones.csv, pesos.csv, patrimonio.csv"
+    validaciones: "Sin efectivo ni posiciones negativos; racha sin cotización acotada"
+    reto: [R06]
+    errores: "ErrorIntegridad: efectivo o posición negativos; CorridaBloqueada por racha sin cotización."
+    alcance: compartido
+  - id: cancelacion
+    titulo: "Rama: señal nueva reemplaza"
+    tipo: rama
+    estado: implementado
+    x: 614
+    y: 470
+    modulo: motor
+    funciones: [simular]
+    entrada: "Nuevo objetivo para un activo con orden diferida"
+    transformacion: "El objetivo nuevo sustituye a la orden diferida del mismo activo (cancelación)"
+    salida: "Una sola orden vigente por activo"
+    validaciones: "No se acumulan órdenes contradictorias"
+    reto: [R05]
+    errores: "Ninguno."
+    alcance: compartido
+  - id: rebalanceo_externo
+    titulo: "5. Rebalanceo externo"
+    tipo: calculo
+    estado: implementado
+    x: 614
+    y: 370
+    modulo: historico
+    funciones: [_senales]
+    entrada: "Pesos externos × 0.70 de la fecha siguiente"
+    transformacion: "Señal al cierre de la sesión previa a cada fecha de rebalanceo"
+    salida: "Pesos objetivo externos"
+    validaciones: "Fidelidad: |peso realizado − objetivo| tras cada rebalanceo"
+    reto: [R04]
+    errores: "CorridaBloqueada si la fecha de rebalanceo no es sesión del calendario."
+    alcance: compartido
+  - id: control
+    titulo: "Control: pesos externos"
+    tipo: calculo
+    estado: implementado
+    x: 814
+    y: 344
+    modulo: politicas
+    funciones: [PesosHistoricos]
+    entrada: "Pesos externos"
+    transformacion: "Reproduce los pesos sin gestión táctica ni ventas correctivas por el límite de 20%"
+    salida: "Objetivos del control"
+    validaciones: "Lo que sale del archivo se vende en la apertura siguiente"
+    reto: [R04]
+    errores: "Ninguno propio."
+    alcance: compartido
+  - id: activa
+    titulo: "Activa EXPERIMENTAL"
+    tipo: calculo
+    estado: implementado
+    x: 814
+    y: 424
+    modulo: politicas
+    funciones: [GestionActivaHistorica]
+    entrada: "Pesos externos y señal EMA"
+    transformacion: "Señal favorable: peso externo; desfavorable o sin señal: efectivo; recompra al objetivo"
+    salida: "Objetivos de la activa"
+    validaciones: "La salida externa prevalece; sin compras forzadas para volver a 70%"
+    reto: [R07]
+    errores: "Ninguno propio."
+    alcance: tavan
+  - id: ema
+    titulo: "EMA 50/200 (solo activa)"
+    tipo: calculo
+    estado: implementado
+    x: 814
+    y: 520
+    modulo: experimentos
+    funciones: [senal, comprobar_causalidad]
+    entrada: "Rendimiento total propio por activo"
+    transformacion: "EMA rápida > EMA lenta → 1; ≤ → 0; NaN en calentamiento"
+    salida: "Matriz de señal sesión × activo"
+    validaciones: "Alterar el futuro no cambia celdas pasadas (3 cortes)"
+    reto: [R07, R08]
+    errores: "CorridaBloqueada si alterar el futuro cambia una señal pasada."
+    alcance: tavan
+  - id: objetivos
+    titulo: "Objetivos → órdenes t+1"
+    tipo: calculo
+    estado: implementado
+    x: 1014
+    y: 424
+    modulo: motor
+    funciones: [simular]
+    entrada: "Objetivos de la política al cierre de t"
+    transformacion: "Pendientes para la apertura de t + retraso_sesiones"
+    salida: "Órdenes pendientes (vuelven a la ejecución)"
+    validaciones: "Retraso ≥ 1: una señal al cierre nunca se ejecuta en ese cierre"
+    reto: [R08]
+    errores: "Ninguno propio."
+    alcance: compartido
+  - id: conciliacion
+    titulo: "Conciliación"
+    tipo: calculo
+    estado: implementado
+    x: 14
+    y: 700
+    modulo: motor
+    funciones: [_conciliar]
+    entrada: "Efectivo diario y libro de flujos"
+    transformacion: "Efectivo = capital + ventas − compras − costos + dividendos + intereses + corporativos"
+    salida: "Validación conciliacion"
+    validaciones: "Diferencia fuera de tolerancia: error de integridad"
+    reto: [R05, R11]
+    errores: "ErrorIntegridad: diferencia del efectivo frente al libro fuera de tolerancia."
+    alcance: compartido
+  - id: metricas
+    titulo: "Métricas, alpha/beta vs KN"
+    tipo: calculo
+    estado: implementado
+    x: 214
+    y: 700
+    modulo: metricas
+    funciones: [calcular, regresion_alpha_beta]
+    entrada: "Patrimonio, KN, DFF"
+    transformacion: "CAGR, volatilidad, Sharpe/Sortino sobre DFF, TE e IR con retornos activos, alpha/beta con HAC"
+    salida: "metricas.csv, alpha_beta.csv"
+    validaciones: "No disponible si la muestra es insuficiente"
+    reto: [R06, R12]
+    errores: "Métricas no disponibles (null con motivo) si la muestra es insuficiente."
+    alcance: compartido
+  - id: atribucion
+    titulo: "Atribución por acción"
+    tipo: calculo
+    estado: implementado
+    x: 414
+    y: 700
+    modulo: analisis
+    funciones: [atribucion, datos_detalle]
+    entrada: "Operaciones, dividendos, costos, posiciones"
+    transformacion: "Resultado realizado/no realizado por acción; intereses aparte"
+    salida: "atribucion_por_accion.csv"
+    validaciones: "Σ por acción + intereses = variación patrimonial"
+    reto: [R10]
+    errores: "Advertencia si la conciliación por acción no cierra."
+    alcance: compartido
+  - id: cumplimiento
+    titulo: "Concentración y matriz"
+    tipo: calculo
+    estado: implementado
+    x: 614
+    y: 700
+    modulo: cumplimiento
+    funciones: [auditar_concentracion, matriz]
+    entrada: "Pesos realizados, métricas, validaciones"
+    transformacion: "Límite de 20% por sesión, top 5, HHI; estados R01-R13 con evidencia"
+    salida: "cumplimiento.csv/json, concentracion.json"
+    validaciones: "No es dictamen del jurado"
+    reto: [R04, R06]
+    errores: "ValueError si un estado no pertenece al vocabulario."
+    alcance: compartido
+  - id: exportacion
+    titulo: "JSON / CSV versionados"
+    tipo: salida
+    estado: implementado
+    x: 814
+    y: 700
+    modulo: contratos
+    funciones: [exportar]
+    entrada: "Salida de la corrida"
+    transformacion: "Contrato schema_version con run_id, versiones y advertencias; NaN/Infinity → null + motivo"
+    salida: "resultados.json, CSV y metadatos_corrida.json (rutas relativas a operacion/, indice.escribir_metadatos_corrida)"
+    validaciones: "JSON estricto (allow_nan=False)"
+    reto: [R09]
+    errores: "ValueError si un valor no finito llegara al JSON (allow_nan=False)."
+    alcance: compartido
+  - id: html
+    titulo: "Reporte HTML 4 pestañas"
+    tipo: salida
+    estado: implementado
+    x: 1014
+    y: 700
+    modulo: presentacion
+    funciones: [renderizar, panel_producto, panel_flujo]
+    entrada: "producto.json v2 de cada producto y archivos guardados de la corrida (no simula)"
+    transformacion: "HTML local (TAVAN, KIVUN, KHATAR, FLUJO) con plotly embebido, construido desde el contrato v2; no recalcula reglas financieras"
+    salida: "index.html; con `pensionadas reporte`, además metadatos_reporte.json, LEEME.txt (estado al generarse) y registro en docs/indice_reportes.yaml (indice.registrar_reporte; un solo vigente)"
+    validaciones: "Sin recursos de red necesarios para funcionar; textos de cada producto desde config/<producto>_producto.yaml (registro productos.yaml)"
+    reto: [R11]
+    errores: "Ninguno: solo presenta el contrato."
+    alcance: compartido
+  - id: khatar_motor
+    titulo: "Pesos KHATAR (formato ancho)"
+    tipo: externa
+    estado: implementado
+    x: 814
+    y: 40
+    modulo: cartera
+    funciones: [importar_pesos_anchos]
+    entrada: "../referencias/motor_khatar/motor_trend-vol-guard.csv: Ticker × fechas de señal semestrales (19 ETF, 38 fechas)"
+    transformacion: "Formato largo sin transformar valores; fecha_rebalanceo = sesión NYSE siguiente a la señal; ceros omitidos"
+    salida: "config/khatar_pesos_motor.csv con procedencia (SHA-256 del original)"
+    validaciones: "Fechas de señal = sesiones NYSE; valores numéricos, finitos y no negativos; sin fechas duplicadas"
+    errores: "ErrorCartera: fecha no hábil, valor inválido o columna Ticker ausente"
+    alcance: khatar
+    reto: [R03, R11]
+  - id: khatar_convencion
+    titulo: "Convención de pesos del motor (supuesto)"
+    tipo: calculo
+    estado: implementado
+    x: 1014
+    y: 40
+    modulo: cartera
+    funciones: [cargar_pesos_historicos]
+    entrada: "Pesos del motor que suman 0.99 por fecha; el 1% faltante no está documentado (supuesto: se conserva como efectivo)"
+    transformacion: "peso_patrimonio = 0.70 × peso_motor, una sola vez y sin normalizar; efectivo 30.7%"
+    salida: "CarteraHistorica con fechas de ejecución"
+    validaciones: "Suma por fecha ≤ 1 (convención fraccion_patrimonio_motor_sin_normalizar)"
+    errores: "ErrorCartera: suma mayor que 1 o convención no declarada"
+    alcance: khatar
+    reto: [R03]
+aristas:
+  - [khatar_motor, khatar_convencion]
+  - [khatar_convencion, validaciones, "KHATAR", codo]
+  - [precios, versionado]
+  - [catalogo, versionado]
+  - [pesos, versionado]
+  - [eventos, versionado]
+  - [dff, versionado]
+  - [kn, versionado]
+  - [calendario, versionado]
+  - [versionado, validaciones]
+  - [validaciones, disponibilidad]
+  - [validaciones, error_fatal, "caso sin evidencia"]
+  - [disponibilidad, interes_eventos, "sesión inicial", codo]
+  - [interes_eventos, ejecucion]
+  - [interes_eventos, evento_corporativo, "fusión documentada"]
+  - [ejecucion, diferida, "sin apertura"]
+  - [ejecucion, parcial, "límite", izquierda]
+  - [ejecucion, valuacion]
+  - [valuacion, error_fatal, "racha sin cotización"]
+  - [valuacion, rebalanceo_externo]
+  - [rebalanceo_externo, control]
+  - [rebalanceo_externo, activa]
+  - [ema, activa]
+  - [control, objetivos]
+  - [activa, objetivos]
+  - [objetivos, cancelacion]
+  - [objetivos, ejecucion, "sesión t + 1", bucle]
+  - [valuacion, conciliacion, "fin del periodo", codo]
+  - [conciliacion, metricas]
+  - [metricas, atribucion]
+  - [atribucion, cumplimiento]
+  - [cumplimiento, exportacion]
+  - [exportacion, html]

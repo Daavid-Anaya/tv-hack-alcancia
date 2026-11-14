@@ -1,0 +1,1797 @@
+# Estrategia (nombre exacto): Volumen 63 días, stop 25 %
+# Origen: C:\Proyectos\Excess-Return-on-Pensionadas-\referencias\motor_quality_momentum\Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e); archivo original intacto.
+# Copia comparada: ..\referencias\motor_kivun\Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e; idéntica); no se usa.
+# Generado por pensionadas.eventos_motor.importar_historial_eventos (pensionadas importar-eventos).
+# peso_motor = valor original; peso_bloque_invertido = peso_motor / (1 - 0.02) (reserva del motor); el escalamiento x 0.70 se aplica una sola vez al cargar.
+# base_fecha regla_documentada: señal al cierre de la sesión anterior a la fecha registrada; ejecución en la apertura de la fecha registrada. Fuente: README del motor Quality Momentum (../referencias/motor_quality_momentum/README.md), observado el 2026-11-14 durante la inspección: señal al último día hábil de mayo y noviembre; compra en el primer día hábil siguiente (junio y diciembre). El archivo ya no está disponible (reemplazado por el usuario): evidencia observada anteriormente, no verificable de nuevo.
+# base_fecha supuesto_conservador: información disponible al cierre de la fecha registrada; ejecución en la siguiente apertura válida.
+# Pesos REALIZADOS de los eventos de venta: solo para verificar.
+fecha_registrada,tipo_original,ticker,peso_motor
+2004-08-06,venta por stop: DNA1,ADSK,0.03327
+2004-08-06,venta por stop: DNA1,APOL,0.057863
+2004-08-06,venta por stop: DNA1,BCR,0.01843
+2004-08-06,venta por stop: DNA1,CVX,0.134669
+2004-08-06,venta por stop: DNA1,EFECTIVO,0.127336
+2004-08-06,venta por stop: DNA1,FAST,0.015404
+2004-08-06,venta por stop: DNA1,FNF1,0.019127
+2004-08-06,venta por stop: DNA1,HES,0.03758
+2004-08-06,venta por stop: DNA1,ITT,0.019719
+2004-08-06,venta por stop: DNA1,MMM,0.108042
+2004-08-06,venta por stop: DNA1,NFX1,0.011304
+2004-08-06,venta por stop: DNA1,OXY,0.041712
+2004-08-06,venta por stop: DNA1,PPP3,0.009335
+2004-08-06,venta por stop: DNA1,QCOM,0.210344
+2004-08-06,venta por stop: DNA1,SII1,0.044069
+2004-08-06,venta por stop: DNA1,SPGI,0.026297
+2004-08-06,venta por stop: DNA1,SYK,0.026991
+2004-08-06,venta por stop: DNA1,TROW,0.017539
+2004-08-06,venta por stop: DNA1,VAR,0.017936
+2004-08-06,venta por stop: DNA1,XTO,0.023034
+2004-08-16,venta por stop: APOL,ADSK,0.032942
+2004-08-16,venta por stop: APOL,BCR,0.018374
+2004-08-16,venta por stop: APOL,CVX,0.136237
+2004-08-16,venta por stop: APOL,EFECTIVO,0.184126
+2004-08-16,venta por stop: APOL,FAST,0.015612
+2004-08-16,venta por stop: APOL,FNF1,0.019126
+2004-08-16,venta por stop: APOL,HES,0.037146
+2004-08-16,venta por stop: APOL,ITT,0.019643
+2004-08-16,venta por stop: APOL,MMM,0.104572
+2004-08-16,venta por stop: APOL,NFX1,0.011059
+2004-08-16,venta por stop: APOL,OXY,0.043099
+2004-08-16,venta por stop: APOL,PPP3,0.009441
+2004-08-16,venta por stop: APOL,QCOM,0.212416
+2004-08-16,venta por stop: APOL,SII1,0.043458
+2004-08-16,venta por stop: APOL,SPGI,0.026229
+2004-08-16,venta por stop: APOL,SYK,0.02746
+2004-08-16,venta por stop: APOL,TROW,0.01817
+2004-08-16,venta por stop: APOL,VAR,0.01835
+2004-08-16,venta por stop: APOL,XTO,0.02254
+2005-05-13,venta por stop: PII,AAPL,0.173867
+2005-05-13,venta por stop: PII,ADBE,0.065809
+2005-05-13,venta por stop: PII,ADSK,0.07595
+2005-05-13,venta por stop: PII,ASN,0.026385
+2005-05-13,venta por stop: PII,BDK,0.031147
+2005-05-13,venta por stop: PII,BJS,0.066613
+2005-05-13,venta por stop: PII,CHRW,0.010745
+2005-05-13,venta por stop: PII,CTSH,0.034446
+2005-05-13,venta por stop: PII,CVX,0.12352
+2005-05-13,venta por stop: PII,DOC,0.011103
+2005-05-13,venta por stop: PII,EFECTIVO,0.029624
+2005-05-13,venta por stop: PII,EQT,0.010592
+2005-05-13,venta por stop: PII,ETR,0.032836
+2005-05-13,venta por stop: PII,EXPD,0.014866
+2005-05-13,venta por stop: PII,NVR,0.021189
+2005-05-13,venta por stop: PII,OXY,0.061069
+2005-05-13,venta por stop: PII,SBUX,0.111639
+2005-05-13,venta por stop: PII,SPGI,0.02655
+2005-05-13,venta por stop: PII,URBN,0.026235
+2005-05-13,venta por stop: PII,XTO,0.045815
+2005-10-28,venta por stop: TOL,ADSK,0.033136
+2005-10-28,venta por stop: TOL,ANF,0.038759
+2005-10-28,venta por stop: TOL,BCR,0.01407
+2005-10-28,venta por stop: TOL,CTSH,0.022837
+2005-10-28,venta por stop: TOL,CVH,0.032191
+2005-10-28,venta por stop: TOL,EFECTIVO,0.080855
+2005-10-28,venta por stop: TOL,EOG,0.039421
+2005-10-28,venta por stop: TOL,ETR,0.021042
+2005-10-28,venta por stop: TOL,EXC,0.037798
+2005-10-28,venta por stop: TOL,HSY,0.014316
+2005-10-28,venta por stop: TOL,JNJ,0.146169
+2005-10-28,venta por stop: TOL,KBH,0.053228
+2005-10-28,venta por stop: TOL,NVR,0.009289
+2005-10-28,venta por stop: TOL,OXY,0.052923
+2005-10-28,venta por stop: TOL,SCCO,0.017492
+2005-10-28,venta por stop: TOL,STR1,0.032176
+2005-10-28,venta por stop: TOL,SUN1,0.085224
+2005-10-28,venta por stop: TOL,UNH,0.102239
+2005-10-28,venta por stop: TOL,VLO,0.166836
+2006-07-14,venta por stop: TIE,AKAM,0.033989
+2006-07-14,venta por stop: TIE,BLK,0.009951
+2006-07-14,venta por stop: TIE,DNRCQ,0.009564
+2006-07-14,venta por stop: TIE,EFECTIVO,0.065025
+2006-07-14,venta por stop: TIE,EV1,0.009088
+2006-07-14,venta por stop: TIE,EXPD,0.030042
+2006-07-14,venta por stop: TIE,FCX,0.084754
+2006-07-14,venta por stop: TIE,HAL,0.159467
+2006-07-14,venta por stop: TIE,JNC,0.00906
+2006-07-14,venta por stop: TIE,KIM,0.018165
+2006-07-14,venta por stop: TIE,MLM,0.015475
+2006-07-14,venta por stop: TIE,MNST,0.073078
+2006-07-14,venta por stop: TIE,MSM,0.00935
+2006-07-14,venta por stop: TIE,OXY,0.11008
+2006-07-14,venta por stop: TIE,SCCO,0.0496
+2006-07-14,venta por stop: TIE,SLB,0.205151
+2006-07-14,venta por stop: TIE,SLG,0.011275
+2006-07-14,venta por stop: TIE,SPGI,0.028491
+2006-07-14,venta por stop: TIE,STR1,0.053319
+2006-07-14,venta por stop: TIE,WGR,0.015077
+2006-08-08,venta por stop: MNST,AKAM,0.04196
+2006-08-08,venta por stop: MNST,BLK,0.009598
+2006-08-08,venta por stop: MNST,DNRCQ,0.010807
+2006-08-08,venta por stop: MNST,EFECTIVO,0.114559
+2006-08-08,venta por stop: MNST,EV1,0.009422
+2006-08-08,venta por stop: MNST,EXPD,0.024083
+2006-08-08,venta por stop: MNST,FCX,0.088299
+2006-08-08,venta por stop: MNST,HAL,0.147318
+2006-08-08,venta por stop: MNST,JNC,0.010577
+2006-08-08,venta por stop: MNST,KIM,0.020046
+2006-08-08,venta por stop: MNST,MLM,0.016359
+2006-08-08,venta por stop: MNST,MSM,0.008685
+2006-08-08,venta por stop: MNST,OXY,0.116292
+2006-08-08,venta por stop: MNST,SCCO,0.053797
+2006-08-08,venta por stop: MNST,SLB,0.205136
+2006-08-08,venta por stop: MNST,SLG,0.011609
+2006-08-08,venta por stop: MNST,SPGI,0.034037
+2006-08-08,venta por stop: MNST,STR1,0.061878
+2006-08-08,venta por stop: MNST,WGR,0.015538
+2006-08-10,venta por stop: EXPD,AKAM,0.042449
+2006-08-10,venta por stop: EXPD,BLK,0.009608
+2006-08-10,venta por stop: EXPD,DNRCQ,0.010791
+2006-08-10,venta por stop: EXPD,EFECTIVO,0.139153
+2006-08-10,venta por stop: EXPD,EV1,0.009482
+2006-08-10,venta por stop: EXPD,FCX,0.087207
+2006-08-10,venta por stop: EXPD,HAL,0.151363
+2006-08-10,venta por stop: EXPD,JNC,0.010415
+2006-08-10,venta por stop: EXPD,KIM,0.01998
+2006-08-10,venta por stop: EXPD,MLM,0.015558
+2006-08-10,venta por stop: EXPD,MSM,0.008485
+2006-08-10,venta por stop: EXPD,OXY,0.116577
+2006-08-10,venta por stop: EXPD,SCCO,0.053007
+2006-08-10,venta por stop: EXPD,SLB,0.20199
+2006-08-10,venta por stop: EXPD,SLG,0.011411
+2006-08-10,venta por stop: EXPD,SPGI,0.034314
+2006-08-10,venta por stop: EXPD,STR1,0.06253
+2006-08-10,venta por stop: EXPD,WGR,0.01568
+2007-07-25,venta por stop: NVR,ANDV,0.07256
+2007-07-25,venta por stop: NVR,BAX,0.04333
+2007-07-25,venta por stop: NVR,CEG1,0.037118
+2007-07-25,venta por stop: NVR,DINO,0.009826
+2007-07-25,venta por stop: NVR,EFECTIVO,0.037662
+2007-07-25,venta por stop: NVR,ESINQ,0.010309
+2007-07-25,venta por stop: NVR,ETR,0.034711
+2007-07-25,venta por stop: NVR,EV1,0.010174
+2007-07-25,venta por stop: NVR,EXC,0.061034
+2007-07-25,venta por stop: NVR,MSFT,0.203029
+2007-07-25,venta por stop: NVR,MTD,0.010103
+2007-07-25,venta por stop: NVR,NEE,0.034107
+2007-07-25,venta por stop: NVR,SCCO,0.052674
+2007-07-25,venta por stop: NVR,SPGI,0.030581
+2007-07-25,venta por stop: NVR,SRE,0.021146
+2007-07-25,venta por stop: NVR,STR1,0.051811
+2007-07-25,venta por stop: NVR,SYK,0.024534
+2007-07-25,venta por stop: NVR,T,0.2037
+2007-07-25,venta por stop: NVR,TPR,0.042682
+2007-07-25,venta por stop: NVR,TSS,0.008909
+2007-08-06,venta por stop: ANDV,BAX,0.045532
+2007-08-06,venta por stop: ANDV,CEG1,0.035729
+2007-08-06,venta por stop: ANDV,DINO,0.008698
+2007-08-06,venta por stop: ANDV,EFECTIVO,0.107458
+2007-08-06,venta por stop: ANDV,ESINQ,0.00966
+2007-08-06,venta por stop: ANDV,ETR,0.035826
+2007-08-06,venta por stop: ANDV,EV1,0.010003
+2007-08-06,venta por stop: ANDV,EXC,0.062444
+2007-08-06,venta por stop: ANDV,MSFT,0.202676
+2007-08-06,venta por stop: ANDV,MTD,0.010093
+2007-08-06,venta por stop: ANDV,NEE,0.036925
+2007-08-06,venta por stop: ANDV,SCCO,0.04771
+2007-08-06,venta por stop: ANDV,SPGI,0.029885
+2007-08-06,venta por stop: ANDV,SRE,0.021408
+2007-08-06,venta por stop: ANDV,STR1,0.04874
+2007-08-06,venta por stop: ANDV,SYK,0.025171
+2007-08-06,venta por stop: ANDV,T,0.210375
+2007-08-06,venta por stop: ANDV,TPR,0.042551
+2007-08-06,venta por stop: ANDV,TSS,0.009114
+2007-08-15,venta por stop: SPGI,BAX,0.04533
+2007-08-15,venta por stop: SPGI,CEG1,0.035939
+2007-08-15,venta por stop: SPGI,DINO,0.008793
+2007-08-15,venta por stop: SPGI,EFECTIVO,0.13888
+2007-08-15,venta por stop: SPGI,ESINQ,0.009873
+2007-08-15,venta por stop: SPGI,ETR,0.035874
+2007-08-15,venta por stop: SPGI,EV1,0.009952
+2007-08-15,venta por stop: SPGI,EXC,0.062483
+2007-08-15,venta por stop: SPGI,MSFT,0.203714
+2007-08-15,venta por stop: SPGI,MTD,0.010267
+2007-08-15,venta por stop: SPGI,NEE,0.038083
+2007-08-15,venta por stop: SPGI,SCCO,0.046222
+2007-08-15,venta por stop: SPGI,SRE,0.021276
+2007-08-15,venta por stop: SPGI,STR1,0.050329
+2007-08-15,venta por stop: SPGI,SYK,0.026037
+2007-08-15,venta por stop: SPGI,T,0.205741
+2007-08-15,venta por stop: SPGI,TPR,0.041995
+2007-08-15,venta por stop: SPGI,TSS,0.009212
+2007-10-18,venta por stop: NVR,ANDV,0.047165
+2007-10-18,venta por stop: NVR,BAX,0.046018
+2007-10-18,venta por stop: NVR,CEG1,0.035547
+2007-10-18,venta por stop: NVR,DINO,0.01173
+2007-10-18,venta por stop: NVR,EFECTIVO,0.031744
+2007-10-18,venta por stop: NVR,ESINQ,0.013287
+2007-10-18,venta por stop: NVR,ETR,0.042172
+2007-10-18,venta por stop: NVR,EV1,0.01044
+2007-10-18,venta por stop: NVR,EXC,0.074735
+2007-10-18,venta por stop: NVR,MSFT,0.197837
+2007-10-18,venta por stop: NVR,MTD,0.010196
+2007-10-18,venta por stop: NVR,NEE,0.03679
+2007-10-18,venta por stop: NVR,SCCO,0.060715
+2007-10-18,venta por stop: NVR,SPGI,0.041243
+2007-10-18,venta por stop: NVR,SRE,0.026691
+2007-10-18,venta por stop: NVR,STR1,0.051542
+2007-10-18,venta por stop: NVR,SYK,0.020713
+2007-10-18,venta por stop: NVR,T,0.194117
+2007-10-18,venta por stop: NVR,TPR,0.038014
+2007-10-18,venta por stop: NVR,TSS,0.009302
+2007-11-08,venta por stop: TPR,ANDV,0.04938
+2007-11-08,venta por stop: TPR,BAX,0.044758
+2007-11-08,venta por stop: TPR,CEG1,0.0379
+2007-11-08,venta por stop: TPR,DINO,0.010634
+2007-11-08,venta por stop: TPR,EFECTIVO,0.059505
+2007-11-08,venta por stop: TPR,ESINQ,0.013304
+2007-11-08,venta por stop: TPR,ETR,0.044635
+2007-11-08,venta por stop: TPR,EV1,0.01082
+2007-11-08,venta por stop: TPR,EXC,0.079371
+2007-11-08,venta por stop: TPR,MSFT,0.220205
+2007-11-08,venta por stop: TPR,MTD,0.010824
+2007-11-08,venta por stop: TPR,NEE,0.038853
+2007-11-08,venta por stop: TPR,SCCO,0.055699
+2007-11-08,venta por stop: TPR,SPGI,0.036184
+2007-11-08,venta por stop: TPR,SRE,0.027101
+2007-11-08,venta por stop: TPR,STR1,0.052828
+2007-11-08,venta por stop: TPR,SYK,0.018912
+2007-11-08,venta por stop: TPR,T,0.179608
+2007-11-08,venta por stop: TPR,TSS,0.00948
+2007-11-21,venta por stop: DINO,ANDV,0.050446
+2007-11-21,venta por stop: DINO,BAX,0.045089
+2007-11-21,venta por stop: DINO,CEG1,0.04039
+2007-11-21,venta por stop: DINO,EFECTIVO,0.070403
+2007-11-21,venta por stop: DINO,ESINQ,0.011876
+2007-11-21,venta por stop: DINO,ETR,0.044067
+2007-11-21,venta por stop: DINO,EV1,0.010182
+2007-11-21,venta por stop: DINO,EXC,0.080005
+2007-11-21,venta por stop: DINO,MSFT,0.223632
+2007-11-21,venta por stop: DINO,MTD,0.010986
+2007-11-21,venta por stop: DINO,NEE,0.041056
+2007-11-21,venta por stop: DINO,SCCO,0.047284
+2007-11-21,venta por stop: DINO,SPGI,0.037194
+2007-11-21,venta por stop: DINO,SRE,0.027753
+2007-11-21,venta por stop: DINO,STR1,0.053116
+2007-11-21,venta por stop: DINO,SYK,0.020202
+2007-11-21,venta por stop: DINO,T,0.177105
+2007-11-21,venta por stop: DINO,TSS,0.009216
+2008-01-07,venta por stop: ESINQ,AAPL,0.197177
+2008-01-07,venta por stop: ESINQ,ATVI,0.01102
+2008-01-07,venta por stop: ESINQ,BNY,0.045625
+2008-01-07,venta por stop: ESINQ,CVD,0.010698
+2008-01-07,venta por stop: ESINQ,EFECTIVO,0.027917
+2008-01-07,venta por stop: ESINQ,EV1,0.009738
+2008-01-07,venta por stop: ESINQ,FTI1,0.033546
+2008-01-07,venta por stop: ESINQ,GLDN1,0.00988
+2008-01-07,venta por stop: ESINQ,GRMN,0.084417
+2008-01-07,venta por stop: ESINQ,IDXX,0.009778
+2008-01-07,venta por stop: ESINQ,ISRG,0.051125
+2008-01-07,venta por stop: ESINQ,KO,0.079999
+2008-01-07,venta por stop: ESINQ,MSFT,0.209505
+2008-01-07,venta por stop: ESINQ,NOV,0.070486
+2008-01-07,venta por stop: ESINQ,NVDA,0.058024
+2008-01-07,venta por stop: ESINQ,SCCO,0.037069
+2008-01-07,venta por stop: ESINQ,SRE,0.009798
+2008-01-07,venta por stop: ESINQ,STR1,0.025991
+2008-01-07,venta por stop: ESINQ,TROW,0.009079
+2008-01-07,venta por stop: ESINQ,WDC,0.009125
+2008-01-10,venta por stop: GRMN,AAPL,0.201584
+2008-01-10,venta por stop: GRMN,ATVI,0.011146
+2008-01-10,venta por stop: GRMN,BNY,0.04553
+2008-01-10,venta por stop: GRMN,CVD,0.011233
+2008-01-10,venta por stop: GRMN,EFECTIVO,0.104406
+2008-01-10,venta por stop: GRMN,EV1,0.009063
+2008-01-10,venta por stop: GRMN,FTI1,0.033467
+2008-01-10,venta por stop: GRMN,GLDN1,0.010011
+2008-01-10,venta por stop: GRMN,IDXX,0.010217
+2008-01-10,venta por stop: GRMN,ISRG,0.045331
+2008-01-10,venta por stop: GRMN,KO,0.084453
+2008-01-10,venta por stop: GRMN,MSFT,0.210868
+2008-01-10,venta por stop: GRMN,NOV,0.070715
+2008-01-10,venta por stop: GRMN,NVDA,0.059725
+2008-01-10,venta por stop: GRMN,SCCO,0.036588
+2008-01-10,venta por stop: GRMN,SRE,0.010163
+2008-01-10,venta por stop: GRMN,STR1,0.027416
+2008-01-10,venta por stop: GRMN,TROW,0.008782
+2008-01-10,venta por stop: GRMN,WDC,0.009303
+2008-01-17,venta por stop: NVDA,AAPL,0.195269
+2008-01-17,venta por stop: NVDA,ATVI,0.01148
+2008-01-17,venta por stop: NVDA,BNY,0.046297
+2008-01-17,venta por stop: NVDA,CVD,0.011653
+2008-01-17,venta por stop: NVDA,EFECTIVO,0.165139
+2008-01-17,venta por stop: NVDA,EV1,0.00883
+2008-01-17,venta por stop: NVDA,FTI1,0.032073
+2008-01-17,venta por stop: NVDA,GLDN1,0.010656
+2008-01-17,venta por stop: NVDA,IDXX,0.01075
+2008-01-17,venta por stop: NVDA,ISRG,0.048074
+2008-01-17,venta por stop: NVDA,KO,0.086231
+2008-01-17,venta por stop: NVDA,MSFT,0.219214
+2008-01-17,venta por stop: NVDA,NOV,0.064806
+2008-01-17,venta por stop: NVDA,SCCO,0.033902
+2008-01-17,venta por stop: NVDA,SRE,0.010438
+2008-01-17,venta por stop: NVDA,STR1,0.026933
+2008-01-17,venta por stop: NVDA,TROW,0.008737
+2008-01-17,venta por stop: NVDA,WDC,0.009518
+2008-01-23,venta por stop: SCCO,AAPL,0.174378
+2008-01-23,venta por stop: SCCO,ATVI,0.012123
+2008-01-23,venta por stop: SCCO,BNY,0.049438
+2008-01-23,venta por stop: SCCO,CVD,0.011367
+2008-01-23,venta por stop: SCCO,EFECTIVO,0.20971
+2008-01-23,venta por stop: SCCO,EV1,0.009314
+2008-01-23,venta por stop: SCCO,FTI1,0.031198
+2008-01-23,venta por stop: SCCO,GLDN1,0.011305
+2008-01-23,venta por stop: SCCO,IDXX,0.010367
+2008-01-23,venta por stop: SCCO,ISRG,0.051352
+2008-01-23,venta por stop: SCCO,KO,0.085748
+2008-01-23,venta por stop: SCCO,MSFT,0.222793
+2008-01-23,venta por stop: SCCO,NOV,0.064176
+2008-01-23,venta por stop: SCCO,SRE,0.010316
+2008-01-23,venta por stop: SCCO,STR1,0.026405
+2008-01-23,venta por stop: SCCO,TROW,0.009728
+2008-01-23,venta por stop: SCCO,WDC,0.010281
+2008-01-28,venta por stop: AAPL,ATVI,0.012023
+2008-01-28,venta por stop: AAPL,BNY,0.048267
+2008-01-28,venta por stop: AAPL,CVD,0.011687
+2008-01-28,venta por stop: AAPL,EFECTIVO,0.371341
+2008-01-28,venta por stop: AAPL,EV1,0.009371
+2008-01-28,venta por stop: AAPL,FTI1,0.032292
+2008-01-28,venta por stop: AAPL,GLDN1,0.011224
+2008-01-28,venta por stop: AAPL,IDXX,0.010155
+2008-01-28,venta por stop: AAPL,ISRG,0.052481
+2008-01-28,venta por stop: AAPL,KO,0.085625
+2008-01-28,venta por stop: AAPL,MSFT,0.226646
+2008-01-28,venta por stop: AAPL,NOV,0.071164
+2008-01-28,venta por stop: AAPL,SRE,0.01008
+2008-01-28,venta por stop: AAPL,STR1,0.026764
+2008-01-28,venta por stop: AAPL,TROW,0.00988
+2008-01-28,venta por stop: AAPL,WDC,0.010998
+2008-01-30,venta por stop: ISRG,ATVI,0.011888
+2008-01-30,venta por stop: ISRG,BNY,0.049688
+2008-01-30,venta por stop: ISRG,CVD,0.011844
+2008-01-30,venta por stop: ISRG,EFECTIVO,0.420926
+2008-01-30,venta por stop: ISRG,EV1,0.009842
+2008-01-30,venta por stop: ISRG,FTI1,0.031909
+2008-01-30,venta por stop: ISRG,GLDN1,0.011337
+2008-01-30,venta por stop: ISRG,IDXX,0.010746
+2008-01-30,venta por stop: ISRG,KO,0.085029
+2008-01-30,venta por stop: ISRG,MSFT,0.225802
+2008-01-30,venta por stop: ISRG,NOV,0.071582
+2008-01-30,venta por stop: ISRG,SRE,0.010288
+2008-01-30,venta por stop: ISRG,STR1,0.027914
+2008-01-30,venta por stop: ISRG,TROW,0.00998
+2008-01-30,venta por stop: ISRG,WDC,0.011227
+2008-03-03,venta por stop: EV1,ATVI,0.012762
+2008-03-03,venta por stop: EV1,BNY,0.049523
+2008-03-03,venta por stop: EV1,CVD,0.011551
+2008-03-03,venta por stop: EV1,EFECTIVO,0.455877
+2008-03-03,venta por stop: EV1,FTI1,0.036404
+2008-03-03,venta por stop: EV1,IDXX,0.01082
+2008-03-03,venta por stop: EV1,KO,0.089075
+2008-03-03,venta por stop: EV1,MSFT,0.196171
+2008-03-03,venta por stop: EV1,NOV,0.072025
+2008-03-03,venta por stop: EV1,SRE,0.010175
+2008-03-03,venta por stop: EV1,STR1,0.032465
+2008-03-03,venta por stop: EV1,TROW,0.009913
+2008-03-03,venta por stop: EV1,WDC,0.01324
+2008-05-01,venta por stop: GRMN,AAPL,0.255566
+2008-05-01,venta por stop: GRMN,ATVI,0.008793
+2008-05-01,venta por stop: GRMN,BNY,0.048819
+2008-05-01,venta por stop: GRMN,CVD,0.008808
+2008-05-01,venta por stop: GRMN,EFECTIVO,0.059308
+2008-05-01,venta por stop: GRMN,ESINQ,0.01301
+2008-05-01,venta por stop: GRMN,EV1,0.011164
+2008-05-01,venta por stop: GRMN,FTI1,0.034491
+2008-05-01,venta por stop: GRMN,IDXX,0.008942
+2008-05-01,venta por stop: GRMN,ISRG,0.048963
+2008-05-01,venta por stop: GRMN,KO,0.083706
+2008-05-01,venta por stop: GRMN,MSFT,0.185198
+2008-05-01,venta por stop: GRMN,NOV,0.060866
+2008-05-01,venta por stop: GRMN,NVDA,0.058114
+2008-05-01,venta por stop: GRMN,SCCO,0.031362
+2008-05-01,venta por stop: GRMN,SRE,0.00967
+2008-05-01,venta por stop: GRMN,STR1,0.027176
+2008-05-01,venta por stop: GRMN,TROW,0.025608
+2008-05-01,venta por stop: GRMN,WDC,0.020435
+2008-07-24,"venta por stop: HES, KWKAQ",ATVI,0.020181
+2008-07-24,"venta por stop: HES, KWKAQ",CHRW,0.013291
+2008-07-24,"venta por stop: HES, KWKAQ",CLF,0.03535
+2008-07-24,"venta por stop: HES, KWKAQ",EFECTIVO,0.082704
+2008-07-24,"venta por stop: HES, KWKAQ",EOG,0.04895
+2008-07-24,"venta por stop: HES, KWKAQ",FTI1,0.036911
+2008-07-24,"venta por stop: HES, KWKAQ",HAL,0.087339
+2008-07-24,"venta por stop: HES, KWKAQ",JOY,0.02024
+2008-07-24,"venta por stop: HES, KWKAQ",MCHP,0.01289
+2008-07-24,"venta por stop: HES, KWKAQ",MDRIQ,0.031558
+2008-07-24,"venta por stop: HES, KWKAQ",MOS,0.114781
+2008-07-24,"venta por stop: HES, KWKAQ",OXY,0.069439
+2008-07-24,"venta por stop: HES, KWKAQ",PAYX,0.017214
+2008-07-24,"venta por stop: HES, KWKAQ",SCCO,0.025564
+2008-07-24,"venta por stop: HES, KWKAQ",SLB,0.13295
+2008-07-24,"venta por stop: HES, KWKAQ",STR1,0.03324
+2008-07-24,"venta por stop: HES, KWKAQ",UPLMQ,0.015704
+2008-07-24,"venta por stop: HES, KWKAQ",WDC,0.025958
+2008-07-24,"venta por stop: HES, KWKAQ",WMT,0.175735
+2008-07-29,venta por stop: SCCO,ATVI,0.020157
+2008-07-29,venta por stop: SCCO,CHRW,0.013559
+2008-07-29,venta por stop: SCCO,CLF,0.039812
+2008-07-29,venta por stop: SCCO,EFECTIVO,0.108377
+2008-07-29,venta por stop: SCCO,EOG,0.048284
+2008-07-29,venta por stop: SCCO,FTI1,0.03472
+2008-07-29,venta por stop: SCCO,HAL,0.087892
+2008-07-29,venta por stop: SCCO,JOY,0.021864
+2008-07-29,venta por stop: SCCO,MCHP,0.013228
+2008-07-29,venta por stop: SCCO,MDRIQ,0.031859
+2008-07-29,venta por stop: SCCO,MOS,0.116113
+2008-07-29,venta por stop: SCCO,OXY,0.072327
+2008-07-29,venta por stop: SCCO,PAYX,0.017205
+2008-07-29,venta por stop: SCCO,SLB,0.129463
+2008-07-29,venta por stop: SCCO,STR1,0.03154
+2008-07-29,venta por stop: SCCO,UPLMQ,0.015212
+2008-07-29,venta por stop: SCCO,WDC,0.022657
+2008-07-29,venta por stop: SCCO,WMT,0.17573
+2008-08-05,"venta por stop: MDRIQ, EOG",ATVI,0.019784
+2008-08-05,"venta por stop: MDRIQ, EOG",CHRW,0.014297
+2008-08-05,"venta por stop: MDRIQ, EOG",CLF,0.037106
+2008-08-05,"venta por stop: MDRIQ, EOG",EFECTIVO,0.186811
+2008-08-05,"venta por stop: MDRIQ, EOG",FTI1,0.032248
+2008-08-05,"venta por stop: MDRIQ, EOG",HAL,0.086547
+2008-08-05,"venta por stop: MDRIQ, EOG",JOY,0.020358
+2008-08-05,"venta por stop: MDRIQ, EOG",MCHP,0.014106
+2008-08-05,"venta por stop: MDRIQ, EOG",MOS,0.10753
+2008-08-05,"venta por stop: MDRIQ, EOG",OXY,0.073703
+2008-08-05,"venta por stop: MDRIQ, EOG",PAYX,0.018166
+2008-08-05,"venta por stop: MDRIQ, EOG",SLB,0.131579
+2008-08-05,"venta por stop: MDRIQ, EOG",STR1,0.029538
+2008-08-05,"venta por stop: MDRIQ, EOG",UPLMQ,0.015127
+2008-08-05,"venta por stop: MDRIQ, EOG",WDC,0.022529
+2008-08-05,"venta por stop: MDRIQ, EOG",WMT,0.190569
+2008-08-06,venta por stop: UPLMQ,ATVI,0.020274
+2008-08-06,venta por stop: UPLMQ,CHRW,0.014186
+2008-08-06,venta por stop: UPLMQ,CLF,0.037129
+2008-08-06,venta por stop: UPLMQ,EFECTIVO,0.199636
+2008-08-06,venta por stop: UPLMQ,FTI1,0.032416
+2008-08-06,venta por stop: UPLMQ,HAL,0.087623
+2008-08-06,venta por stop: UPLMQ,JOY,0.02027
+2008-08-06,venta por stop: UPLMQ,MCHP,0.014006
+2008-08-06,venta por stop: UPLMQ,MOS,0.109066
+2008-08-06,venta por stop: UPLMQ,OXY,0.074874
+2008-08-06,venta por stop: UPLMQ,PAYX,0.018115
+2008-08-06,venta por stop: UPLMQ,SLB,0.131313
+2008-08-06,venta por stop: UPLMQ,STR1,0.029758
+2008-08-06,venta por stop: UPLMQ,WDC,0.022367
+2008-08-06,venta por stop: UPLMQ,WMT,0.188967
+2008-08-13,venta por stop: FTI1,ATVI,0.019956
+2008-08-13,venta por stop: FTI1,CHRW,0.014665
+2008-08-13,venta por stop: FTI1,CLF,0.036256
+2008-08-13,venta por stop: FTI1,EFECTIVO,0.235863
+2008-08-13,venta por stop: FTI1,HAL,0.090035
+2008-08-13,venta por stop: FTI1,JOY,0.020761
+2008-08-13,venta por stop: FTI1,MCHP,0.014777
+2008-08-13,venta por stop: FTI1,MOS,0.102891
+2008-08-13,venta por stop: FTI1,OXY,0.076578
+2008-08-13,venta por stop: FTI1,PAYX,0.018953
+2008-08-13,venta por stop: FTI1,SLB,0.131437
+2008-08-13,venta por stop: FTI1,STR1,0.029592
+2008-08-13,venta por stop: FTI1,WDC,0.022778
+2008-08-13,venta por stop: FTI1,WMT,0.185457
+2008-08-27,venta por stop: WDC,ATVI,0.018541
+2008-08-27,venta por stop: WDC,CHRW,0.014255
+2008-08-27,venta por stop: WDC,CLF,0.037817
+2008-08-27,venta por stop: WDC,EFECTIVO,0.251366
+2008-08-27,venta por stop: WDC,HAL,0.089891
+2008-08-27,venta por stop: WDC,JOY,0.021541
+2008-08-27,venta por stop: WDC,MCHP,0.013788
+2008-08-27,venta por stop: WDC,MOS,0.104702
+2008-08-27,venta por stop: WDC,OXY,0.081257
+2008-08-27,venta por stop: WDC,PAYX,0.018464
+2008-08-27,venta por stop: WDC,SLB,0.132572
+2008-08-27,venta por stop: WDC,STR1,0.031376
+2008-08-27,venta por stop: WDC,WMT,0.184432
+2008-09-09,venta por stop: JOY,ATVI,0.024989
+2008-09-09,venta por stop: JOY,CHRW,0.01565
+2008-09-09,venta por stop: JOY,CLF,0.043781
+2008-09-09,venta por stop: JOY,EFECTIVO,0.038197
+2008-09-09,venta por stop: JOY,EOG,0.052842
+2008-09-09,venta por stop: JOY,FTI1,0.031714
+2008-09-09,venta por stop: JOY,HAL,0.073412
+2008-09-09,venta por stop: JOY,HES,0.053193
+2008-09-09,venta por stop: JOY,KWKAQ,0.011325
+2008-09-09,venta por stop: JOY,MCHP,0.01273
+2008-09-09,venta por stop: JOY,MDRIQ,0.033997
+2008-09-09,venta por stop: JOY,MOS,0.098633
+2008-09-09,venta por stop: JOY,OXY,0.096543
+2008-09-09,venta por stop: JOY,PAYX,0.015956
+2008-09-09,venta por stop: JOY,SCCO,0.017044
+2008-09-09,venta por stop: JOY,SLB,0.124137
+2008-09-09,venta por stop: JOY,STR1,0.040504
+2008-09-09,venta por stop: JOY,UPLMQ,0.021638
+2008-09-09,venta por stop: JOY,WDC,0.022514
+2008-09-09,venta por stop: JOY,WMT,0.171199
+2008-09-10,venta por stop: CLF,ATVI,0.025327
+2008-09-10,venta por stop: CLF,CHRW,0.01586
+2008-09-10,venta por stop: CLF,EFECTIVO,0.08151
+2008-09-10,venta por stop: CLF,EOG,0.052599
+2008-09-10,venta por stop: CLF,FTI1,0.032086
+2008-09-10,venta por stop: CLF,HAL,0.071643
+2008-09-10,venta por stop: CLF,HES,0.054013
+2008-09-10,venta por stop: CLF,KWKAQ,0.011405
+2008-09-10,venta por stop: CLF,MCHP,0.012549
+2008-09-10,venta por stop: CLF,MDRIQ,0.033759
+2008-09-10,venta por stop: CLF,MOS,0.099946
+2008-09-10,venta por stop: CLF,OXY,0.096727
+2008-09-10,venta por stop: CLF,PAYX,0.015643
+2008-09-10,venta por stop: CLF,SCCO,0.01666
+2008-09-10,venta por stop: CLF,SLB,0.124848
+2008-09-10,venta por stop: CLF,STR1,0.040088
+2008-09-10,venta por stop: CLF,UPLMQ,0.023005
+2008-09-10,venta por stop: CLF,WDC,0.022292
+2008-09-10,venta por stop: CLF,WMT,0.17004
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",ATVI,0.023339
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",CHRW,0.016042
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",EFECTIVO,0.296338
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",EOG,0.056431
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",FTI1,0.034268
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",HES,0.055099
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",KWKAQ,0.011341
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",MCHP,0.013329
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",OXY,0.102979
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",PAYX,0.016465
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",SCCO,0.016965
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",SLB,0.122371
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",STR1,0.038578
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",UPLMQ,0.024217
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",WMT,0.172238
+2008-10-02,venta por stop: SCCO,ATVI,0.021768
+2008-10-02,venta por stop: SCCO,CHRW,0.016182
+2008-10-02,venta por stop: SCCO,EFECTIVO,0.326647
+2008-10-02,venta por stop: SCCO,EOG,0.054735
+2008-10-02,venta por stop: SCCO,FTI1,0.031485
+2008-10-02,venta por stop: SCCO,HES,0.051489
+2008-10-02,venta por stop: SCCO,KWKAQ,0.009989
+2008-10-02,venta por stop: SCCO,MCHP,0.013242
+2008-10-02,venta por stop: SCCO,OXY,0.097876
+2008-10-02,venta por stop: SCCO,PAYX,0.016844
+2008-10-02,venta por stop: SCCO,SLB,0.119652
+2008-10-02,venta por stop: SCCO,STR1,0.035791
+2008-10-02,venta por stop: SCCO,UPLMQ,0.024058
+2008-10-02,venta por stop: SCCO,WMT,0.180244
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",ATVI,0.020704
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",CHRW,0.016011
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",EFECTIVO,0.421868
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",EOG,0.054196
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",FTI1,0.03151
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",MCHP,0.013135
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",OXY,0.097936
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",PAYX,0.016539
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",SLB,0.122089
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",UPLMQ,0.024519
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",WMT,0.181492
+2008-10-07,venta por stop: ATVI,CHRW,0.016094
+2008-10-07,venta por stop: ATVI,EFECTIVO,0.461961
+2008-10-07,venta por stop: ATVI,EOG,0.051268
+2008-10-07,venta por stop: ATVI,FTI1,0.031922
+2008-10-07,venta por stop: ATVI,MCHP,0.012924
+2008-10-07,venta por stop: ATVI,OXY,0.091116
+2008-10-07,venta por stop: ATVI,PAYX,0.016266
+2008-10-07,venta por stop: ATVI,SLB,0.118191
+2008-10-07,venta por stop: ATVI,UPLMQ,0.021833
+2008-10-07,venta por stop: ATVI,WMT,0.178425
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",CHRW,0.015836
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",EFECTIVO,0.74683
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",FTI1,0.031262
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",MCHP,0.012939
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",PAYX,0.015799
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",WMT,0.177334
+2008-10-13,venta por stop: FTI1,CHRW,0.01544
+2008-10-13,venta por stop: FTI1,EFECTIVO,0.78095
+2008-10-13,venta por stop: FTI1,MCHP,0.013386
+2008-10-13,venta por stop: FTI1,PAYX,0.016436
+2008-10-13,venta por stop: FTI1,WMT,0.173788
+2008-10-16,venta por stop: MCHP,CHRW,0.014904
+2008-10-16,venta por stop: MCHP,EFECTIVO,0.797603
+2008-10-16,venta por stop: MCHP,PAYX,0.014894
+2008-10-16,venta por stop: MCHP,WMT,0.172599
+2008-10-22,venta por stop: PAYX,CHRW,0.015841
+2008-10-22,venta por stop: PAYX,EFECTIVO,0.812841
+2008-10-22,venta por stop: PAYX,WMT,0.171319
+2008-12-30,venta por stop: ROH,ACN,0.019399
+2008-12-30,venta por stop: ROH,AMGN,0.085461
+2008-12-30,venta por stop: ROH,BAX,0.035955
+2008-12-30,venta por stop: ROH,CHRW,0.017186
+2008-12-30,venta por stop: ROH,CPB,0.013021
+2008-12-30,venta por stop: ROH,DNA1,0.062756
+2008-12-30,venta por stop: ROH,EFECTIVO,0.041227
+2008-12-30,venta por stop: ROH,ESINQ,0.013254
+2008-12-30,venta por stop: ROH,JNJ,0.165309
+2008-12-30,venta por stop: ROH,MRSH,0.021488
+2008-12-30,venta por stop: ROH,MYGN,0.010517
+2008-12-30,venta por stop: ROH,NVR,0.010458
+2008-12-30,venta por stop: ROH,PSA,0.033069
+2008-12-30,venta por stop: ROH,ROST,0.014159
+2008-12-30,venta por stop: ROH,STRA,0.008523
+2008-12-30,venta por stop: ROH,TFC,0.036208
+2008-12-30,venta por stop: ROH,WELL,0.013948
+2008-12-30,venta por stop: ROH,WFC,0.211023
+2008-12-30,venta por stop: ROH,WMT,0.187037
+2009-01-21,"venta por stop: TFC, WFC",ACN,0.022846
+2009-01-21,"venta por stop: TFC, WFC",AMGN,0.094836
+2009-01-21,"venta por stop: TFC, WFC",BAX,0.043401
+2009-01-21,"venta por stop: TFC, WFC",CHRW,0.017182
+2009-01-21,"venta por stop: TFC, WFC",CPB,0.015274
+2009-01-21,"venta por stop: TFC, WFC",DNA1,0.073361
+2009-01-21,"venta por stop: TFC, WFC",EFECTIVO,0.214367
+2009-01-21,"venta por stop: TFC, WFC",ESINQ,0.01841
+2009-01-21,"venta por stop: TFC, WFC",JNJ,0.182798
+2009-01-21,"venta por stop: TFC, WFC",MRSH,0.023167
+2009-01-21,"venta por stop: TFC, WFC",MYGN,0.013224
+2009-01-21,"venta por stop: TFC, WFC",NVR,0.01126
+2009-01-21,"venta por stop: TFC, WFC",PSA,0.033248
+2009-01-21,"venta por stop: TFC, WFC",ROST,0.017153
+2009-01-21,"venta por stop: TFC, WFC",STRA,0.010431
+2009-01-21,"venta por stop: TFC, WFC",WELL,0.014996
+2009-01-21,"venta por stop: TFC, WFC",WMT,0.194045
+2009-03-03,venta por stop: STRA,ACN,0.021265
+2009-03-03,venta por stop: STRA,AMGN,0.089257
+2009-03-03,venta por stop: STRA,BAX,0.044598
+2009-03-03,venta por stop: STRA,CHRW,0.016253
+2009-03-03,venta por stop: STRA,CPB,0.014854
+2009-03-03,venta por stop: STRA,DNA1,0.078915
+2009-03-03,venta por stop: STRA,EFECTIVO,0.239976
+2009-03-03,venta por stop: STRA,ESINQ,0.019539
+2009-03-03,venta por stop: STRA,JNJ,0.168997
+2009-03-03,venta por stop: STRA,MRSH,0.020457
+2009-03-03,venta por stop: STRA,MYGN,0.015409
+2009-03-03,venta por stop: STRA,NVR,0.009493
+2009-03-03,venta por stop: STRA,PSA,0.028021
+2009-03-03,venta por stop: STRA,ROST,0.017662
+2009-03-03,venta por stop: STRA,WELL,0.012875
+2009-03-03,venta por stop: STRA,WMT,0.20243
+2009-07-02,venta por stop: MYGN,AAP,0.04104
+2009-07-02,venta por stop: MYGN,AMTD1,0.034387
+2009-07-02,venta por stop: MYGN,BBBYQ,0.081052
+2009-07-02,venta por stop: MYGN,BBY,0.140975
+2009-07-02,venta por stop: MYGN,CERN,0.036611
+2009-07-02,venta por stop: MYGN,DRI,0.05369
+2009-07-02,venta por stop: MYGN,EFECTIVO,0.048614
+2009-07-02,venta por stop: MYGN,ESINQ,0.076816
+2009-07-02,venta por stop: MYGN,FDS,0.018699
+2009-07-02,venta por stop: MYGN,MDRIQ,0.054539
+2009-07-02,venta por stop: MYGN,MNST,0.024687
+2009-07-02,venta por stop: MYGN,ORLY,0.048519
+2009-07-02,venta por stop: MYGN,PAS,0.010814
+2009-07-02,venta por stop: MYGN,RHT,0.024399
+2009-07-02,venta por stop: MYGN,ROST,0.051051
+2009-07-02,venta por stop: MYGN,STR1,0.066069
+2009-07-02,venta por stop: MYGN,SY2,0.020624
+2009-07-02,venta por stop: MYGN,TJX,0.08616
+2009-07-02,venta por stop: MYGN,TPR,0.064871
+2009-07-02,venta por stop: MYGN,WOLF2,0.016381
+2009-07-09,venta por stop: MDRIQ,AAP,0.043374
+2009-07-09,venta por stop: MDRIQ,AMTD1,0.034896
+2009-07-09,venta por stop: MDRIQ,BBBYQ,0.081441
+2009-07-09,venta por stop: MDRIQ,BBY,0.143592
+2009-07-09,venta por stop: MDRIQ,CERN,0.035449
+2009-07-09,venta por stop: MDRIQ,DRI,0.053185
+2009-07-09,venta por stop: MDRIQ,EFECTIVO,0.097625
+2009-07-09,venta por stop: MDRIQ,ESINQ,0.072145
+2009-07-09,venta por stop: MDRIQ,FDS,0.01883
+2009-07-09,venta por stop: MDRIQ,MNST,0.023392
+2009-07-09,venta por stop: MDRIQ,ORLY,0.052044
+2009-07-09,venta por stop: MDRIQ,PAS,0.01063
+2009-07-09,venta por stop: MDRIQ,RHT,0.023447
+2009-07-09,venta por stop: MDRIQ,ROST,0.055947
+2009-07-09,venta por stop: MDRIQ,STR1,0.065207
+2009-07-09,venta por stop: MDRIQ,SY2,0.020486
+2009-07-09,venta por stop: MDRIQ,TJX,0.092594
+2009-07-09,venta por stop: MDRIQ,TPR,0.060046
+2009-07-09,venta por stop: MDRIQ,WOLF2,0.01567
+2010-05-21,venta por stop: BLK,AAPL,0.217486
+2010-05-21,venta por stop: BLK,CERN,0.009682
+2010-05-21,venta por stop: BLK,COL,0.009543
+2010-05-21,venta por stop: BLK,CTSH,0.059815
+2010-05-21,venta por stop: BLK,EFECTIVO,0.027611
+2010-05-21,venta por stop: BLK,FDS,0.009656
+2010-05-21,venta por stop: BLK,GRMN,0.010023
+2010-05-21,venta por stop: BLK,ISRG,0.052227
+2010-05-21,venta por stop: BLK,KMX,0.009328
+2010-05-21,venta por stop: BLK,MSFT,0.18646
+2010-05-21,venta por stop: BLK,RHT,0.009393
+2010-05-21,venta por stop: BLK,ROST,0.046236
+2010-05-21,venta por stop: BLK,SCCO,0.035636
+2010-05-21,venta por stop: BLK,TJX,0.072806
+2010-05-21,venta por stop: BLK,TPR,0.05786
+2010-05-21,venta por stop: BLK,URBN,0.040245
+2010-05-21,venta por stop: BLK,WDC,0.060144
+2010-05-21,venta por stop: BLK,WFM,0.037878
+2010-05-21,venta por stop: BLK,WOLF2,0.047973
+2011-07-28,venta por stop: GPRO1,ACN,0.04446
+2011-07-28,venta por stop: GPRO1,ALTR1,0.040802
+2011-07-28,venta por stop: GPRO1,ATML,0.021448
+2011-07-28,venta por stop: GPRO1,BIIB,0.049121
+2011-07-28,venta por stop: GPRO1,BKNG,0.124598
+2011-07-28,venta por stop: GPRO1,CERN,0.015884
+2011-07-28,venta por stop: GPRO1,CVX,0.181031
+2011-07-28,venta por stop: GPRO1,EFECTIVO,0.027125
+2011-07-28,venta por stop: GPRO1,ERIE,0.010248
+2011-07-28,venta por stop: GPRO1,EW,0.020829
+2011-07-28,venta por stop: GPRO1,FDS,0.008285
+2011-07-28,venta por stop: GPRO1,GMCR,0.066166
+2011-07-28,venta por stop: GPRO1,HAL,0.135556
+2011-07-28,venta por stop: GPRO1,HLF,0.012978
+2011-07-28,venta por stop: GPRO1,HRL,0.009786
+2011-07-28,venta por stop: GPRO1,INFA1,0.011175
+2011-07-28,venta por stop: GPRO1,ORCL,0.180275
+2011-07-28,venta por stop: GPRO1,PLCM,0.014479
+2011-07-28,venta por stop: GPRO1,TIBX,0.015069
+2011-07-28,venta por stop: GPRO1,TSCO,0.010686
+2011-08-05,venta por stop: ATML,ACN,0.045699
+2011-08-05,venta por stop: ATML,ALTR1,0.039815
+2011-08-05,venta por stop: ATML,BIIB,0.048026
+2011-08-05,venta por stop: ATML,BKNG,0.135962
+2011-08-05,venta por stop: ATML,CERN,0.016494
+2011-08-05,venta por stop: ATML,CVX,0.180421
+2011-08-05,venta por stop: ATML,EFECTIVO,0.048339
+2011-08-05,venta por stop: ATML,ERIE,0.010273
+2011-08-05,venta por stop: ATML,EW,0.021279
+2011-08-05,venta por stop: ATML,FDS,0.008277
+2011-08-05,venta por stop: ATML,GMCR,0.066867
+2011-08-05,venta por stop: ATML,HAL,0.124477
+2011-08-05,venta por stop: ATML,HLF,0.01439
+2011-08-05,venta por stop: ATML,HRL,0.010001
+2011-08-05,venta por stop: ATML,INFA1,0.011212
+2011-08-05,venta por stop: ATML,ORCL,0.179711
+2011-08-05,venta por stop: ATML,PLCM,0.013545
+2011-08-05,venta por stop: ATML,TIBX,0.014813
+2011-08-05,venta por stop: ATML,TSCO,0.0104
+2011-08-09,"venta por stop: FDS, EW, ALTR1",ACN,0.045295
+2011-08-09,"venta por stop: FDS, EW, ALTR1",BIIB,0.047692
+2011-08-09,"venta por stop: FDS, EW, ALTR1",BKNG,0.138068
+2011-08-09,"venta por stop: FDS, EW, ALTR1",CERN,0.016446
+2011-08-09,"venta por stop: FDS, EW, ALTR1",CVX,0.178123
+2011-08-09,"venta por stop: FDS, EW, ALTR1",EFECTIVO,0.119836
+2011-08-09,"venta por stop: FDS, EW, ALTR1",ERIE,0.01056
+2011-08-09,"venta por stop: FDS, EW, ALTR1",GMCR,0.069589
+2011-08-09,"venta por stop: FDS, EW, ALTR1",HAL,0.121533
+2011-08-09,"venta por stop: FDS, EW, ALTR1",HLF,0.01431
+2011-08-09,"venta por stop: FDS, EW, ALTR1",HRL,0.010137
+2011-08-09,"venta por stop: FDS, EW, ALTR1",INFA1,0.011479
+2011-08-09,"venta por stop: FDS, EW, ALTR1",ORCL,0.178608
+2011-08-09,"venta por stop: FDS, EW, ALTR1",PLCM,0.013532
+2011-08-09,"venta por stop: FDS, EW, ALTR1",TIBX,0.01456
+2011-08-09,"venta por stop: FDS, EW, ALTR1",TSCO,0.010231
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",ACN,0.04267
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",BIIB,0.05147
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",BKNG,0.130487
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",CERN,0.017083
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",CVX,0.193979
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",EFECTIVO,0.162331
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",ERIE,0.011586
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",GMCR,0.065392
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",HAL,0.114549
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",HLF,0.013936
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",HRL,0.011109
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",ORCL,0.174931
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",TSCO,0.010476
+2011-08-22,venta por stop: ORCL,ACN,0.0433
+2011-08-22,venta por stop: ORCL,BIIB,0.051718
+2011-08-22,venta por stop: ORCL,BKNG,0.128776
+2011-08-22,venta por stop: ORCL,CERN,0.017228
+2011-08-22,venta por stop: ORCL,CVX,0.19571
+2011-08-22,venta por stop: ORCL,EFECTIVO,0.338612
+2011-08-22,venta por stop: ORCL,ERIE,0.011736
+2011-08-22,venta por stop: ORCL,GMCR,0.066034
+2011-08-22,venta por stop: ORCL,HAL,0.111536
+2011-08-22,venta por stop: ORCL,HLF,0.013678
+2011-08-22,venta por stop: ORCL,HRL,0.011166
+2011-08-22,venta por stop: ORCL,TSCO,0.010506
+2011-09-23,venta por stop: HAL,ACN,0.088619
+2011-09-23,venta por stop: HAL,ALTR1,0.038791
+2011-09-23,venta por stop: HAL,ATML,0.019351
+2011-09-23,venta por stop: HAL,BIIB,0.043121
+2011-09-23,venta por stop: HAL,BKNG,0.113551
+2011-09-23,venta por stop: HAL,CERN,0.016767
+2011-09-23,venta por stop: HAL,CVX,0.170563
+2011-09-23,venta por stop: HAL,EFECTIVO,0.115743
+2011-09-23,venta por stop: HAL,ERIE,0.009798
+2011-09-23,venta por stop: HAL,EW,0.017797
+2011-09-23,venta por stop: HAL,FDS,0.010617
+2011-09-23,venta por stop: HAL,GMCR,0.047532
+2011-09-23,venta por stop: HAL,GPRO1,0.010673
+2011-09-23,venta por stop: HAL,HLF,0.014245
+2011-09-23,venta por stop: HAL,HRL,0.010174
+2011-09-23,venta por stop: HAL,INFA1,0.015348
+2011-09-23,venta por stop: HAL,ORCL,0.213097
+2011-09-23,venta por stop: HAL,PLCM,0.011373
+2011-09-23,venta por stop: HAL,TIBX,0.021589
+2011-09-23,venta por stop: HAL,TSCO,0.011251
+2011-10-04,venta por stop: PLCM,ACN,0.096963
+2011-10-04,venta por stop: PLCM,ALTR1,0.036248
+2011-10-04,venta por stop: PLCM,ATML,0.016927
+2011-10-04,venta por stop: PLCM,BIIB,0.04307
+2011-10-04,venta por stop: PLCM,BKNG,0.100137
+2011-10-04,venta por stop: PLCM,CERN,0.016281
+2011-10-04,venta por stop: PLCM,CVX,0.177315
+2011-10-04,venta por stop: PLCM,EFECTIVO,0.132017
+2011-10-04,venta por stop: PLCM,ERIE,0.010528
+2011-10-04,venta por stop: PLCM,EW,0.017045
+2011-10-04,venta por stop: PLCM,FDS,0.0109
+2011-10-04,venta por stop: PLCM,GMCR,0.041511
+2011-10-04,venta por stop: PLCM,GPRO1,0.01041
+2011-10-04,venta por stop: PLCM,HLF,0.013418
+2011-10-04,venta por stop: PLCM,HRL,0.010578
+2011-10-04,venta por stop: PLCM,INFA1,0.015659
+2011-10-04,venta por stop: PLCM,ORCL,0.217625
+2011-10-04,venta por stop: PLCM,TIBX,0.022449
+2011-10-04,venta por stop: PLCM,TSCO,0.010919
+2011-10-20,venta por stop: GMCR,ACN,0.097353
+2011-10-20,venta por stop: GMCR,ALTR1,0.034972
+2011-10-20,venta por stop: GMCR,ATML,0.020353
+2011-10-20,venta por stop: GMCR,BIIB,0.044657
+2011-10-20,venta por stop: GMCR,BKNG,0.10085
+2011-10-20,venta por stop: GMCR,CERN,0.01521
+2011-10-20,venta por stop: GMCR,CVX,0.187035
+2011-10-20,venta por stop: GMCR,EFECTIVO,0.151334
+2011-10-20,venta por stop: GMCR,ERIE,0.010418
+2011-10-20,venta por stop: GMCR,EW,0.016326
+2011-10-20,venta por stop: GMCR,FDS,0.010539
+2011-10-20,venta por stop: GMCR,GPRO1,0.009676
+2011-10-20,venta por stop: GMCR,HLF,0.013993
+2011-10-20,venta por stop: GMCR,HRL,0.010412
+2011-10-20,venta por stop: GMCR,INFA1,0.016217
+2011-10-20,venta por stop: GMCR,ORCL,0.224229
+2011-10-20,venta por stop: GMCR,TIBX,0.024862
+2011-10-20,venta por stop: GMCR,TSCO,0.011563
+2012-01-20,venta por stop: CTRA,AAPL,0.211196
+2012-01-20,venta por stop: CTRA,ACN,0.074168
+2012-01-20,venta por stop: CTRA,BIIB,0.068416
+2012-01-20,venta por stop: CTRA,CHD,0.010151
+2012-01-20,venta por stop: CTRA,CVX,0.202052
+2012-01-20,venta por stop: CTRA,ED,0.040528
+2012-01-20,venta por stop: CTRA,EFECTIVO,0.059117
+2012-01-20,venta por stop: CTRA,EQT,0.028157
+2012-01-20,venta por stop: CTRA,ERIE,0.009862
+2012-01-20,venta por stop: CTRA,FAST,0.010542
+2012-01-20,venta por stop: CTRA,GWW,0.010377
+2012-01-20,venta por stop: CTRA,HLF,0.009904
+2012-01-20,venta por stop: CTRA,ISRG,0.050094
+2012-01-20,venta por stop: CTRA,MNST,0.010831
+2012-01-20,venta por stop: CTRA,PII,0.009698
+2012-01-20,venta por stop: CTRA,PSA,0.042952
+2012-01-20,venta por stop: CTRA,RL,0.063485
+2012-01-20,venta por stop: CTRA,ROST,0.01084
+2012-01-20,venta por stop: CTRA,TJX,0.066944
+2012-01-20,venta por stop: CTRA,TSCO,0.010687
+2012-01-23,venta por stop: EQT,AAPL,0.212136
+2012-01-23,venta por stop: EQT,ACN,0.074569
+2012-01-23,venta por stop: EQT,BIIB,0.067347
+2012-01-23,venta por stop: EQT,CHD,0.010058
+2012-01-23,venta por stop: EQT,CVX,0.20173
+2012-01-23,venta por stop: EQT,ED,0.040389
+2012-01-23,venta por stop: EQT,EFECTIVO,0.0885
+2012-01-23,venta por stop: EQT,ERIE,0.009786
+2012-01-23,venta por stop: EQT,FAST,0.010627
+2012-01-23,venta por stop: EQT,GWW,0.010419
+2012-01-23,venta por stop: EQT,HLF,0.009849
+2012-01-23,venta por stop: EQT,ISRG,0.050597
+2012-01-23,venta por stop: EQT,MNST,0.01089
+2012-01-23,venta por stop: EQT,PII,0.009654
+2012-01-23,venta por stop: EQT,PSA,0.042902
+2012-01-23,venta por stop: EQT,RL,0.062677
+2012-01-23,venta por stop: EQT,ROST,0.010834
+2012-01-23,venta por stop: EQT,TJX,0.066368
+2012-01-23,venta por stop: EQT,TSCO,0.010669
+2012-05-04,venta por stop: HLF,AAPL,0.204071
+2012-05-04,venta por stop: HLF,ACN,0.075986
+2012-05-04,venta por stop: HLF,BIIB,0.062713
+2012-05-04,venta por stop: HLF,CHD,0.010196
+2012-05-04,venta por stop: HLF,CTRA,0.05734
+2012-05-04,venta por stop: HLF,CVX,0.180935
+2012-05-04,venta por stop: HLF,ED,0.036544
+2012-05-04,venta por stop: HLF,EFECTIVO,0.026084
+2012-05-04,venta por stop: HLF,EQT,0.032328
+2012-05-04,venta por stop: HLF,ERIE,0.009075
+2012-05-04,venta por stop: HLF,FAST,0.027315
+2012-05-04,venta por stop: HLF,GWW,0.009277
+2012-05-04,venta por stop: HLF,ISRG,0.058937
+2012-05-04,venta por stop: HLF,MNST,0.011061
+2012-05-04,venta por stop: HLF,PII,0.011828
+2012-05-04,venta por stop: HLF,PSA,0.037057
+2012-05-04,venta por stop: HLF,RL,0.04579
+2012-05-04,venta por stop: HLF,ROST,0.035785
+2012-05-04,venta por stop: HLF,TJX,0.057018
+2012-05-04,venta por stop: HLF,TSCO,0.01066
+2012-08-14,venta por stop: MNST,AAP,0.009132
+2012-08-14,venta por stop: MNST,AAPL,0.209338
+2012-08-14,venta por stop: MNST,ACN,0.042196
+2012-08-14,venta por stop: MNST,BKNG,0.13482
+2012-08-14,venta por stop: MNST,CERN,0.008677
+2012-08-14,venta por stop: MNST,EFECTIVO,0.036325
+2012-08-14,venta por stop: MNST,GAP,0.046252
+2012-08-14,venta por stop: MNST,HD,0.09774
+2012-08-14,venta por stop: MNST,HLF,0.04409
+2012-08-14,venta por stop: MNST,ISRG,0.009341
+2012-08-14,venta por stop: MNST,MSFT,0.197242
+2012-08-14,venta por stop: MNST,ORLY,0.008433
+2012-08-14,venta por stop: MNST,PII,0.009345
+2012-08-14,venta por stop: MNST,ROST,0.010167
+2012-08-14,venta por stop: MNST,SBUX,0.070667
+2012-08-14,venta por stop: MNST,SHW,0.01042
+2012-08-14,venta por stop: MNST,SRE,0.010088
+2012-08-14,venta por stop: MNST,TJX,0.036343
+2012-08-14,venta por stop: MNST,TSCO,0.009383
+2012-10-24,venta por stop: MNST,AAP,0.00963
+2012-10-24,venta por stop: MNST,AAPL,0.190681
+2012-10-24,venta por stop: MNST,ACN,0.035505
+2012-10-24,venta por stop: MNST,BKNG,0.116146
+2012-10-24,venta por stop: MNST,CERN,0.009551
+2012-10-24,venta por stop: MNST,EFECTIVO,0.050318
+2012-10-24,venta por stop: MNST,GAP,0.034684
+2012-10-24,venta por stop: MNST,HD,0.108669
+2012-10-24,venta por stop: MNST,HLF,0.010815
+2012-10-24,venta por stop: MNST,ISRG,0.031763
+2012-10-24,venta por stop: MNST,MSFT,0.186586
+2012-10-24,venta por stop: MNST,ORLY,0.024851
+2012-10-24,venta por stop: MNST,PII,0.011504
+2012-10-24,venta por stop: MNST,ROST,0.022465
+2012-10-24,venta por stop: MNST,SBUX,0.06876
+2012-10-24,venta por stop: MNST,SHW,0.030707
+2012-10-24,venta por stop: MNST,SRE,0.010556
+2012-10-24,venta por stop: MNST,TJX,0.03655
+2012-10-24,venta por stop: MNST,TSCO,0.010258
+2013-01-28,venta por stop: AAPL,ACGL,0.009977
+2013-01-28,venta por stop: AAPL,ACN,0.038289
+2013-01-28,venta por stop: AAPL,ALL,0.010644
+2013-01-28,venta por stop: AAPL,AMGN,0.060623
+2013-01-28,venta por stop: AAPL,CVX,0.129747
+2013-01-28,venta por stop: AAPL,DINO,0.01043
+2013-01-28,venta por stop: AAPL,DIS,0.08505
+2013-01-28,venta por stop: AAPL,DVA,0.010523
+2013-01-28,venta por stop: AAPL,EBAY,0.094681
+2013-01-28,venta por stop: AAPL,EFECTIVO,0.169903
+2013-01-28,venta por stop: AAPL,GAP,0.031683
+2013-01-28,venta por stop: AAPL,GILD,0.09919
+2013-01-28,venta por stop: AAPL,HD,0.092085
+2013-01-28,venta por stop: AAPL,RMD,0.011671
+2013-01-28,venta por stop: AAPL,SHW,0.010655
+2013-01-28,venta por stop: AAPL,SPGI,0.010998
+2013-01-28,venta por stop: AAPL,STZ,0.010615
+2013-01-28,venta por stop: AAPL,WBD,0.011304
+2013-01-28,venta por stop: AAPL,WHR,0.010445
+2013-01-28,venta por stop: AAPL,WMT,0.091485
+2014-01-17,venta por stop: NUS,CLB,0.016055
+2014-01-17,venta por stop: NUS,CMG,0.06989
+2014-01-17,venta por stop: NUS,COR,0.030367
+2014-01-17,venta por stop: NUS,CSGP,0.009317
+2014-01-17,venta por stop: NUS,CTSH,0.068247
+2014-01-17,venta por stop: NUS,EFECTIVO,0.05233
+2014-01-17,venta por stop: NUS,GRMN,0.023369
+2014-01-17,venta por stop: NUS,HLF,0.067481
+2014-01-17,venta por stop: NUS,IDXX,0.011988
+2014-01-17,venta por stop: NUS,MCK,0.085962
+2014-01-17,venta por stop: NUS,PAYX,0.030641
+2014-01-17,venta por stop: NUS,PII,0.029946
+2014-01-17,venta por stop: NUS,ROST,0.038496
+2014-01-17,venta por stop: NUS,SHPG,0.023307
+2014-01-17,venta por stop: NUS,SPGI,0.02918
+2014-01-17,venta por stop: NUS,TJX,0.062162
+2014-01-17,venta por stop: NUS,TW2,0.035035
+2014-01-17,venta por stop: NUS,VIAB,0.092431
+2014-01-17,venta por stop: NUS,WDR,0.014561
+2014-01-17,venta por stop: NUS,YHOO,0.209236
+2014-03-24,venta por stop: HLF,CLB,0.015103
+2014-03-24,venta por stop: HLF,CMG,0.076487
+2014-03-24,venta por stop: HLF,COR,0.034193
+2014-03-24,venta por stop: HLF,CSGP,0.009734
+2014-03-24,venta por stop: HLF,CTSH,0.04999
+2014-03-24,venta por stop: HLF,EFECTIVO,0.083026
+2014-03-24,venta por stop: HLF,GRMN,0.020256
+2014-03-24,venta por stop: HLF,IDXX,0.011793
+2014-03-24,venta por stop: HLF,MCK,0.092671
+2014-03-24,venta por stop: HLF,NUS,0.079018
+2014-03-24,venta por stop: HLF,PAYX,0.035372
+2014-03-24,venta por stop: HLF,PII,0.028931
+2014-03-24,venta por stop: HLF,ROST,0.047093
+2014-03-24,venta por stop: HLF,SHPG,0.018702
+2014-03-24,venta por stop: HLF,SPGI,0.033252
+2014-03-24,venta por stop: HLF,TJX,0.069242
+2014-03-24,venta por stop: HLF,TW2,0.031271
+2014-03-24,venta por stop: HLF,VIAB,0.064941
+2014-03-24,venta por stop: HLF,WDR,0.013243
+2014-03-24,venta por stop: HLF,YHOO,0.185682
+2014-04-14,venta por stop: CSGP,CLB,0.016522
+2014-04-14,venta por stop: CSGP,CMG,0.073906
+2014-04-14,venta por stop: CSGP,COR,0.036358
+2014-04-14,venta por stop: CSGP,CTSH,0.052382
+2014-04-14,venta por stop: CSGP,EFECTIVO,0.096371
+2014-04-14,venta por stop: CSGP,GRMN,0.021618
+2014-04-14,venta por stop: CSGP,IDXX,0.01221
+2014-04-14,venta por stop: CSGP,MCK,0.092383
+2014-04-14,venta por stop: CSGP,NUS,0.073995
+2014-04-14,venta por stop: CSGP,PAYX,0.035604
+2014-04-14,venta por stop: CSGP,PII,0.029437
+2014-04-14,venta por stop: CSGP,ROST,0.047368
+2014-04-14,venta por stop: CSGP,SHPG,0.019124
+2014-04-14,venta por stop: CSGP,SPGI,0.033832
+2014-04-14,venta por stop: CSGP,TJX,0.07023
+2014-04-14,venta por stop: CSGP,TW2,0.030145
+2014-04-14,venta por stop: CSGP,VIAB,0.066413
+2014-04-14,venta por stop: CSGP,WDR,0.013017
+2014-04-14,venta por stop: CSGP,YHOO,0.179085
+2014-10-16,venta por stop: SHPG,ACN,0.076895
+2014-10-16,venta por stop: SHPG,ALK,0.026384
+2014-10-16,venta por stop: SHPG,DTE,0.030519
+2014-10-16,venta por stop: SHPG,EFECTIVO,0.137536
+2014-10-16,venta por stop: SHPG,EXC,0.115432
+2014-10-16,venta por stop: SHPG,EXR,0.015692
+2014-10-16,venta por stop: SHPG,GAS,0.012092
+2014-10-16,venta por stop: SHPG,GRMN,0.031262
+2014-10-16,venta por stop: SHPG,HP,0.036767
+2014-10-16,venta por stop: SHPG,IDXX,0.016996
+2014-10-16,venta por stop: SHPG,LNT,0.011896
+2014-10-16,venta por stop: SHPG,NEE,0.07424
+2014-10-16,venta por stop: SHPG,PEG,0.050423
+2014-10-16,venta por stop: SHPG,PSA,0.035375
+2014-10-16,venta por stop: SHPG,RHI,0.015294
+2014-10-16,venta por stop: SHPG,SLB,0.179045
+2014-10-16,venta por stop: SHPG,SPGI,0.035944
+2014-10-16,venta por stop: SHPG,SWKS,0.062441
+2014-10-16,venta por stop: SHPG,WEC,0.035768
+2015-08-24,"venta por stop: BIIB, SWKS",ACN,0.060872
+2015-08-24,"venta por stop: BIIB, SWKS",DIS,0.148491
+2015-08-24,"venta por stop: BIIB, SWKS",EA,0.049054
+2015-08-24,"venta por stop: BIIB, SWKS",EFECTIVO,0.268458
+2015-08-24,"venta por stop: BIIB, SWKS",EW,0.041835
+2015-08-24,"venta por stop: BIIB, SWKS",FDS,0.01287
+2015-08-24,"venta por stop: BIIB, SWKS",IFF,0.012187
+2015-08-24,"venta por stop: BIIB, SWKS",INTU,0.029244
+2015-08-24,"venta por stop: BIIB, SWKS",MA,0.099785
+2015-08-24,"venta por stop: BIIB, SWKS",MNST,0.051988
+2015-08-24,"venta por stop: BIIB, SWKS",MSCI,0.010791
+2015-08-24,"venta por stop: BIIB, SWKS",MTD,0.010181
+2015-08-24,"venta por stop: BIIB, SWKS",ORLY,0.035144
+2015-08-24,"venta por stop: BIIB, SWKS",PAYX,0.02141
+2015-08-24,"venta por stop: BIIB, SWKS",RMD,0.01598
+2015-08-24,"venta por stop: BIIB, SWKS",ROST,0.037051
+2015-08-24,"venta por stop: BIIB, SWKS",SEIC,0.011516
+2015-08-24,"venta por stop: BIIB, SWKS",SHPG,0.035381
+2015-08-24,"venta por stop: BIIB, SWKS",SHW,0.047762
+2016-01-28,venta por stop: SEIC,ACGL,0.011882
+2016-01-28,venta por stop: SEIC,ACN,0.097084
+2016-01-28,venta por stop: SEIC,ADP,0.054473
+2016-01-28,venta por stop: SEIC,ALK,0.035683
+2016-01-28,venta por stop: SEIC,ATO,0.014992
+2016-01-28,venta por stop: SEIC,CLX,0.040915
+2016-01-28,venta por stop: SEIC,EFECTIVO,0.032028
+2016-01-28,venta por stop: SEIC,FDS,0.016413
+2016-01-28,venta por stop: SEIC,HRL,0.027785
+2016-01-28,venta por stop: SEIC,JKHY,0.010466
+2016-01-28,venta por stop: SEIC,MA,0.128728
+2016-01-28,venta por stop: SEIC,NOC,0.075921
+2016-01-28,venta por stop: SEIC,ORLY,0.068235
+2016-01-28,venta por stop: SEIC,PAYX,0.038086
+2016-01-28,venta por stop: SEIC,PEG,0.052838
+2016-01-28,venta por stop: SEIC,PGR,0.042452
+2016-01-28,venta por stop: SEIC,PSA,0.056721
+2016-01-28,venta por stop: SEIC,SHW,0.084422
+2016-01-28,venta por stop: SEIC,SIRO,0.01964
+2016-01-28,venta por stop: SEIC,TJX,0.091237
+2016-11-23,venta por stop: EW,ACN,0.073391
+2016-11-23,venta por stop: EW,ADP,0.050759
+2016-11-23,venta por stop: EW,ATO,0.009677
+2016-11-23,venta por stop: EW,AWK,0.029004
+2016-11-23,venta por stop: EW,ED,0.040036
+2016-11-23,venta por stop: EW,EFECTIVO,0.052936
+2016-11-23,venta por stop: EW,FAST,0.034068
+2016-11-23,venta por stop: EW,INTU,0.048366
+2016-11-23,venta por stop: EW,JKHY,0.010098
+2016-11-23,venta por stop: EW,JNJ,0.188472
+2016-11-23,venta por stop: EW,LNT,0.024306
+2016-11-23,venta por stop: EW,MA,0.119246
+2016-11-23,venta por stop: EW,NEE,0.066165
+2016-11-23,venta por stop: EW,PAYX,0.03381
+2016-11-23,venta por stop: EW,PEG,0.034731
+2016-11-23,venta por stop: EW,PNW,0.0155
+2016-11-23,venta por stop: EW,PSA,0.055803
+2016-11-23,venta por stop: EW,SCG,0.017292
+2016-11-23,venta por stop: EW,TJX,0.075873
+2016-11-23,venta por stop: EW,WR1,0.020468
+2018-10-25,"venta por stop: CPRT, VLO",ABMD,0.031803
+2018-10-25,"venta por stop: CPRT, VLO",ADBE,0.098317
+2018-10-25,"venta por stop: CPRT, VLO",BA,0.169561
+2018-10-25,"venta por stop: CPRT, VLO",BR,0.01925
+2018-10-25,"venta por stop: CPRT, VLO",DINO,0.029818
+2018-10-25,"venta por stop: CPRT, VLO",EFECTIVO,0.099725
+2018-10-25,"venta por stop: CPRT, VLO",EL,0.037342
+2018-10-25,"venta por stop: CPRT, VLO",FFIV,0.014194
+2018-10-25,"venta por stop: CPRT, VLO",GWW,0.023981
+2018-10-25,"venta por stop: CPRT, VLO",INTU,0.038658
+2018-10-25,"venta por stop: CPRT, VLO",ISRG,0.045692
+2018-10-25,"venta por stop: CPRT, VLO",KDP,0.046423
+2018-10-25,"venta por stop: CPRT, VLO",LULU,0.028617
+2018-10-25,"venta por stop: CPRT, VLO",MA,0.084575
+2018-10-25,"venta por stop: CPRT, VLO",PGR,0.031678
+2018-10-25,"venta por stop: CPRT, VLO",PSX,0.032013
+2018-10-25,"venta por stop: CPRT, VLO",RHT,0.036341
+2018-10-25,"venta por stop: CPRT, VLO",V,0.132011
+2018-11-20,venta por stop: ABMD,ADBE,0.088605
+2018-11-20,venta por stop: ABMD,BA,0.152875
+2018-11-20,venta por stop: ABMD,BR,0.016995
+2018-11-20,venta por stop: ABMD,DINO,0.029465
+2018-11-20,venta por stop: ABMD,EFECTIVO,0.132864
+2018-11-20,venta por stop: ABMD,EL,0.043914
+2018-11-20,venta por stop: ABMD,FFIV,0.014413
+2018-11-20,venta por stop: ABMD,GWW,0.027396
+2018-11-20,venta por stop: ABMD,INTU,0.037936
+2018-11-20,venta por stop: ABMD,ISRG,0.046338
+2018-11-20,venta por stop: ABMD,KDP,0.053628
+2018-11-20,venta por stop: ABMD,LULU,0.026446
+2018-11-20,venta por stop: ABMD,MA,0.080279
+2018-11-20,venta por stop: ABMD,PGR,0.030713
+2018-11-20,venta por stop: ABMD,PSX,0.031725
+2018-11-20,venta por stop: ABMD,RHT,0.054607
+2018-11-20,venta por stop: ABMD,V,0.131802
+2018-11-21,venta por stop: BR,ADBE,0.091243
+2018-11-21,venta por stop: BR,BA,0.15476
+2018-11-21,venta por stop: BR,DINO,0.029168
+2018-11-21,venta por stop: BR,EFECTIVO,0.148254
+2018-11-21,venta por stop: BR,EL,0.042946
+2018-11-21,venta por stop: BR,FFIV,0.014351
+2018-11-21,venta por stop: BR,GWW,0.02733
+2018-11-21,venta por stop: BR,INTU,0.038012
+2018-11-21,venta por stop: BR,ISRG,0.046912
+2018-11-21,venta por stop: BR,KDP,0.051789
+2018-11-21,venta por stop: BR,LULU,0.026517
+2018-11-21,venta por stop: BR,MA,0.080835
+2018-11-21,venta por stop: BR,PGR,0.030212
+2018-11-21,venta por stop: BR,PSX,0.031459
+2018-11-21,venta por stop: BR,RHT,0.053931
+2018-11-21,venta por stop: BR,V,0.132283
+2020-02-26,venta por stop: PSX,AAPL,0.210561
+2020-02-26,venta por stop: PSX,ACGL,0.010102
+2020-02-26,venta por stop: PSX,CPRT,0.023621
+2020-02-26,venta por stop: PSX,DG,0.045238
+2020-02-26,venta por stop: PSX,EFECTIVO,0.052532
+2020-02-26,venta por stop: PSX,ELS,0.009715
+2020-02-26,venta por stop: PSX,EW,0.038288
+2020-02-26,venta por stop: PSX,KLAC,0.038443
+2020-02-26,venta por stop: PSX,LRCX,0.080406
+2020-02-26,venta por stop: PSX,MA,0.171501
+2020-02-26,venta por stop: PSX,MKTX,0.016913
+2020-02-26,venta por stop: PSX,NEE,0.09102
+2020-02-26,venta por stop: PSX,ODFL,0.010572
+2020-02-26,venta por stop: PSX,SHW,0.04466
+2020-02-26,venta por stop: PSX,SO,0.047804
+2020-02-26,venta por stop: PSX,SUI,0.009812
+2020-02-26,venta por stop: PSX,TDY,0.010004
+2020-02-26,venta por stop: PSX,TER,0.02313
+2020-02-26,venta por stop: PSX,VLO,0.036869
+2020-02-26,venta por stop: PSX,WEC,0.028809
+2020-02-28,venta por stop: VLO,AAPL,0.207269
+2020-02-28,venta por stop: VLO,ACGL,0.00992
+2020-02-28,venta por stop: VLO,CPRT,0.023408
+2020-02-28,venta por stop: VLO,DG,0.044933
+2020-02-28,venta por stop: VLO,EFECTIVO,0.091206
+2020-02-28,venta por stop: VLO,ELS,0.009496
+2020-02-28,venta por stop: VLO,EW,0.037265
+2020-02-28,venta por stop: VLO,KLAC,0.041584
+2020-02-28,venta por stop: VLO,LRCX,0.082607
+2020-02-28,venta por stop: VLO,MA,0.17315
+2020-02-28,venta por stop: VLO,MKTX,0.017423
+2020-02-28,venta por stop: VLO,NEE,0.090408
+2020-02-28,venta por stop: VLO,ODFL,0.010393
+2020-02-28,venta por stop: VLO,SHW,0.043999
+2020-02-28,venta por stop: VLO,SO,0.046317
+2020-02-28,venta por stop: VLO,SUI,0.009533
+2020-02-28,venta por stop: VLO,TDY,0.009881
+2020-02-28,venta por stop: VLO,TER,0.02305
+2020-02-28,venta por stop: VLO,WEC,0.028159
+2020-03-13,"venta por stop: PSX, VLO, ACGL",AAPL,0.20826
+2020-03-13,"venta por stop: PSX, VLO, ACGL",CPRT,0.026465
+2020-03-13,"venta por stop: PSX, VLO, ACGL",DG,0.049181
+2020-03-13,"venta por stop: PSX, VLO, ACGL",EFECTIVO,0.106142
+2020-03-13,"venta por stop: PSX, VLO, ACGL",ELS,0.009942
+2020-03-13,"venta por stop: PSX, VLO, ACGL",EW,0.051874
+2020-03-13,"venta por stop: PSX, VLO, ACGL",KLAC,0.037095
+2020-03-13,"venta por stop: PSX, VLO, ACGL",LRCX,0.078109
+2020-03-13,"venta por stop: PSX, VLO, ACGL",MA,0.203188
+2020-03-13,"venta por stop: PSX, VLO, ACGL",MKTX,0.010097
+2020-03-13,"venta por stop: PSX, VLO, ACGL",NEE,0.077975
+2020-03-13,"venta por stop: PSX, VLO, ACGL",ODFL,0.009984
+2020-03-13,"venta por stop: PSX, VLO, ACGL",SHW,0.045675
+2020-03-13,"venta por stop: PSX, VLO, ACGL",SO,0.046809
+2020-03-13,"venta por stop: PSX, VLO, ACGL",SUI,0.009789
+2020-03-13,"venta por stop: PSX, VLO, ACGL",TDY,0.008937
+2020-03-13,"venta por stop: PSX, VLO, ACGL",TER,0.009863
+2020-03-13,"venta por stop: PSX, VLO, ACGL",WEC,0.010614
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",AAPL,0.203426
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",CPRT,0.026413
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",DG,0.053852
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",EFECTIVO,0.385828
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",EW,0.050964
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",KLAC,0.039857
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",MA,0.197057
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",MKTX,0.010635
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",ODFL,0.010166
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",TER,0.00998
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",WEC,0.011822
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",AAPL,0.195323
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",DG,0.05476
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",EFECTIVO,0.678101
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",EW,0.050861
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",MKTX,0.009925
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",ODFL,0.01103
+2020-03-24,"venta por stop: MKTX, EW",AAPL,0.208178
+2020-03-24,"venta por stop: MKTX, EW",DG,0.054175
+2020-03-24,"venta por stop: MKTX, EW",EFECTIVO,0.726065
+2020-03-24,"venta por stop: MKTX, EW",ODFL,0.011582
+2022-01-18,venta por stop: GNRC,ACN,0.096414
+2022-01-18,venta por stop: GNRC,BIO,0.008974
+2022-01-18,venta por stop: GNRC,BX,0.05824
+2022-01-18,venta por stop: GNRC,CDNS,0.009729
+2022-01-18,venta por stop: GNRC,COST,0.117192
+2022-01-18,venta por stop: GNRC,EFECTIVO,0.053082
+2022-01-18,venta por stop: GNRC,EPAM,0.009492
+2022-01-18,venta por stop: GNRC,EXR,0.011124
+2022-01-18,venta por stop: GNRC,FTNT,0.040689
+2022-01-18,venta por stop: GNRC,IDXX,0.029871
+2022-01-18,venta por stop: GNRC,INTU,0.088796
+2022-01-18,venta por stop: GNRC,KKR,0.028296
+2022-01-18,venta por stop: GNRC,MPWR,0.008398
+2022-01-18,venta por stop: GNRC,MSFT,0.204577
+2022-01-18,venta por stop: GNRC,NVDA,0.18212
+2022-01-18,venta por stop: GNRC,ODFL,0.00989
+2022-01-18,venta por stop: GNRC,PAYX,0.011556
+2022-01-18,venta por stop: GNRC,POOL,0.009789
+2022-01-18,venta por stop: GNRC,PSA,0.012254
+2022-01-18,venta por stop: GNRC,WST,0.009517
+2022-01-19,venta por stop: MPWR,ACN,0.096444
+2022-01-19,venta por stop: MPWR,BIO,0.008914
+2022-01-19,venta por stop: MPWR,BX,0.05801
+2022-01-19,venta por stop: MPWR,CDNS,0.009726
+2022-01-19,venta por stop: MPWR,COST,0.117614
+2022-01-19,venta por stop: MPWR,EFECTIVO,0.061489
+2022-01-19,venta por stop: MPWR,EPAM,0.009306
+2022-01-19,venta por stop: MPWR,EXR,0.011141
+2022-01-19,venta por stop: MPWR,FTNT,0.041086
+2022-01-19,venta por stop: MPWR,IDXX,0.030204
+2022-01-19,venta por stop: MPWR,INTU,0.090105
+2022-01-19,venta por stop: MPWR,KKR,0.02807
+2022-01-19,venta por stop: MPWR,MSFT,0.206117
+2022-01-19,venta por stop: MPWR,NVDA,0.1785
+2022-01-19,venta por stop: MPWR,ODFL,0.0099
+2022-01-19,venta por stop: MPWR,PAYX,0.011497
+2022-01-19,venta por stop: MPWR,POOL,0.009913
+2022-01-19,venta por stop: MPWR,PSA,0.012287
+2022-01-19,venta por stop: MPWR,WST,0.009677
+2022-01-24,venta por stop: NVDA,ACN,0.097713
+2022-01-24,venta por stop: NVDA,BIO,0.00906
+2022-01-24,venta por stop: NVDA,BX,0.057936
+2022-01-24,venta por stop: NVDA,CDNS,0.009932
+2022-01-24,venta por stop: NVDA,COST,0.122446
+2022-01-24,venta por stop: NVDA,EFECTIVO,0.232017
+2022-01-24,venta por stop: NVDA,EPAM,0.008957
+2022-01-24,venta por stop: NVDA,EXR,0.011396
+2022-01-24,venta por stop: NVDA,FTNT,0.039205
+2022-01-24,venta por stop: NVDA,IDXX,0.030757
+2022-01-24,venta por stop: NVDA,INTU,0.091174
+2022-01-24,venta por stop: NVDA,KKR,0.028204
+2022-01-24,venta por stop: NVDA,MSFT,0.206415
+2022-01-24,venta por stop: NVDA,ODFL,0.010165
+2022-01-24,venta por stop: NVDA,PAYX,0.011807
+2022-01-24,venta por stop: NVDA,POOL,0.009948
+2022-01-24,venta por stop: NVDA,PSA,0.012626
+2022-01-24,venta por stop: NVDA,WST,0.010243
+2022-01-26,venta por stop: EPAM,ACN,0.097556
+2022-01-26,venta por stop: EPAM,BIO,0.008981
+2022-01-26,venta por stop: EPAM,BX,0.060514
+2022-01-26,venta por stop: EPAM,CDNS,0.009508
+2022-01-26,venta por stop: EPAM,COST,0.122426
+2022-01-26,venta por stop: EPAM,EFECTIVO,0.239351
+2022-01-26,venta por stop: EPAM,EXR,0.011418
+2022-01-26,venta por stop: EPAM,FTNT,0.038147
+2022-01-26,venta por stop: EPAM,IDXX,0.0286
+2022-01-26,venta por stop: EPAM,INTU,0.089104
+2022-01-26,venta por stop: EPAM,KKR,0.028585
+2022-01-26,venta por stop: EPAM,MSFT,0.211991
+2022-01-26,venta por stop: EPAM,ODFL,0.009831
+2022-01-26,venta por stop: EPAM,PAYX,0.011428
+2022-01-26,venta por stop: EPAM,POOL,0.009646
+2022-01-26,venta por stop: EPAM,PSA,0.012619
+2022-01-26,venta por stop: EPAM,WST,0.010295
+2022-01-28,venta por stop: BIO,ACN,0.097363
+2022-01-28,venta por stop: BIO,BX,0.064761
+2022-01-28,venta por stop: BIO,CDNS,0.009355
+2022-01-28,venta por stop: BIO,COST,0.121246
+2022-01-28,venta por stop: BIO,EFECTIVO,0.245244
+2022-01-28,venta por stop: BIO,EXR,0.011214
+2022-01-28,venta por stop: BIO,FTNT,0.037831
+2022-01-28,venta por stop: BIO,IDXX,0.028838
+2022-01-28,venta por stop: BIO,INTU,0.089834
+2022-01-28,venta por stop: BIO,KKR,0.029041
+2022-01-28,venta por stop: BIO,MSFT,0.212253
+2022-01-28,venta por stop: BIO,ODFL,0.00949
+2022-01-28,venta por stop: BIO,PAYX,0.011159
+2022-01-28,venta por stop: BIO,POOL,0.00944
+2022-01-28,venta por stop: BIO,PSA,0.01258
+2022-01-28,venta por stop: BIO,WST,0.01035
+2022-02-18,venta por stop: INTU,ACN,0.094116
+2022-02-18,venta por stop: INTU,BX,0.067413
+2022-02-18,venta por stop: INTU,CDNS,0.009035
+2022-02-18,venta por stop: INTU,COST,0.129591
+2022-02-18,venta por stop: INTU,EFECTIVO,0.332233
+2022-02-18,venta por stop: INTU,EXR,0.011045
+2022-02-18,venta por stop: INTU,FTNT,0.04258
+2022-02-18,venta por stop: INTU,IDXX,0.029799
+2022-02-18,venta por stop: INTU,KKR,0.025814
+2022-02-18,venta por stop: INTU,MSFT,0.205047
+2022-02-18,venta por stop: INTU,ODFL,0.009607
+2022-02-18,venta por stop: INTU,PAYX,0.011545
+2022-02-18,venta por stop: INTU,POOL,0.00963
+2022-02-18,venta por stop: INTU,PSA,0.012397
+2022-02-18,venta por stop: INTU,WST,0.01015
+2022-02-24,venta por stop: POOL,ACN,0.091955
+2022-02-24,venta por stop: POOL,BX,0.065484
+2022-02-24,venta por stop: POOL,CDNS,0.009772
+2022-02-24,venta por stop: POOL,COST,0.127367
+2022-02-24,venta por stop: POOL,EFECTIVO,0.345596
+2022-02-24,venta por stop: POOL,EXR,0.010992
+2022-02-24,venta por stop: POOL,FTNT,0.042559
+2022-02-24,venta por stop: POOL,IDXX,0.030538
+2022-02-24,venta por stop: POOL,KKR,0.025595
+2022-02-24,venta por stop: POOL,MSFT,0.206068
+2022-02-24,venta por stop: POOL,ODFL,0.009723
+2022-02-24,venta por stop: POOL,PAYX,0.011526
+2022-02-24,venta por stop: POOL,PSA,0.01272
+2022-02-24,venta por stop: POOL,WST,0.010105
+2022-04-25,venta por stop: GNRC,ACN,0.093356
+2022-04-25,venta por stop: GNRC,BIO,0.008997
+2022-04-25,venta por stop: GNRC,BX,0.053349
+2022-04-25,venta por stop: GNRC,CDNS,0.009812
+2022-04-25,venta por stop: GNRC,COST,0.141388
+2022-04-25,venta por stop: GNRC,EFECTIVO,0.028196
+2022-04-25,venta por stop: GNRC,EPAM,0.074693
+2022-04-25,venta por stop: GNRC,EXR,0.010682
+2022-04-25,venta por stop: GNRC,FTNT,0.045244
+2022-04-25,venta por stop: GNRC,IDXX,0.008883
+2022-04-25,venta por stop: GNRC,INTU,0.09312
+2022-04-25,venta por stop: GNRC,KKR,0.009381
+2022-04-25,venta por stop: GNRC,MPWR,0.010022
+2022-04-25,venta por stop: GNRC,MSFT,0.192391
+2022-04-25,venta por stop: GNRC,NVDA,0.172019
+2022-04-25,venta por stop: GNRC,ODFL,0.008659
+2022-04-25,venta por stop: GNRC,PAYX,0.010821
+2022-04-25,venta por stop: GNRC,POOL,0.0092
+2022-04-25,venta por stop: GNRC,PSA,0.010759
+2022-04-25,venta por stop: GNRC,WST,0.009029
+2022-05-06,venta por stop: IDXX,ACN,0.090977
+2022-05-06,venta por stop: IDXX,BIO,0.008872
+2022-05-06,venta por stop: IDXX,BX,0.051835
+2022-05-06,venta por stop: IDXX,CDNS,0.009932
+2022-05-06,venta por stop: IDXX,COST,0.131953
+2022-05-06,venta por stop: IDXX,EFECTIVO,0.036513
+2022-05-06,venta por stop: IDXX,EPAM,0.097513
+2022-05-06,venta por stop: IDXX,EXR,0.009764
+2022-05-06,venta por stop: IDXX,FTNT,0.040058
+2022-05-06,venta por stop: IDXX,INTU,0.086856
+2022-05-06,venta por stop: IDXX,KKR,0.010014
+2022-05-06,venta por stop: IDXX,MPWR,0.011129
+2022-05-06,venta por stop: IDXX,MSFT,0.197978
+2022-05-06,venta por stop: IDXX,NVDA,0.170204
+2022-05-06,venta por stop: IDXX,ODFL,0.009072
+2022-05-06,venta por stop: IDXX,PAYX,0.010622
+2022-05-06,venta por stop: IDXX,POOL,0.008887
+2022-05-06,venta por stop: IDXX,PSA,0.009494
+2022-05-06,venta por stop: IDXX,WST,0.008329
+2022-05-10,"venta por stop: FTNT, NVDA",ACN,0.092608
+2022-05-10,"venta por stop: FTNT, NVDA",BIO,0.009024
+2022-05-10,"venta por stop: FTNT, NVDA",BX,0.052455
+2022-05-10,"venta por stop: FTNT, NVDA",CDNS,0.009943
+2022-05-10,"venta por stop: FTNT, NVDA",COST,0.136253
+2022-05-10,"venta por stop: FTNT, NVDA",EFECTIVO,0.244293
+2022-05-10,"venta por stop: FTNT, NVDA",EPAM,0.091792
+2022-05-10,"venta por stop: FTNT, NVDA",EXR,0.009685
+2022-05-10,"venta por stop: FTNT, NVDA",INTU,0.08474
+2022-05-10,"venta por stop: FTNT, NVDA",KKR,0.009865
+2022-05-10,"venta por stop: FTNT, NVDA",MPWR,0.010773
+2022-05-10,"venta por stop: FTNT, NVDA",MSFT,0.201682
+2022-05-10,"venta por stop: FTNT, NVDA",ODFL,0.009254
+2022-05-10,"venta por stop: FTNT, NVDA",PAYX,0.010766
+2022-05-10,"venta por stop: FTNT, NVDA",POOL,0.009357
+2022-05-10,"venta por stop: FTNT, NVDA",PSA,0.009173
+2022-05-10,"venta por stop: FTNT, NVDA",WST,0.008337
+2022-05-19,venta por stop: ODFL,ACN,0.09129
+2022-05-19,venta por stop: ODFL,BIO,0.00991
+2022-05-19,venta por stop: ODFL,BX,0.056863
+2022-05-19,venta por stop: ODFL,CDNS,0.010431
+2022-05-19,venta por stop: ODFL,COST,0.119185
+2022-05-19,venta por stop: ODFL,EFECTIVO,0.261629
+2022-05-19,venta por stop: ODFL,EPAM,0.097943
+2022-05-19,venta por stop: ODFL,EXR,0.009749
+2022-05-19,venta por stop: ODFL,INTU,0.085255
+2022-05-19,venta por stop: ODFL,KKR,0.01016
+2022-05-19,venta por stop: ODFL,MPWR,0.011317
+2022-05-19,venta por stop: ODFL,MSFT,0.197761
+2022-05-19,venta por stop: ODFL,PAYX,0.010816
+2022-05-19,venta por stop: ODFL,POOL,0.009638
+2022-05-19,venta por stop: ODFL,PSA,0.009325
+2022-05-19,venta por stop: ODFL,WST,0.008727
+2022-06-23,venta por stop: MRO,AAPL,0.202337
+2022-06-23,venta por stop: MRO,ADM,0.031056
+2022-06-23,venta por stop: MRO,ADP,0.040053
+2022-06-23,venta por stop: MRO,ATO,0.010117
+2022-06-23,venta por stop: MRO,COP,0.062488
+2022-06-23,venta por stop: MRO,COR,0.010562
+2022-06-23,venta por stop: MRO,COST,0.151026
+2022-06-23,venta por stop: MRO,CTRA,0.022441
+2022-06-23,venta por stop: MRO,ED,0.010115
+2022-06-23,venta por stop: MRO,EFECTIVO,0.061652
+2022-06-23,venta por stop: MRO,EOG,0.039971
+2022-06-23,venta por stop: MRO,MA,0.109742
+2022-06-23,venta por stop: MRO,MPC,0.041485
+2022-06-23,venta por stop: MRO,NOC,0.040556
+2022-06-23,venta por stop: MRO,NUE,0.03715
+2022-06-23,venta por stop: MRO,PAYX,0.010451
+2022-06-23,venta por stop: MRO,PSA,0.025123
+2022-06-23,venta por stop: MRO,STLD,0.008676
+2022-06-23,venta por stop: MRO,VLO,0.041759
+2022-06-23,venta por stop: MRO,VRTX,0.043239
+2022-06-24,venta por stop: CTRA,AAPL,0.203943
+2022-06-24,venta por stop: CTRA,ADM,0.030493
+2022-06-24,venta por stop: CTRA,ADP,0.040564
+2022-06-24,venta por stop: CTRA,ATO,0.010115
+2022-06-24,venta por stop: CTRA,COP,0.061819
+2022-06-24,venta por stop: CTRA,COR,0.010517
+2022-06-24,venta por stop: CTRA,COST,0.151347
+2022-06-24,venta por stop: CTRA,ED,0.010136
+2022-06-24,venta por stop: CTRA,EFECTIVO,0.082814
+2022-06-24,venta por stop: CTRA,EOG,0.040115
+2022-06-24,venta por stop: CTRA,MA,0.111209
+2022-06-24,venta por stop: CTRA,MPC,0.040672
+2022-06-24,venta por stop: CTRA,NOC,0.040337
+2022-06-24,venta por stop: CTRA,NUE,0.03769
+2022-06-24,venta por stop: CTRA,PAYX,0.010625
+2022-06-24,venta por stop: CTRA,PSA,0.025016
+2022-06-24,venta por stop: CTRA,STLD,0.008783
+2022-06-24,venta por stop: CTRA,VLO,0.04014
+2022-06-24,venta por stop: CTRA,VRTX,0.043665
+2022-07-06,venta por stop: COP,AAPL,0.208367
+2022-07-06,venta por stop: COP,ADM,0.030155
+2022-07-06,venta por stop: COP,ADP,0.040973
+2022-07-06,venta por stop: COP,ATO,0.010555
+2022-07-06,venta por stop: COP,COR,0.010154
+2022-07-06,venta por stop: COP,COST,0.156242
+2022-07-06,venta por stop: COP,ED,0.010316
+2022-07-06,venta por stop: COP,EFECTIVO,0.141526
+2022-07-06,venta por stop: COP,EOG,0.037044
+2022-07-06,venta por stop: COP,MA,0.109799
+2022-07-06,venta por stop: COP,MPC,0.038099
+2022-07-06,venta por stop: COP,NOC,0.042124
+2022-07-06,venta por stop: COP,NUE,0.03666
+2022-07-06,venta por stop: COP,PAYX,0.010356
+2022-07-06,venta por stop: COP,PSA,0.025673
+2022-07-06,venta por stop: COP,STLD,0.008359
+2022-07-06,venta por stop: COP,VLO,0.039123
+2022-07-06,venta por stop: COP,VRTX,0.044473
+2022-07-07,venta por stop: EOG,AAPL,0.209375
+2022-07-07,venta por stop: EOG,ADM,0.030776
+2022-07-07,venta por stop: EOG,ADP,0.040479
+2022-07-07,venta por stop: EOG,ATO,0.010451
+2022-07-07,venta por stop: EOG,COR,0.010054
+2022-07-07,venta por stop: EOG,COST,0.154332
+2022-07-07,venta por stop: EOG,ED,0.010121
+2022-07-07,venta por stop: EOG,EFECTIVO,0.17741
+2022-07-07,venta por stop: EOG,MA,0.10961
+2022-07-07,venta por stop: EOG,MPC,0.03906
+2022-07-07,venta por stop: EOG,NOC,0.041965
+2022-07-07,venta por stop: EOG,NUE,0.037981
+2022-07-07,venta por stop: EOG,PAYX,0.010195
+2022-07-07,venta por stop: EOG,PSA,0.025208
+2022-07-07,venta por stop: EOG,STLD,0.008587
+2022-07-07,venta por stop: EOG,VLO,0.040337
+2022-07-07,venta por stop: EOG,VRTX,0.044057
+2023-02-07,venta por stop: TPL,ADM,0.022404
+2023-02-07,venta por stop: TPL,ADP,0.038084
+2023-02-07,venta por stop: TPL,CF,0.023491
+2023-02-07,venta por stop: TPL,COP,0.081679
+2023-02-07,venta por stop: TPL,EFECTIVO,0.027573
+2023-02-07,venta por stop: TPL,ERIE,0.008605
+2023-02-07,venta por stop: TPL,GWW,0.021717
+2023-02-07,venta por stop: TPL,LPLA,0.027379
+2023-02-07,venta por stop: TPL,MPC,0.044671
+2023-02-07,venta por stop: TPL,MRK,0.087308
+2023-02-07,venta por stop: TPL,MRO,0.032636
+2023-02-07,venta por stop: TPL,NFLX,0.226477
+2023-02-07,venta por stop: TPL,NOC,0.044196
+2023-02-07,venta por stop: TPL,PAYX,0.019097
+2023-02-07,venta por stop: TPL,RJF,0.01464
+2023-02-07,venta por stop: TPL,ROL,0.008659
+2023-02-07,venta por stop: TPL,STLD,0.018316
+2023-02-07,venta por stop: TPL,V,0.159014
+2023-02-07,venta por stop: TPL,VLO,0.049683
+2023-02-07,venta por stop: TPL,VRTX,0.044372
+2023-05-04,venta por stop: LPLA,ADM,0.029051
+2023-05-04,venta por stop: LPLA,ADP,0.04848
+2023-05-04,venta por stop: LPLA,CF,0.022871
+2023-05-04,venta por stop: LPLA,COP,0.073254
+2023-05-04,venta por stop: LPLA,EFECTIVO,0.033709
+2023-05-04,venta por stop: LPLA,ERIE,0.009678
+2023-05-04,venta por stop: LPLA,GWW,0.019712
+2023-05-04,venta por stop: LPLA,MPC,0.042673
+2023-05-04,venta por stop: LPLA,MRK,0.112734
+2023-05-04,venta por stop: LPLA,MRO,0.02735
+2023-05-04,venta por stop: LPLA,NFLX,0.211431
+2023-05-04,venta por stop: LPLA,NOC,0.051289
+2023-05-04,venta por stop: LPLA,PAYX,0.020333
+2023-05-04,venta por stop: LPLA,RJF,0.01261
+2023-05-04,venta por stop: LPLA,ROL,0.012142
+2023-05-04,venta por stop: LPLA,STLD,0.022375
+2023-05-04,venta por stop: LPLA,TPL,0.00802
+2023-05-04,venta por stop: LPLA,V,0.145638
+2023-05-04,venta por stop: LPLA,VLO,0.043367
+2023-05-04,venta por stop: LPLA,VRTX,0.053282
+2023-05-05,venta por stop: STLD,ADM,0.029171
+2023-05-05,venta por stop: STLD,ADP,0.048201
+2023-05-05,venta por stop: STLD,CF,0.022196
+2023-05-05,venta por stop: STLD,COP,0.074741
+2023-05-05,venta por stop: STLD,EFECTIVO,0.055696
+2023-05-05,venta por stop: STLD,ERIE,0.009742
+2023-05-05,venta por stop: STLD,GWW,0.019662
+2023-05-05,venta por stop: STLD,MPC,0.042477
+2023-05-05,venta por stop: STLD,MRK,0.111584
+2023-05-05,venta por stop: STLD,MRO,0.02811
+2023-05-05,venta por stop: STLD,NFLX,0.209986
+2023-05-05,venta por stop: STLD,NOC,0.051282
+2023-05-05,venta por stop: STLD,PAYX,0.020192
+2023-05-05,venta por stop: STLD,RJF,0.01296
+2023-05-05,venta por stop: STLD,ROL,0.012021
+2023-05-05,venta por stop: STLD,TPL,0.008041
+2023-05-05,venta por stop: STLD,V,0.147514
+2023-05-05,venta por stop: STLD,VLO,0.043577
+2023-05-05,venta por stop: STLD,VRTX,0.052845
+2023-05-17,venta por stop: TPL,ADM,0.028127
+2023-05-17,venta por stop: TPL,ADP,0.047437
+2023-05-17,venta por stop: TPL,CF,0.020408
+2023-05-17,venta por stop: TPL,COP,0.074537
+2023-05-17,venta por stop: TPL,EFECTIVO,0.062892
+2023-05-17,venta por stop: TPL,ERIE,0.009696
+2023-05-17,venta por stop: TPL,GWW,0.019377
+2023-05-17,venta por stop: TPL,MPC,0.043386
+2023-05-17,venta por stop: TPL,MRK,0.108506
+2023-05-17,venta por stop: TPL,MRO,0.027543
+2023-05-17,venta por stop: TPL,NFLX,0.218101
+2023-05-17,venta por stop: TPL,NOC,0.050766
+2023-05-17,venta por stop: TPL,PAYX,0.020067
+2023-05-17,venta por stop: TPL,RJF,0.012971
+2023-05-17,venta por stop: TPL,ROL,0.011966
+2023-05-17,venta por stop: TPL,V,0.147945
+2023-05-17,venta por stop: TPL,VLO,0.044951
+2023-05-17,venta por stop: TPL,VRTX,0.051324
+2023-05-31,venta por stop: CF,ADM,0.02693
+2023-05-31,venta por stop: CF,ADP,0.045688
+2023-05-31,venta por stop: CF,COP,0.073288
+2023-05-31,venta por stop: CF,EFECTIVO,0.08136
+2023-05-31,venta por stop: CF,ERIE,0.009001
+2023-05-31,venta por stop: CF,GWW,0.018567
+2023-05-31,venta por stop: CF,MPC,0.041111
+2023-05-31,venta por stop: CF,MRK,0.102504
+2023-05-31,venta por stop: CF,MRO,0.026839
+2023-05-31,venta por stop: CF,NFLX,0.251402
+2023-05-31,venta por stop: CF,NOC,0.049507
+2023-05-31,venta por stop: CF,PAYX,0.019544
+2023-05-31,venta por stop: CF,RJF,0.013443
+2023-05-31,venta por stop: CF,ROL,0.011119
+2023-05-31,venta por stop: CF,V,0.138011
+2023-05-31,venta por stop: CF,VLO,0.043352
+2023-05-31,venta por stop: CF,VRTX,0.048335
+2023-10-12,venta por stop: ALGN,AAPL,0.194179
+2023-10-12,venta por stop: ALGN,ACGL,0.010919
+2023-10-12,venta por stop: ALGN,ANET,0.026798
+2023-10-12,venta por stop: ALGN,BLDR,0.008151
+2023-10-12,venta por stop: ALGN,CDNS,0.010609
+2023-10-12,venta por stop: ALGN,CMG,0.026618
+2023-10-12,venta por stop: ALGN,CPRT,0.010388
+2023-10-12,venta por stop: ALGN,DHI,0.008781
+2023-10-12,venta por stop: ALGN,EFECTIVO,0.028121
+2023-10-12,venta por stop: ALGN,GWW,0.010525
+2023-10-12,venta por stop: ALGN,LW,0.009046
+2023-10-12,venta por stop: ALGN,META,0.222656
+2023-10-12,venta por stop: ALGN,NFLX,0.121669
+2023-10-12,venta por stop: ALGN,NVDA,0.195625
+2023-10-12,venta por stop: ALGN,NVR,0.009379
+2023-10-12,venta por stop: ALGN,SGEN,0.010457
+2023-10-12,venta por stop: ALGN,SYK,0.009189
+2023-10-12,venta por stop: ALGN,ULTA,0.00941
+2023-10-12,venta por stop: ALGN,V,0.067819
+2023-10-12,venta por stop: ALGN,WST,0.009662
+2023-10-23,venta por stop: BLDR,AAPL,0.190614
+2023-10-23,venta por stop: BLDR,ACGL,0.011176
+2023-10-23,venta por stop: BLDR,ANET,0.026333
+2023-10-23,venta por stop: BLDR,CDNS,0.010342
+2023-10-23,venta por stop: BLDR,CMG,0.027771
+2023-10-23,venta por stop: BLDR,CPRT,0.010231
+2023-10-23,venta por stop: BLDR,DHI,0.008874
+2023-10-23,venta por stop: BLDR,EFECTIVO,0.036799
+2023-10-23,venta por stop: BLDR,GWW,0.010164
+2023-10-23,venta por stop: BLDR,LW,0.009371
+2023-10-23,venta por stop: BLDR,META,0.220112
+2023-10-23,venta por stop: BLDR,NFLX,0.139486
+2023-10-23,venta por stop: BLDR,NVDA,0.18177
+2023-10-23,venta por stop: BLDR,NVR,0.008941
+2023-10-23,venta por stop: BLDR,SGEN,0.010856
+2023-10-23,venta por stop: BLDR,SYK,0.00976
+2023-10-23,venta por stop: BLDR,ULTA,0.009348
+2023-10-23,venta por stop: BLDR,V,0.068619
+2023-10-23,venta por stop: BLDR,WST,0.009433
+2024-07-22,venta por stop: LPLA,ADP,0.009813
+2024-07-22,venta por stop: LPLA,APH,0.009619
+2024-07-22,venta por stop: LPLA,CMG,0.033081
+2024-07-22,venta por stop: LPLA,COST,0.079206
+2024-07-22,venta por stop: LPLA,CSL,0.009969
+2024-07-22,venta por stop: LPLA,EFECTIVO,0.026827
+2024-07-22,venta por stop: LPLA,ETN,0.034368
+2024-07-22,venta por stop: LPLA,GWW,0.010146
+2024-07-22,venta por stop: LPLA,LLY,0.111488
+2024-07-22,venta por stop: LPLA,META,0.197439
+2024-07-22,venta por stop: LPLA,MLM,0.009681
+2024-07-22,venta por stop: LPLA,MPC,0.009121
+2024-07-22,venta por stop: LPLA,NFLX,0.108441
+2024-07-22,venta por stop: LPLA,NVDA,0.206439
+2024-07-22,venta por stop: LPLA,PEG,0.009757
+2024-07-22,venta por stop: LPLA,PGR,0.009913
+2024-07-22,venta por stop: LPLA,SCCO,0.008635
+2024-07-22,venta por stop: LPLA,TT,0.009994
+2024-07-22,venta por stop: LPLA,V,0.096372
+2024-07-22,venta por stop: LPLA,WAB,0.009689
+2024-12-19,venta por stop: TPL,AAPL,0.208679
+2024-12-19,venta por stop: TPL,ADP,0.009553
+2024-12-19,venta por stop: TPL,AFL,0.009013
+2024-12-19,venta por stop: TPL,CBRE,0.009176
+2024-12-19,venta por stop: TPL,COST,0.138895
+2024-12-19,venta por stop: TPL,EBAY,0.010245
+2024-12-19,venta por stop: TPL,EFECTIVO,0.02767
+2024-12-19,venta por stop: TPL,ETR,0.009635
+2024-12-19,venta por stop: TPL,FISV,0.00926
+2024-12-19,venta por stop: TPL,GWW,0.009091
+2024-12-19,venta por stop: TPL,NVDA,0.189097
+2024-12-19,venta por stop: TPL,NVR,0.008808
+2024-12-19,venta por stop: TPL,PEG,0.009019
+2024-12-19,venta por stop: TPL,PGR,0.043241
+2024-12-19,venta por stop: TPL,PSA,0.008587
+2024-12-19,venta por stop: TPL,TRV,0.009024
+2024-12-19,venta por stop: TPL,TT,0.009169
+2024-12-19,venta por stop: TPL,V,0.161854
+2024-12-19,venta por stop: TPL,WEC,0.009326
+2024-12-19,venta por stop: TPL,WMT,0.110657
+2025-04-09,venta por stop: AAPL,ADP,0.010009
+2025-04-09,venta por stop: AAPL,AFL,0.010046
+2025-04-09,venta por stop: AAPL,CBRE,0.009487
+2025-04-09,venta por stop: AAPL,COST,0.134366
+2025-04-09,venta por stop: AAPL,EBAY,0.009375
+2025-04-09,venta por stop: AAPL,EFECTIVO,0.190186
+2025-04-09,venta por stop: AAPL,ETR,0.010282
+2025-04-09,venta por stop: AAPL,FISV,0.042857
+2025-04-09,venta por stop: AAPL,GWW,0.009981
+2025-04-09,venta por stop: AAPL,NVDA,0.206841
+2025-04-09,venta por stop: AAPL,NVR,0.009879
+2025-04-09,venta por stop: AAPL,PEG,0.010788
+2025-04-09,venta por stop: AAPL,PGR,0.043929
+2025-04-09,venta por stop: AAPL,PSA,0.00936
+2025-04-09,venta por stop: AAPL,TPL,0.00942
+2025-04-09,venta por stop: AAPL,TRV,0.009987
+2025-04-09,venta por stop: AAPL,TT,0.010286
+2025-04-09,venta por stop: AAPL,V,0.137928
+2025-04-09,venta por stop: AAPL,WEC,0.010335
+2025-04-09,venta por stop: AAPL,WMT,0.114661
+2025-05-16,venta por stop: FISV,ADP,0.010038
+2025-05-16,venta por stop: FISV,AFL,0.009455
+2025-05-16,venta por stop: FISV,CBRE,0.009638
+2025-05-16,venta por stop: FISV,COST,0.13239
+2025-05-16,venta por stop: FISV,EBAY,0.009897
+2025-05-16,venta por stop: FISV,EFECTIVO,0.204332
+2025-05-16,venta por stop: FISV,ETR,0.009838
+2025-05-16,venta por stop: FISV,GWW,0.010508
+2025-05-16,venta por stop: FISV,NVDA,0.233079
+2025-05-16,venta por stop: FISV,NVR,0.009474
+2025-05-16,venta por stop: FISV,PEG,0.009711
+2025-05-16,venta por stop: FISV,PGR,0.042652
+2025-05-16,venta por stop: FISV,PSA,0.009549
+2025-05-16,venta por stop: FISV,TPL,0.010022
+2025-05-16,venta por stop: FISV,TRV,0.010205
+2025-05-16,venta por stop: FISV,TT,0.011984
+2025-05-16,venta por stop: FISV,V,0.141139
+2025-05-16,venta por stop: FISV,WEC,0.009673
+2025-05-16,venta por stop: FISV,WMT,0.116415
+2025-08-08,venta por stop: FTNT,ABT,0.036927
+2025-08-08,venta por stop: FTNT,ADP,0.020921
+2025-08-08,venta por stop: FTNT,AEE,0.010043
+2025-08-08,venta por stop: FTNT,AFL,0.009453
+2025-08-08,venta por stop: FTNT,COR,0.009238
+2025-08-08,venta por stop: FTNT,ED,0.009566
+2025-08-08,venta por stop: FTNT,EFECTIVO,0.026323
+2025-08-08,venta por stop: FTNT,HWM,0.009999
+2025-08-08,venta por stop: FTNT,KO,0.048416
+2025-08-08,venta por stop: FTNT,LLY,0.109541
+2025-08-08,venta por stop: FTNT,MA,0.059242
+2025-08-08,venta por stop: FTNT,NFLX,0.188199
+2025-08-08,venta por stop: FTNT,NVDA,0.252256
+2025-08-08,venta por stop: FTNT,PAYX,0.008597
+2025-08-08,venta por stop: FTNT,ROL,0.009567
+2025-08-08,venta por stop: FTNT,RSG,0.008729
+2025-08-08,venta por stop: FTNT,TPL,0.007286
+2025-08-08,venta por stop: FTNT,V,0.08274
+2025-08-08,venta por stop: FTNT,WEC,0.009804
+2025-08-08,venta por stop: FTNT,WMT,0.083153
+2026-06-30,venta por stop: ON,AMAT,0.058176
+2026-06-30,venta por stop: ON,AMD,0.184291
+2026-06-30,venta por stop: ON,CAT,0.034843
+2026-06-30,venta por stop: ON,CIEN,0.014453
+2026-06-30,venta por stop: ON,EFECTIVO,0.027149
+2026-06-30,venta por stop: ON,FIX,0.009284
+2026-06-30,venta por stop: ON,HAL,0.00735
+2026-06-30,venta por stop: ON,INTC,0.171466
+2026-06-30,venta por stop: ON,KEYS,0.008896
+2026-06-30,venta por stop: ON,KLAC,0.060892
+2026-06-30,venta por stop: ON,LITE,0.072251
+2026-06-30,venta por stop: ON,LRCX,0.04742
+2026-06-30,venta por stop: ON,MPWR,0.010382
+2026-06-30,venta por stop: ON,MU,0.188077
+2026-06-30,venta por stop: ON,RVMD,0.009838
+2026-06-30,venta por stop: ON,SCCO,0.00756
+2026-06-30,venta por stop: ON,SLB,0.010201
+2026-06-30,venta por stop: ON,TER,0.02158
+2026-06-30,venta por stop: ON,UI,0.007831
+2026-06-30,venta por stop: ON,WDC,0.04806
+2026-07-06,venta por stop: CIEN,AMAT,0.054586
+2026-07-06,venta por stop: CIEN,AMD,0.198612
+2026-07-06,venta por stop: CIEN,CAT,0.035836
+2026-07-06,venta por stop: CIEN,EFECTIVO,0.044767
+2026-07-06,venta por stop: CIEN,FIX,0.009465
+2026-07-06,venta por stop: CIEN,HAL,0.007963
+2026-07-06,venta por stop: CIEN,INTC,0.171843
+2026-07-06,venta por stop: CIEN,KEYS,0.009173
+2026-07-06,venta por stop: CIEN,KLAC,0.054431
+2026-07-06,venta por stop: CIEN,LITE,0.068875
+2026-07-06,venta por stop: CIEN,LRCX,0.043853
+2026-07-06,venta por stop: CIEN,MPWR,0.011395
+2026-07-06,venta por stop: CIEN,MU,0.181877
+2026-07-06,venta por stop: CIEN,RVMD,0.011132
+2026-07-06,venta por stop: CIEN,SCCO,0.008506
+2026-07-06,venta por stop: CIEN,SLB,0.01113
+2026-07-06,venta por stop: CIEN,TER,0.019469
+2026-07-06,venta por stop: CIEN,UI,0.008712
+2026-07-06,venta por stop: CIEN,WDC,0.048376
+2026-07-29,venta por stop: LITE,AMAT,0.051196
+2026-07-29,venta por stop: LITE,AMD,0.198928
+2026-07-29,venta por stop: LITE,CAT,0.0369
+2026-07-29,venta por stop: LITE,EFECTIVO,0.129869
+2026-07-29,venta por stop: LITE,FIX,0.010315
+2026-07-29,venta por stop: LITE,HAL,0.009523
+2026-07-29,venta por stop: LITE,INTC,0.147373
+2026-07-29,venta por stop: LITE,KEYS,0.010772
+2026-07-29,venta por stop: LITE,KLAC,0.051352
+2026-07-29,venta por stop: LITE,LRCX,0.040353
+2026-07-29,venta por stop: LITE,MPWR,0.013642
+2026-07-29,venta por stop: LITE,MU,0.178315
+2026-07-29,venta por stop: LITE,RVMD,0.013353
+2026-07-29,venta por stop: LITE,SCCO,0.010827
+2026-07-29,venta por stop: LITE,SLB,0.015353
+2026-07-29,venta por stop: LITE,TER,0.021475
+2026-07-29,venta por stop: LITE,UI,0.010764
+2026-07-29,venta por stop: LITE,WDC,0.049691
+2026-07-30,"venta por stop: MU, INTC",AMAT,0.052613
+2026-07-30,"venta por stop: MU, INTC",AMD,0.203821
+2026-07-30,"venta por stop: MU, INTC",CAT,0.035138
+2026-07-30,"venta por stop: MU, INTC",EFECTIVO,0.451209
+2026-07-30,"venta por stop: MU, INTC",FIX,0.010475
+2026-07-30,"venta por stop: MU, INTC",HAL,0.008873
+2026-07-30,"venta por stop: MU, INTC",KEYS,0.010424
+2026-07-30,"venta por stop: MU, INTC",KLAC,0.049174
+2026-07-30,"venta por stop: MU, INTC",LRCX,0.044151
+2026-07-30,"venta por stop: MU, INTC",MPWR,0.013148
+2026-07-30,"venta por stop: MU, INTC",RVMD,0.012967
+2026-07-30,"venta por stop: MU, INTC",SCCO,0.010525
+2026-07-30,"venta por stop: MU, INTC",SLB,0.014091
+2026-07-30,"venta por stop: MU, INTC",TER,0.021361
+2026-07-30,"venta por stop: MU, INTC",UI,0.010205
+2026-07-30,"venta por stop: MU, INTC",WDC,0.051827

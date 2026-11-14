@@ -1,1 +1,13 @@
 .env
+
+# Datos originales y bibliografia: no versionar
+referencias/
+
+# Resultados generados por corrida (historicos en reports/ y nuevos en operacion/reports/)
+reports/
+
+# Entorno local (incluye operacion/.venv/, recreable con `uv sync` desde operacion/)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

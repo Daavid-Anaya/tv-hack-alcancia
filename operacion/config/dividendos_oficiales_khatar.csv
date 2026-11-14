@@ -1,0 +1,6 @@
+# Importes oficiales de distribuciones en efectivo que sustituyen al valor inferido del adjusted_close en la fecha ex.
+# Solo se listan importes leídos en un documento primario (config/evidencia_etf.csv). Lo usa únicamente
+# config/khatar_historico_dbc_oficial.yaml; config/khatar_historico.yaml (corrida 20261113-212729) no lo usa.
+ticker,fecha,usd_por_accion,fuente
+DBC,2024-12-23,1.11582,https://www.sec.gov/Archives/edgar/data/1328237/000119312526083563/dbc-20251231.htm
+DBC,2025-12-22,0.74424,https://www.sec.gov/Archives/edgar/data/1328237/000119312526083563/dbc-20251231.htm

@@ -1,0 +1,136 @@
+# Configuración explícita de TAVAN | Quality Momentum, versión v63 = estrategia «Volumen 63 días, stop 25 %» (asignación
+# del usuario, 2026-11-14; no es una selección por rendimiento). Es la versión vigente de TAVAN; las corridas anteriores
+# (Experiment_1 con EMA 50/200) se presentan con config/tavan_producto.yaml (productos.yaml, versiones_anteriores).
+# Ningún texto se hereda de KIVUN, de KHATAR ni de la versión anterior de TAVAN. Marcadores {clave}: valores de la corrida.
+producto: tavan
+
+cartera:
+  nombre: "TAVAN — reproducción de pesos históricos (Volumen 63 días, stop 25 %)"
+  tipo: reproduccion_historica
+  reglas: >-
+    Reproduce los rebalanceos (semestrales más un reajuste a 63 sesiones) y las ventas registradas de la estrategia
+    «Volumen 63 días, stop 25 %»:
+    peso del bloque invertido = peso del motor ÷ 0.98 (el motor deja 2% de reserva) y × 0.70 una sola vez (70% invertido,
+    30% de efectivo objetivo en cada rebalanceo). En cada venta registrada se vende solo el instrumento indicado; las
+    demás posiciones no se rebalancean y el efectivo queda en efectivo hasta el siguiente rebalanceo. No se reconstruye
+    la regla del stop ni se añade una capa táctica.
+
+supuestos:
+  - >-
+    Pesos: cada rebalanceo del motor suma 98% invertido + 2% de efectivo (verificado en los 89). Se recupera el bloque
+    invertido (÷ 0.98, suma 1 ± 3e-6) y se escala × 0.70: nuestra reserva de 30% sustituye a la reserva de 2% del motor
+    (decisión del usuario, 2026-11-14).
+  - >-
+    Fechas de rebalanceo (junio y diciembre): señal al cierre de la sesión anterior y ejecución en la apertura de la fecha
+    registrada, según el README del motor Quality Momentum observado el 2026-11-14; ese archivo ya no está disponible:
+    evidencia observada anteriormente, no verificable de nuevo.
+  - >-
+    Reajustes a 63 sesiones (44 rebalanceos fuera de junio y diciembre): su momento no está documentado; supuesto
+    conservador (cierre de la fecha registrada, ejecución en la siguiente apertura válida). Cuatro están registrados en
+    feriados NYSE (2008-09-01, 2013-09-02, 2014-09-01, 2019-09-02): la señal usa la última sesión anterior.
+  - >-
+    Ventas por stop: su momento no está documentado. Supuesto conservador: la información está disponible al cierre de la
+    fecha registrada y la venta se ejecuta en la siguiente apertura válida. Escenario alternativo (sensibilidad): ejecución
+    en la apertura de la fecha registrada.
+  - >-
+    «Stop 25 %» es parte del nombre de la variante: no se sabe si se mide desde la compra o desde el máximo, ni si es
+    intradía o al cierre. Se reproducen los eventos registrados; el módulo no genera stops propios.
+  - >-
+    Adquisiciones (GLDN1, CHSI, ANDV en el historial completo): el motor las saca de la
+    cartera sin registrar acciones recibidas (aparentemente a efectivo); la simulación aplica el canje documentado en
+    config/eventos_corporativos.csv y vende lo recibido en el siguiente rebalanceo.
+
+restricciones:
+  limite_accion: "20% del patrimonio por acción (regla del reto): se audita por sesión; no hay ventas correctivas por deriva."
+  universo: "Acciones de EE. UU. en USD del universo del motor Quality Momentum; SHPG pendiente de decisión (P04)."
+
+evidencia:
+  datos:
+    fuentes: >-
+      Historial ../referencias/motor_quality_momentum/Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256
+      e1623e32…885e; copia idéntica en ../referencias/motor_kivun/, no usada) y fotografía al 2026-08-14 (SHA-256
+      abe162c6…04ab), importados con `pensionadas importar-eventos` (config/tavan_v63_*.csv). No son los libros de
+      Experiment_1 de las corridas TAVAN anteriores. Precios Data Curator/Sharadar, catálogo actual,
+      DFF, KN publicado y calendario NYSE.
+    disponibilidad: >-
+      Fechas de señal explícitas por fila (config/tavan_v63_rebalanceos.csv y config/tavan_v63_ventas.csv): rebalanceos semestrales
+      con regla documentada (observada, ya no verificable); reajustes a 63 sesiones y ventas con supuesto conservador. Desplazar la ejecución no demuestra que
+      el motor no use información posterior.
+    sesgos: >-
+      Motor externo: universo y sector actuales (README observado); selección de las 20 por puntaje y pesos por volumen
+      operado de 63 días (entre 1% y 20%) calculados por el motor; periodo de diseño de la variante y de su stop no documentado.
+  ejecucion:
+    efectivo: >-
+      Remuneración DFF. 70% invertido y 30% de efectivo objetivo en cada rebalanceo; las ventas registradas aumentan el
+      efectivo hasta el siguiente rebalanceo (no se fuerzan compras).
+    limites: "20% por acción auditado por sesión (regla del reto); sin ventas correctivas."
+  periodos_observados: >-
+    El historial del motor cubre 2004-06-01 a 2026-08-14 y ya fue observado al diseñar la variante (fecha y datos de
+    diseño no documentados): no hay prueba fuera de muestra independiente.
+  experimentos:
+    - nombre: "Reproducción de «Volumen 63 días, stop 25 %»"
+      resultado: "Única cartera simulada; sin capa táctica propia ni pasivo inventado."
+      detalle: "Sin EMA 50/200 encima de los stops (sería otro experimento). Un control sin stops sería un contrafactual separado."
+  eventos:
+    corporativos: "config/eventos_corporativos.csv (fusiones con fuente oficial; ANDV aproximado). El motor no muestra las acciones recibidas."
+    escisiones: "config/escisiones.csv (efectivo equivalente implícito en closeadj; aproximado)."
+    ventas_motor: "Ventas registradas por el motor (stops) en config/tavan_v63_ventas.csv; se registran con motivo propio en operaciones.csv."
+  lab: >-
+    Datos con el esquema del Data Curator (inferido). Backtest Engine, Attribution Analysis y Portfolio Construction no
+    se importan desde el backend: integración no verificada.
+
+limitaciones:
+  - "Resultado EXPLORATORIO: momento de los reajustes a 63 sesiones y de las ventas por stop no documentado (supuesto conservador)."
+  - "Reproducción parcial: {rebalanceos_usados} de {rebalanceos_archivo} rebalanceos; {pendientes_o_sin} pendiente(s) (P04)."
+  - "Simulación histórica sobre un periodo ya observado; no es track record ni prueba prospectiva."
+  - "KN es teórico, sin costos y 100% invertido; TAVAN v63 mantiene ≥30% de efectivo y más tras cada venta por stop."
+  - "Regla del stop no documentada; adquisiciones tratadas con el canje documentado, no como el motor; comisiones no confirmadas (P02)."
+  - "No se mezcla con las corridas anteriores de TAVAN (Experiment_1, EMA 50/200), que se conservan como versión histórica."
+  - "La evidencia del README del motor (fechas, reserva, costos) se observó el 2026-11-14 y ya no puede verificarse de nuevo."
+
+resumen_corrida:
+  etiqueta_cartera: "TAVAN — reproducción de pesos históricos (Volumen 63 días, stop 25 %)"
+  ejecucion_motor: "el motor externo no publica su precio de ejecución; se ejecuta en la apertura NYSE"
+  concentracion: "Concentración por acción auditada (límite de 20% del reto); clasificación sectorial histórica no verificada."
+  datos_precios: "Escisiones dentro de tenencias acreditadas como efectivo equivalente implícito en closeadj de Sharadar (aproximación)."
+  volumen: "volumen de Sharadar con doble ajuste en algunos splits"
+
+matriz:
+  R02:
+    estado: cumple verificado
+    evidencia: "Configuración con moneda USD obligatoria; precios Sharadar en USD; patrimonio, costos y efectivo en USD."
+    limitacion: "La moneda de los Parquet no está declarada en el archivo: se toma del catálogo actual."
+    siguiente_accion: "Ninguna."
+  R03:
+    estado: parcial
+    evidencia: "Registro: miembros de KN US Equity Core + acciones comunes domésticas en USD según el catálogo actual. Pendientes: {pendientes}."
+    limitacion: "Catálogo actual, no point-in-time; SHPG (domicilio fuera de EE. UU.) pendiente de decisión."
+    siguiente_accion: "Decisión del usuario sobre SHPG (P04)."
+  R07:
+    estado: no verificado
+    evidencia: "Pesos por volumen de 63 días y ventas por stop del motor externo; no se agrega ninguna regla propia (ni la EMA 50/200)."
+    limitacion: "No hay hipótesis económica fechada ni documentación de la regla del stop."
+    siguiente_accion: "Obtener del autor del motor la hipótesis, la fecha de diseño y la regla del stop."
+  R08:
+    estado: no verificado
+    evidencia: "Reproducción de eventos externos con fechas de señal explícitas; reajustes y ventas con supuesto conservador."
+    limitacion: "Se desconoce con qué datos y periodo se diseñó la variante; todo el periodo ya fue observado."
+    siguiente_accion: "Validación prospectiva (paper trading) en un encargo separado."
+  R10:
+    estado: parcial
+    evidencia: "Datos con el esquema del Data Curator (inferido). Atribución por acción conciliada propia; librerías del Lab no importadas."
+    limitacion: "Una librería instalada no demuestra integración ni licencia funcional."
+    siguiente_accion: "Comprobación mínima separada con Backtest Engine."
+  R11:
+    estado: parcial
+    evidencia: "Reporte HTML, configuración efectiva, manifiesto SHA-256, eventos del motor usados, contrastes con pesos realizados y fotografía final."
+    limitacion: "Reproducción parcial (SHPG) y momento de reajustes y stops supuesto; explicación contra sobreajuste documental."
+    siguiente_accion: "Decidir SHPG y documentar la regla del stop."
+
+reemplazos_texto:
+  "costos del control": "costos de la cartera reproducida"
+  "Motor de pesos (control)": "Motor de pesos (reproducción)"
+  "CAGR neto del control menos KN": "CAGR neto de la reproducción menos KN"
+  "control frente a KN": "reproducción frente a KN"
+  "el control mantiene 30% de efectivo": "la reproducción mantiene ≥30% de efectivo"
+  "El control no vende por este límite": "La reproducción no vende por este límite"

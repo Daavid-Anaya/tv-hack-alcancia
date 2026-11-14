@@ -1,0 +1,69 @@
+# Corrida de verificacion con la cartera de EJEMPLO. Edite este archivo o copie uno nuevo:
+# cambiar tickers/pesos = cambiar config/cartera_*.csv; no hace falta editar codigo.
+producto: kivun                 # tavan | kivun | khatar (kivun y khatar: solo pasivos, sin gestion activa)
+nombre_corrida: Verificación KIVUN Trend Factor con cartera de ejemplo
+es_ejemplo: true                # marca el reporte como NO oficial
+moneda: USD                     # unica moneda admitida
+capital_inicial_usd: 1000000
+
+cartera:
+  archivo: config/cartera_ejemplo.csv   # CSV o TXT delimitado con columnas ticker,peso
+  suma_objetivo: 0.70                   # pesos sobre el patrimonio total
+  tolerancia_suma: 0.000001             # sin normalizacion silenciosa
+  peso_maximo_activo: 0.70              # limite por instrumento (fraccion del patrimonio)
+
+efectivo:
+  objetivo: 0.30                # reserva objetivo en cada rebalanceo; deriva entre fechas
+  remuneracion: dff             # dff | cero
+  base_dias: 360                # Act/360
+
+fechas:
+  inicio: 2000-01-03
+  fin: 2026-08-14               # ultimo precio disponible en referencias/Time_Series
+
+particion:                      # cronologica, sin solapamiento
+  calibracion: [2000-01-03, 2012-12-31]
+  validacion: [2013-01-01, 2019-12-31]
+  prueba: [2020-01-01, 2026-08-14]
+
+datos:
+  directorio_series: ../referencias/Time_Series
+  lista_us_equity: ../referencias/Copia de KN_US_Equity_Core/KN_US_Equity_Core_Tickers.csv
+  registro_etf: config/etf_elegibles.yaml
+  archivo_efectivo: ../referencias/Time_Series/DFF.parquet      # tasa DFF (FRED), anual decimal, 7 días
+  calendario: config/calendario_sesiones.csv                # sesiones NYSE por reglas documentadas (pensionadas calendario)
+  archivo_benchmark: ../referencias/Copia de KN_US_Equity_Core/KN_US_Equity_Core_Returns_Daily.csv  # serie publicada
+  archivo_escisiones: config/escisiones.csv                  # distribuciones no monetarias documentadas
+  catalogo: ../referencias/Time_Series/Copia de tickers_bulk.csv  # catálogo actual (no point-in-time)
+
+benchmark:
+  principal: KN_US_Equity_Core  # benchmark del reto (ruta con código); serie publicada
+  opcional: SPY                # comparación opcional; si no hay serie local se omite con aviso
+
+ejecucion:
+  retraso_sesiones: 1           # senal al cierre de t -> apertura de t+1 (minimo 1)
+  fracciones: false             # acciones enteras
+  tolerancia_peso: 0.001        # no operar diferencias menores a 0.1% del patrimonio
+  max_sesiones_sin_cotizacion: 5 # mas sesiones seguidas sin cotizacion detiene la corrida
+  participacion_maxima: 0.05    # orden <= 5% del monto operado medio previo (null desactiva)
+  ventana_volumen_sesiones: 20  # sesiones ANTERIORES a la ejecucion usadas para el monto medio
+  deslistado: bloquear          # unica politica aprobada
+
+costos:
+  spread_bps_por_lado: 5
+  comision_por_accion_usd: 0    # tarifa no confirmada: 0 y se declara la exclusion
+  comision_minima_usd: 0
+  comision_confirmada: false
+
+gestion_activa:
+  habilitada: false             # sin reglas activas aprobadas para este producto: habilitarla se rechaza
+  archivo_experimentos: config/experimentos.yaml
+
+regimenes:                      # clasificacion causal (tiempo real)
+  adx_periodo: 14
+  adx_umbral: 20
+  media_ventana: 50
+  pendiente_ventana: 20
+  confirmacion_sesiones: 5
+  retro_umbral_giro: 0.15       # descriptiva: fechado de picos y valles con giros >= 15% (usa futuro)
+  retro_umbral_lateral_anual: 0.10  # tramo lateral si |rendimiento anualizado| < 10%

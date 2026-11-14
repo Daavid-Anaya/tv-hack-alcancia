@@ -1,0 +1,86 @@
+# Configuración explícita de TAVAN: textos de evidencia, limitaciones, filas de la matriz del reto y líneas del resumen
+# de corrida que antes eran los valores predeterminados del código (contrato_producto, cumplimiento, cli). Se trasladaron
+# sin cambiar una palabra (P2 de docs/AUDITORIA_ARQUITECTURA.md); el contrato de TAVAN debe salir idéntico.
+# Marcadores {clave}: valores que calcula cada corrida (contrato_producto._contexto_textos y cumplimiento.matriz).
+# Solo aplica a TAVAN (src/pensionadas/productos.yaml, tavan.configuracion_producto).
+producto: tavan
+
+evidencia:
+  datos:
+    fuentes: "Precios Data Curator/Sharadar (176 columnas), catálogo TICKERS actual, DFF (FRED, inferido), KN publicado, calendario NYSE."
+    disponibilidad: "Señal con el cierre de t y ejecución en la apertura de t+1. DFF solo contable (publicación t+1 ~9:00 ET)."
+    sesgos: "Sector actual en el motor externo; universo con supervivencia; catálogo actual; precios ajustados redondeados a 3 decimales."
+  ejecucion:
+    limites: "20% por acción auditado por sesión (regla del reto); sin ventas correctivas en el control."
+  periodos_observados: "Todo el tramo 2015-12-01 a 2026-08-14 ya fue observado por el protocolo de 16 candidatos: no hay prueba fuera de muestra independiente."
+  # Hipótesis de la capa activa: solo se incluye si la corrida tiene capa activa.
+  hipotesis_capa_activa:
+    componente: "Capa táctica EMA 50/200"
+    texto: "Seguir la tendencia por activo con un cruce EMA 50/200 reduce caídas."
+    fecha_formulacion: "2026-11-13"
+    previa: "no"
+    motivo_fecha: "Redactada después de observar el tramo 2015-2023; no es una hipótesis previa."
+  experimentos:
+    - nombre: "Protocolo de 16 candidatos (config/experimentos.yaml)"
+      resultado: "Ningún candidato aprobado (resultado negativo conservado)."
+      detalle: "{resultado_anterior}"
+    - nombre: "EMA 50/200 fija"
+      resultado: "Simulada como EXPERIMENTAL; no ganadora."
+      detalle: "{posiciones_sin_senal} posiciones sin señal válida en efectivo."
+      requiere_experimento: true
+  eventos:
+    corporativos: "config/eventos_corporativos.csv (fusiones con fuente oficial; ANDV aproximado)."
+    escisiones: "config/escisiones.csv (6 distribuciones; efectivo equivalente implícito en closeadj; aproximado)."
+  lab: "Datos con el esquema del Data Curator (inferido). Backtest Engine, Attribution Analysis y Portfolio Construction instalados pero no importados por el backend: integración no verificada."
+
+limitaciones:
+  - "Reproducción parcial: {rebalanceos_usados} de {rebalanceos_archivo} rebalanceos; {pendientes_o_sin} pendiente(s)."
+  - "Simulación histórica sobre un tramo ya observado; no es track record ni prueba prospectiva."
+  - "KN es teórico, sin costos y 100% invertido; el control mantiene ≈30% de efectivo."
+  - "Escisiones aproximadas; comisiones no confirmadas; control de volumen no verificado."
+  - "Clasificación sectorial histórica no verificada."
+
+anexos:
+  erratas: "docs/RESULTADOS_VERIFICACION.md (erratum de 20261113-163451)"
+
+# Líneas del resumen de corrida (cli/corrida.resumen_corrida) y del requisito R05.
+resumen_corrida:
+  etiqueta_cartera: "CONTROL"
+  ejecucion_motor: "el motor externo usó VWAP diario y precios ajustados"
+  concentracion: "Clasificación sectorial histórica no verificada; concentración por acción auditada (límite de 20% del reto)."
+  datos_precios: "Escisiones dentro de tenencias acreditadas como efectivo equivalente implícito en closeadj de Sharadar (aproximación)."
+  volumen: "volumen de Sharadar con doble ajuste en algunos splits"
+
+# Filas de la matriz del reto que se escriben AL CORRER (cumplimiento.matriz). No se aplican al regenerar el contrato
+# desde una corrida guardada: la corrida conserva el texto con que se generó.
+matriz:
+  R02:
+    estado: cumple verificado
+    evidencia: "Configuración con moneda USD obligatoria (otra moneda se rechaza); precios Sharadar en USD; catálogo con currency = USD para las acciones admitidas; patrimonio, costos y efectivo en USD."
+    limitacion: "La moneda de los Parquet no está declarada en el archivo: se toma del catálogo actual."
+    siguiente_accion: "Ninguna."
+  R03:
+    estado: parcial
+    evidencia: "Registro: miembros de KN US Equity Core + acciones comunes domésticas en USD con domicilio U.S.A según el catálogo actual + ETF declarados. Pendientes: {pendientes}."
+    limitacion: "El catálogo es actual, no point-in-time. Regla del reto (acciones y ETF de cualquier clase) más amplia que el mandato interno (US Equity/ETF de EE. UU. en USD)."
+    siguiente_accion: "Decisión del usuario sobre SHPG y sobre ampliar el universo."
+  R07:
+    estado: no cumple
+    evidencia: "La regla EMA 50/200 se fijó el 2026-11-13 después de observar el tramo 2015-2023 (protocolo de 16 candidatos sin ganador). Las señales responden al precio, pero no hay hipótesis económica previa fechada ni mecanismo adaptativo."
+    limitacion: "Responder a señales no demuestra por sí solo el criterio de modelos dinámicos."
+    siguiente_accion: "Redactar y fechar una hipótesis económica antes de evaluar un nuevo experimento con datos no observados."
+  R08:
+    estado: parcial
+    evidencia: "Partición fija calibración/validación/prueba; pruebas de no anticipación (alterar el futuro no cambia señales); registro del protocolo previo. La regla EMA no se optimizó."
+    limitacion: "Todo el tramo 2015-2026 ya fue observado: no hay datos no usados para diseñar. Sesgos conocidos: sector actual en el motor externo, universo con supervivencia, catálogo actual."
+    siguiente_accion: "Validación prospectiva (paper trading) en un encargo separado."
+  R10:
+    estado: parcial
+    evidencia: "Datos con el esquema del Data Curator (inferido por las etiquetas de columnas). Atribución por acción conciliada propia. Backtest Engine, Attribution Analysis y Portfolio Construction están instalados en el entorno, pero ningún módulo del backend los importa."
+    limitacion: "Una librería instalada no demuestra integración ni licencia funcional."
+    siguiente_accion: "Comprobación mínima separada: valorar el libro del control con Backtest Engine y comparar curvas."
+  R11:
+    estado: parcial
+    evidencia: "Reporte HTML, configuración efectiva, manifiesto con SHA-256, cobertura y casos, validaciones y registro del protocolo anterior."
+    limitacion: "Reproducción parcial (22 de 45 rebalanceos); la explicación contra sobreajuste es documental, no una prueba con datos no observados."
+    siguiente_accion: "Ampliar cobertura cuando se decida SHPG."

@@ -1,0 +1,17 @@
+# Discrepancias revisadas entre el rendimiento total propio (cierre bruto + eventos) y la serie ajustada del proveedor.
+# Solo se aceptan las listadas, con motivo y fuente; cualquier otra discrepancia dentro de una tenencia detiene la corrida.
+#
+# GLD (2008). Convención que debería cumplir el adjusted_close: en una serie ajustada hacia atrás, el cociente
+# adjusted_close/close es constante entre eventos, solo cambia en la fecha ex de una distribución o de un split, y en ese
+# caso disminuye hacia el pasado (≤ 1 antes del evento). GLD no genera ingresos ni distribuye (ficha del emisor,
+# config/evidencia_etf.csv), así que el cociente debería ser 1 en todo el periodo.
+# Lo observado en el CSV: el cociente varía de un día a otro sin evento (2008-09-11 0.99768, 2008-09-12 1.0,
+# 2008-09-15 0.99781, 2008-09-16 1.00379, 2008-09-17 1.0, 2008-09-18 0.99460, 2008-09-19 0.99549; 2008-10-06 1.0,
+# 2008-10-07 0.99510, 2008-10-08 0.99743) y en una fecha supera 1. Eso no es coherente con la convención descrita y no
+# se explica con distribuciones; la causa en el proveedor no se conoce.
+# Tratamiento: se usa el cierre bruto (close), que no presenta saltos en esas fechas, y no se corrige ni se sustituye
+# ningún valor. El adjusted_close de GLD solo se usa para auditar.
+ticker,fecha,motivo,fuente
+GLD,2008-09-16,"adjusted_close/close = 1.00379 sin distribución ni split (la convención exige 1 en un fondo sin distribuciones): discrepancia del ajustado del proveedor; se usa el cierre bruto",https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld
+GLD,2008-09-18,"adjusted_close/close = 0.99460 sin distribución ni split (1.0 el día previo): discrepancia del ajustado del proveedor; se usa el cierre bruto",https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld
+GLD,2008-10-07,"adjusted_close/close = 0.99510 sin distribución ni split (1.0 el día previo): discrepancia del ajustado del proveedor; se usa el cierre bruto",https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld

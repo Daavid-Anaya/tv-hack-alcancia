@@ -1,0 +1,81 @@
+# KIVUN: reproducción de «Máxima diversificación, stop 20 %» (pesos ÷0.98 ×0.70 y ventas registradas) frente a KN US Equity Core.
+# Origen: ../referencias/motor_kivun/Estrategias_finales_tickers_y_pesos_historial.csv (estrategia «Máxima diversificación, stop 20 %», nombre exacto), intacto.
+# Importado con `pensionadas importar-eventos` a config/kivun_rebalanceos.csv y config/kivun_ventas.csv (procedencia,
+# hashes y sumas por fecha en config/kivun_procedencia.csv).
+# Pesos: peso_motor (98% invertido + 2% de reserva del motor) -> peso_bloque_invertido = peso_motor / 0.98 (suma 1) ->
+# x 0.70 una sola vez (70% invertido, 30% de efectivo objetivo en cada rebalanceo; nuestra reserva sustituye a la del motor).
+# Ventas registradas por el motor (stops): solo se vende el instrumento indicado; el resto no se rebalancea y el efectivo
+# queda en efectivo hasta el siguiente rebalanceo. No se reconstruye la regla del stop.
+# Fechas: explícitas por fila (fecha_senal, base_fecha). Rebalanceos de junio y diciembre: regla documentada en el README
+# del motor (observado el 2026-11-14, ya no disponible). Demás eventos: supuesto conservador (cierre de la fecha
+# registrada, ejecución en la siguiente apertura válida). Resultado exploratorio.
+producto: kivun
+nombre_corrida: "KIVUN: reproducción de «Máxima diversificación, stop 20 %» (pesos ÷0.98 ×0.70 y ventas registradas) frente a KN US Equity Core"
+es_ejemplo: false
+moneda: USD
+capital_inicial_usd: 1000000
+
+cartera:
+  modo: historica
+  convencion_origen: peso_bloque_invertido_suma_1
+  convencion_fechas: fecha_senal_explicita
+  archivo: config/kivun_rebalanceos.csv
+  archivo_ventas: config/kivun_ventas.csv
+  archivo_pesos_realizados: config/kivun_pesos_realizados_motor.csv   # solo verificación (pesos realizados del motor)
+  archivo_fotografia: config/kivun_fotografia_final.csv              # solo verificación (fotografía a mercado)
+  archivo_eventos: config/eventos_corporativos.csv
+  suma_objetivo: 0.70
+  tolerancia_suma: 0.00001      # 6 decimales en origen x hasta 20 filas, tras / 0.98 (máx. observado 3.1e-6)
+  peso_maximo_activo: 0.70
+
+efectivo:
+  objetivo: 0.30
+  remuneracion: dff
+  base_dias: 360
+
+fechas:
+  inicio: 2015-12-01            # primer rebalanceo posterior a la última tenencia de SHPG (P04: elegibilidad pendiente). Validado
+                                # desde 2004-06-01: SHPG es el único bloqueo; el tramo 2004-06-01 a 2013-11-29 queda como verificación opcional.
+  fin: 2026-08-14
+
+datos:
+  directorio_series: ../referencias/Time_Series
+  lista_us_equity: ../referencias/Copia de KN_US_Equity_Core/KN_US_Equity_Core_Tickers.csv
+  registro_etf: config/etf_elegibles.yaml
+  archivo_efectivo: ../referencias/Time_Series/DFF.parquet
+  calendario: config/calendario_sesiones.csv
+  archivo_benchmark: ../referencias/Copia de KN_US_Equity_Core/KN_US_Equity_Core_Returns_Daily.csv
+  archivo_escisiones: config/escisiones.csv
+  catalogo: ../referencias/Time_Series/Copia de tickers_bulk.csv
+
+benchmark:
+  principal: KN_US_Equity_Core
+  opcional: SPY
+
+ejecucion:
+  retraso_sesiones: 1
+  fracciones: false
+  tolerancia_peso: 0.001
+  max_sesiones_sin_cotizacion: 5
+  participacion_maxima: 0.05
+  ventana_volumen_sesiones: 20
+  deslistado: bloquear
+
+costos:
+  spread_bps_por_lado: 5
+  comision_por_accion_usd: 0    # P02: tarifa propia no confirmada
+  comision_minima_usd: 0
+  comision_confirmada: false
+  comision_referencia_usd: 0.005  # comisión del motor de origen (README observado): solo escenario de sensibilidad
+
+gestion_activa:
+  habilitada: false             # sin EMA ni capa táctica: los stops ya están en los eventos del motor
+
+regimenes:
+  adx_periodo: 14
+  adx_umbral: 20
+  media_ventana: 50
+  pendiente_ventana: 20
+  confirmacion_sesiones: 5
+  retro_umbral_giro: 0.15
+  retro_umbral_lateral_anual: 0.10
