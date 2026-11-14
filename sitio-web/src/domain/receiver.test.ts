@@ -8,6 +8,7 @@ import { POCKET } from "./pocket";
 import {
   RECEIVER_ERROR,
   ReceiverOperationError,
+  STORE_CREDENTIAL,
   blockCard,
   cashOut,
   createReceiver,
@@ -73,16 +74,37 @@ describe("receiving a transfer (F3)", () => {
 
 describe("cash out at the store (F3, RN-20)", () => {
   it("debits the card and records where and when", () => {
-    const after = cashOut(mary(), { id: "c1", amount: mxn(100_000), place: "OXXO Centro", at });
+    const after = cashOut(
+      mary(),
+      { id: "c1", amount: mxn(100_000), place: "OXXO Centro", at },
+      STORE_CREDENTIAL.CARD_AND_PIN,
+    );
 
     expect(after.cardBalance).toEqual(mxn(259_000));
     expect(after.cashOuts).toEqual([{ id: "c1", amount: mxn(100_000), place: "OXXO Centro", at }]);
   });
 
   it("cannot take more than the balance, nothing, or from a blocked card", () => {
-    expectReason(() => cashOut(mary(), { id: "c1", amount: mxn(400_000), place: "OXXO", at }), RECEIVER_ERROR.INSUFFICIENT_BALANCE);
-    expectReason(() => cashOut(mary(), { id: "c1", amount: mxn(0), place: "OXXO", at }), RECEIVER_ERROR.INVALID_AMOUNT);
-    expectReason(() => cashOut(blockCard(mary()), { id: "c1", amount: mxn(100), place: "OXXO", at }), RECEIVER_ERROR.CARD_BLOCKED);
+    expectReason(
+      () => cashOut(mary(), { id: "c1", amount: mxn(400_000), place: "OXXO", at }, STORE_CREDENTIAL.CARD_AND_PIN),
+      RECEIVER_ERROR.INSUFFICIENT_BALANCE,
+    );
+    expectReason(
+      () => cashOut(mary(), { id: "c1", amount: mxn(0), place: "OXXO", at }, STORE_CREDENTIAL.CARD_AND_PIN),
+      RECEIVER_ERROR.INVALID_AMOUNT,
+    );
+    expectReason(
+      () =>
+        cashOut(blockCard(mary()), { id: "c1", amount: mxn(100), place: "OXXO", at }, STORE_CREDENTIAL.CARD_AND_PIN),
+      RECEIVER_ERROR.CARD_BLOCKED,
+    );
+  });
+
+  it("asks for her card and PIN, or her code with her INE; the code alone is never enough", () => {
+    const cash = { id: "c1", amount: mxn(100_000), place: "OXXO", at };
+
+    expect(cashOut(mary(), cash, STORE_CREDENTIAL.CODE_AND_INE).cardBalance).toEqual(mxn(259_000));
+    expectReason(() => cashOut(mary(), cash, STORE_CREDENTIAL.CODE_ONLY), RECEIVER_ERROR.MISSING_STORE_CREDENTIALS);
   });
 });
 

@@ -38,6 +38,8 @@ export const RECEIVER_ERROR = {
   BELOW_MINIMUM: "below_minimum",
   /** F6: a payment with her code or CLABE below the minimum is not accepted. */
   DEPOSIT_BELOW_MINIMUM: "deposit_below_minimum",
+  /** RN-20: the store asked for her card and PIN, or her code with her INE. */
+  MISSING_STORE_CREDENTIALS: "missing_store_credentials",
 } as const;
 
 export type ReceiverErrorReason = (typeof RECEIVER_ERROR)[keyof typeof RECEIVER_ERROR];
@@ -88,8 +90,26 @@ function takeFromCard(receiver: Receiver, amount: Money): Money {
   return subtractMoney(receiver.cardBalance, amount);
 }
 
-/** F3 steps 2–3: cash at the store with her card and PIN (RN-20). */
-export function cashOut(receiver: Receiver, cash: CashOut): Receiver {
+/** What is shown at the store counter to cash out. */
+export const STORE_CREDENTIAL = {
+  CARD_AND_PIN: "card_and_pin",
+  CODE_AND_INE: "code_and_ine",
+  /** F11: what a scammer could get by deceiving her; never enough. */
+  CODE_ONLY: "code_only",
+} as const;
+
+export type StoreCredential = (typeof STORE_CREDENTIAL)[keyof typeof STORE_CREDENTIAL];
+
+/** RN-20: her card and PIN, or her code with her INE. */
+export function acceptsStoreCredential(credential: StoreCredential): boolean {
+  return credential === STORE_CREDENTIAL.CARD_AND_PIN || credential === STORE_CREDENTIAL.CODE_AND_INE;
+}
+
+/** F3 steps 2–3: cash at the store, only with the holder's credentials (RN-20). */
+export function cashOut(receiver: Receiver, cash: CashOut, credential: StoreCredential): Receiver {
+  if (!acceptsStoreCredential(credential)) {
+    throw new ReceiverOperationError(RECEIVER_ERROR.MISSING_STORE_CREDENTIALS);
+  }
   const cardBalance = takeFromCard(receiver, cash.amount);
   return { ...receiver, cardBalance, cashOuts: [...receiver.cashOuts, cash] };
 }

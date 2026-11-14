@@ -14,9 +14,11 @@ import {
   type ReceiverState,
 } from "@/application/whatsapp";
 import type { Money } from "@/domain/money";
+import { STORE_CREDENTIAL } from "@/domain/receiver";
 import { getDemoServices } from "@/infrastructure/demo-container";
 import { ChatMessage } from "./chat-message";
 import { ReferencePayment } from "./reference-payment";
+import { SCAMMER_STORE, ScamSimulation } from "./scam-simulation";
 import { DEMO_STORE, StoreTerminal } from "./store-terminal";
 
 const QUICK_REPLIES = ["1", "2", "3", "4", "5"];
@@ -88,9 +90,25 @@ export function WhatsAppDemo() {
     reply(draft);
   };
   const cashOut = (amount: Money) =>
-    update(cashOutAtStore(getDemoServices(), receiver.phone, { amount, place: DEMO_STORE }));
+    update(
+      cashOutAtStore(getDemoServices(), receiver.phone, {
+        amount,
+        place: DEMO_STORE,
+        credential: STORE_CREDENTIAL.CARD_AND_PIN,
+      }),
+    );
+  const scammerCashOut = (amount: Money) =>
+    update(
+      cashOutAtStore(getDemoServices(), receiver.phone, {
+        amount,
+        place: SCAMMER_STORE,
+        credential: STORE_CREDENTIAL.CODE_ONLY,
+      }),
+    );
   const notMe = () => void update(reportNotMe(getDemoServices(), receiver.phone));
   const paymentReference = latestPaymentReference(state.conversation);
+  const transferNotice = state.conversation.find((event) => event.type === CHAT_EVENT.TRANSFER_NOTICE);
+  const senderName = transferNotice?.type === CHAT_EVENT.TRANSFER_NOTICE ? transferNotice.senderName : null;
   const payWith = (reference: PaymentReferenceEvent) => (amount: Money) =>
     update(payWithReference(getDemoServices(), receiver.phone, { method: reference.method, amount }));
 
@@ -171,6 +189,12 @@ export function WhatsAppDemo() {
               onPay={payWith(paymentReference)}
             />
           ) : null}
+          <ScamSimulation
+            receiverName={receiver.name}
+            senderName={senderName}
+            onAskForHelp={() => reply("4")}
+            onScammerCashOut={scammerCashOut}
+          />
           <StoreTerminal
             receiverName={receiver.name}
             cardBalance={receiver.cardBalance}

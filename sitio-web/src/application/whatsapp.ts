@@ -23,6 +23,7 @@ import {
   type Receiver,
   RECEIVER_ERROR,
   type ReceiverErrorReason,
+  type StoreCredential,
 } from "@/domain/receiver";
 import type { PayoutMethod, Recipient } from "@/domain/recipient";
 import { scoreRiskProfile, type RiskAnswers } from "@/domain/risk-profile";
@@ -35,10 +36,14 @@ import type { Clock, IdGenerator } from "./ports/system-ports";
 /** Path of the secure link on the official domain (RF-20 CA1). */
 export const WALLET_LINK_PATH = "/abrir-cartera";
 
+/** Example support agent who answers option "4" in the demo. */
+const DEMO_AGENT = "Lucía";
+
 /** The Spin card she authorizes for savings (F4 step 6). */
 const SAVING_CARD = "Tarjeta Spin";
 
-export const CHAT_SENDER = { BOT: "bot", USER: "user" } as const;
+/** AGENT: a person of Alcancía who answers in the same verified chat (F11 step 3). */
+export const CHAT_SENDER = { BOT: "bot", USER: "user", AGENT: "agent" } as const;
 
 export type ChatSender = (typeof CHAT_SENDER)[keyof typeof CHAT_SENDER];
 
@@ -57,6 +62,8 @@ export const CHAT_EVENT = {
   NO_WALLET: "no_wallet",
   STRATEGY_INFO: "strategy_info",
   HUMAN_REQUESTED: "human_requested",
+  AGENT_JOINED: "agent_joined",
+  CASH_OUT_BLOCKED: "cash_out_blocked",
   /** F6 step 2: asks how she wants to pay. */
   PAYMENT_DETAILS: "payment_details",
   PAYMENT_REFERENCE: "payment_reference",
@@ -101,6 +108,9 @@ export type ChatEvent = EventBase &
     | { readonly type: typeof CHAT_EVENT.NO_WALLET }
     | { readonly type: typeof CHAT_EVENT.STRATEGY_INFO; readonly strategyId: StrategyId | null }
     | { readonly type: typeof CHAT_EVENT.HUMAN_REQUESTED }
+    | { readonly type: typeof CHAT_EVENT.AGENT_JOINED; readonly agentName: string }
+    /** F11 step 4 (RN-20): someone tried to cash out without her card and PIN; nothing was paid. */
+    | { readonly type: typeof CHAT_EVENT.CASH_OUT_BLOCKED; readonly amount: Money; readonly place: string }
     | { readonly type: typeof CHAT_EVENT.PAYMENT_DETAILS }
     | {
         readonly type: typeof CHAT_EVENT.PAYMENT_REFERENCE;
@@ -293,7 +303,10 @@ async function answerMenuOption(deps: WhatsAppDeps, state: ReceiverState, option
     case "3":
       return bot(deps, state, { type: CHAT_EVENT.STRATEGY_INFO, strategyId: wallet?.strategyId ?? null });
     case "4":
-      return bot(deps, state, { type: CHAT_EVENT.HUMAN_REQUESTED });
+      return append(deps, bot(deps, state, { type: CHAT_EVENT.HUMAN_REQUESTED }), CHAT_SENDER.AGENT, {
+        type: CHAT_EVENT.AGENT_JOINED,
+        agentName: DEMO_AGENT,
+      });
     case "5":
       if (!wallet) {
         return bot(deps, state, { type: CHAT_EVENT.NO_WALLET });
@@ -363,6 +376,8 @@ export async function sendReply(deps: WhatsAppDeps, phone: string, text: string)
 export interface StoreCashOutInput {
   readonly amount: Money;
   readonly place: string;
+  /** What was shown at the counter (RN-20). */
+  readonly credential: StoreCredential;
 }
 
 /** F3 steps 2–4: the store terminal debits her card and WhatsApp confirms it (RF-21). */
@@ -374,15 +389,20 @@ export async function cashOutAtStore(
   const state = await requireState(deps, phone);
   let next: ReceiverState;
   try {
-    const receiver = cashOut(state.receiver, {
-      id: deps.ids.next(),
-      amount: input.amount,
-      place: input.place,
-      at: deps.clock.now().toISOString(),
-    });
+    const receiver = cashOut(
+      state.receiver,
+      { id: deps.ids.next(), amount: input.amount, place: input.place, at: deps.clock.now().toISOString() },
+      input.credential,
+    );
     next = bot(deps, { ...state, receiver }, { type: CHAT_EVENT.CASH_OUT, amount: input.amount, place: input.place });
   } catch (error) {
-    next = bot(deps, state, rejection(error));
+    const blocked =
+      error instanceof ReceiverOperationError && error.reason === RECEIVER_ERROR.MISSING_STORE_CREDENTIALS;
+    next = bot(
+      deps,
+      state,
+      blocked ? { type: CHAT_EVENT.CASH_OUT_BLOCKED, amount: input.amount, place: input.place } : rejection(error),
+    );
   }
   await deps.receivers.save(next);
   return next;

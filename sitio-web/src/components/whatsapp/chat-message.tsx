@@ -14,6 +14,7 @@ const REJECTION_TEXT: Record<ReceiverErrorReason, string> = {
   [RECEIVER_ERROR.NO_WALLET]: "Primero abre tu cartera: responde 1.",
   [RECEIVER_ERROR.MISSING_AUTHORIZATION]: "Falta tu autorización para guardar desde tu tarjeta.",
   [RECEIVER_ERROR.BELOW_MINIMUM]: "El mínimo para guardar es $50.00 MXN. Responde 1 para intentarlo de nuevo.",
+  [RECEIVER_ERROR.MISSING_STORE_CREDENTIALS]: "Para cobrar se necesita tu tarjeta y tu NIP, o tu código con tu INE.",
   [RECEIVER_ERROR.DEPOSIT_BELOW_MINIMUM]:
     "No se recibió el pago: el mínimo para aportar es $50.00 MXN. Puedes usar los mismos datos.",
 };
@@ -46,6 +47,13 @@ function NotMeButton({ blocked, onClick }: { readonly blocked: boolean; readonly
   );
 }
 
+/** RN-19: every message about money reminds her what Alcancía never asks for. */
+function NipReminder() {
+  return (
+    <p className="mt-2 text-sm">🔒 Alcancía nunca te pedirá tu NIP, tu contraseña ni que deposites a otra persona.</p>
+  );
+}
+
 function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessageProps): ReactNode {
   switch (event.type) {
     case CHAT_EVENT.TRANSFER_NOTICE:
@@ -56,9 +64,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
             <strong>{formatMoney(event.amount)}</strong>. Ya puedes cobrarlo.
           </p>
           <p className="mt-2">{PAYOUT_REQUIREMENT[event.payoutMethod]}</p>
-          <p className="mt-2 text-sm">
-            🔒 Alcancía nunca te pedirá tu NIP, tu contraseña ni que deposites a otra persona.
-          </p>
+          <NipReminder />
         </>
       );
     case CHAT_EVENT.MENU:
@@ -71,6 +77,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
             ))}
           </ul>
           <p className="mt-2 text-sm opacity-80">Por WhatsApp nunca se retira dinero.</p>
+          <NipReminder />
         </>
       );
     case CHAT_EVENT.TEXT:
@@ -82,8 +89,29 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
             Retiraste <strong>{formatMoney(event.amount)}</strong> en {event.place}.
           </p>
           <p className="mt-1 text-sm">{formatDateTime(event.at)}</p>
+          <NipReminder />
           <NotMeButton blocked={cardBlocked} onClick={onReportNotMe} />
         </>
+      );
+    case CHAT_EVENT.CASH_OUT_BLOCKED:
+      return (
+        <>
+          <p>
+            ⚠️ Alguien intentó cobrar <strong>{formatMoney(event.amount)}</strong> en {event.place} sin tu tarjeta ni tu
+            NIP. <strong>No se entregó dinero</strong> y tu saldo sigue igual.
+          </p>
+          <p className="mt-1 text-sm">
+            Si alguien te pidió tus datos, no le respondas. Responde 4 y te atiende una persona.
+          </p>
+          <NipReminder />
+        </>
+      );
+    case CHAT_EVENT.AGENT_JOINED:
+      return (
+        <p>
+          Hola, soy {event.agentName}, del equipo de Alcancía. Cuéntame qué pasó. Si alguien te pidió tu NIP o dinero,
+          no le respondas ni le deposites: nosotros nunca te lo pediremos.
+        </p>
       );
     case CHAT_EVENT.REJECTED:
       return <p>{REJECTION_TEXT[event.reason]}</p>;
@@ -132,6 +160,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
             Emergencias {formatMoney(event.allocation.emergency)} · Largo plazo {formatMoney(event.allocation.longTerm)}
           </p>
           <p className="mt-1 text-sm">Desde tu tarjeta Spin, por WhatsApp · {formatDateTime(event.at)}</p>
+          <NipReminder />
           <NotMeButton blocked={cardBlocked} onClick={onReportNotMe} />
         </>
       );
@@ -185,6 +214,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
           <p className="mt-1 text-sm">
             El mínimo es $50.00 MXN. {isCash ? "Sirve cada vez que quieras aportar." : "Es solo tuya y no cambia."}
           </p>
+          <NipReminder />
         </>
       );
     }
@@ -205,6 +235,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
             {event.quote.method === PAYMENT_METHOD.OXXO_CASH ? "Efectivo en OXXO" : "Transferencia"} ·{" "}
             {formatDateTime(event.at)}
           </p>
+          <NipReminder />
         </>
       );
     case CHAT_EVENT.NOT_UNDERSTOOD:
@@ -215,6 +246,7 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
 /** One WhatsApp bubble. */
 export function ChatMessage(props: ChatMessageProps) {
   const fromUser = props.event.from === CHAT_SENDER.USER;
+  const agentName = props.event.type === CHAT_EVENT.AGENT_JOINED ? props.event.agentName : null;
   return (
     <li className={fromUser ? "flex justify-end" : "flex justify-start"}>
       <div
@@ -224,6 +256,11 @@ export function ChatMessage(props: ChatMessageProps) {
             : "max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
         }
       >
+        {agentName ? (
+          <p className="mb-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+            {agentName} · Equipo de Alcancía
+          </p>
+        ) : null}
         {body(props)}
         <p className="mt-1 text-right text-[0.7rem] opacity-60">{formatDateTime(props.event.at, { timeOnly: true })}</p>
       </div>

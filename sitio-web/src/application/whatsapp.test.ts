@@ -5,7 +5,7 @@ import { IDENTITY_DOCUMENT } from "@/domain/identity";
 import { PAYMENT_METHOD } from "@/domain/deposit";
 import { totalBalance } from "@/domain/ledger";
 import { mxn, usd } from "@/domain/money";
-import { RECEIVER_ERROR } from "@/domain/receiver";
+import { RECEIVER_ERROR, STORE_CREDENTIAL } from "@/domain/receiver";
 import { PAYOUT_METHOD } from "@/domain/recipient";
 import { REMITTANCE_STATUS } from "@/domain/remittance";
 import { RISK_QUESTIONNAIRE } from "@/domain/risk-profile";
@@ -125,7 +125,11 @@ describe("F3: Doña Mary receives and cashes out", () => {
     const deps = setup();
     await openConversation(deps);
 
-    const state = await cashOutAtStore(deps, MARY_PHONE, { amount: mxn(100_000), place: "OXXO Centro, Puebla" });
+    const state = await cashOutAtStore(deps, MARY_PHONE, {
+      amount: mxn(100_000),
+      place: "OXXO Centro, Puebla",
+      credential: STORE_CREDENTIAL.CARD_AND_PIN,
+    });
     expect(state.receiver.cardBalance).toEqual(mxn(259_000));
     expect(lastEvent(state)).toMatchObject({
       type: CHAT_EVENT.CASH_OUT,
@@ -134,7 +138,11 @@ describe("F3: Doña Mary receives and cashes out", () => {
       at,
     });
 
-    const rejected = await cashOutAtStore(deps, MARY_PHONE, { amount: mxn(900_000), place: "OXXO Centro, Puebla" });
+    const rejected = await cashOutAtStore(deps, MARY_PHONE, {
+      amount: mxn(900_000),
+      place: "OXXO Centro, Puebla",
+      credential: STORE_CREDENTIAL.CARD_AND_PIN,
+    });
     expect(rejected.receiver.cardBalance).toEqual(mxn(259_000));
     expect(lastEvent(rejected)).toMatchObject({
       type: CHAT_EVENT.REJECTED,
@@ -147,7 +155,11 @@ describe("F3: Doña Mary receives and cashes out", () => {
     await openConversation(deps);
 
     const blocked = await reportNotMe(deps, MARY_PHONE);
-    const attempt = await cashOutAtStore(deps, MARY_PHONE, { amount: mxn(100), place: "OXXO" });
+    const attempt = await cashOutAtStore(deps, MARY_PHONE, {
+      amount: mxn(100),
+      place: "OXXO",
+      credential: STORE_CREDENTIAL.CARD_AND_PIN,
+    });
 
     expect(blocked.receiver.cardBlocked).toBe(true);
     expect(lastEvent(blocked).type).toBe(CHAT_EVENT.CARD_BLOCKED);
@@ -166,7 +178,7 @@ describe("RF-19: WhatsApp menu", () => {
       { from: CHAT_SENDER.BOT, type: CHAT_EVENT.NO_WALLET },
     ]);
     expect(lastEvent(await sendReply(deps, MARY_PHONE, "3")).type).toBe(CHAT_EVENT.STRATEGY_INFO);
-    expect(lastEvent(await sendReply(deps, MARY_PHONE, "4")).type).toBe(CHAT_EVENT.HUMAN_REQUESTED);
+    expect(lastEvent(await sendReply(deps, MARY_PHONE, "4")).type).toBe(CHAT_EVENT.AGENT_JOINED);
     expect(lastEvent(await sendReply(deps, MARY_PHONE, "5")).type).toBe(CHAT_EVENT.NO_WALLET);
 
     const withdraw = await sendReply(deps, MARY_PHONE, "quiero retirar");
@@ -301,7 +313,7 @@ describe("F6: contributing with the details asked in WhatsApp", () => {
 
     const state = await sendReply(deps, MARY_PHONE, "4");
 
-    expect(lastEvent(state).type).toBe(CHAT_EVENT.HUMAN_REQUESTED);
+    expect(lastEvent(state).type).toBe(CHAT_EVENT.AGENT_JOINED);
     expect(state.pending).toBeNull();
   });
 
@@ -331,5 +343,52 @@ describe("F6: contributing with the details asked in WhatsApp", () => {
 
     expect(lastEvent(state)).toMatchObject({ type: CHAT_EVENT.REJECTED, reason: RECEIVER_ERROR.DEPOSIT_BELOW_MINIMUM });
     expect(state.receiver.wallet!.ledger).toEqual([]);
+  });
+});
+
+describe("F11: a fraud attempt", () => {
+  it("“4” brings a person of Alcancía into the verified chat", async () => {
+    const deps = setup();
+    await openConversation(deps);
+
+    const state = await sendReply(deps, MARY_PHONE, "4");
+
+    expect(state.conversation.slice(-2)).toMatchObject([
+      { from: CHAT_SENDER.BOT, type: CHAT_EVENT.HUMAN_REQUESTED },
+      { from: CHAT_SENDER.AGENT, type: CHAT_EVENT.AGENT_JOINED, agentName: "Lucía" },
+    ]);
+  });
+
+  it("RN-20: with only her code, nobody cashes out; she is told and her card keeps the money", async () => {
+    const deps = setup();
+    await openConversation(deps);
+
+    const state = await cashOutAtStore(deps, MARY_PHONE, {
+      amount: mxn(300_000),
+      place: "OXXO Reforma, CDMX",
+      credential: STORE_CREDENTIAL.CODE_ONLY,
+    });
+
+    expect(state.receiver.cardBalance).toEqual(mxn(359_000));
+    expect(state.receiver.cashOuts).toEqual([]);
+    expect(lastEvent(state)).toMatchObject({
+      type: CHAT_EVENT.CASH_OUT_BLOCKED,
+      amount: mxn(300_000),
+      place: "OXXO Reforma, CDMX",
+    });
+  });
+
+  it("RN-20: her code with her INE is enough to cash out", async () => {
+    const deps = setup();
+    await openConversation(deps);
+
+    const state = await cashOutAtStore(deps, MARY_PHONE, {
+      amount: mxn(50_000),
+      place: "OXXO Centro, Puebla",
+      credential: STORE_CREDENTIAL.CODE_AND_INE,
+    });
+
+    expect(state.receiver.cardBalance).toEqual(mxn(309_000));
+    expect(lastEvent(state).type).toBe(CHAT_EVENT.CASH_OUT);
   });
 });
