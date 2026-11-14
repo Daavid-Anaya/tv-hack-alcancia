@@ -21,7 +21,7 @@ const mary = { id: "r1", name: "María López", phone: "+522221234567", payoutMe
 const account = openAccount({
   id: "a1",
   phone: "+12135550199",
-  identity: { documentType: IDENTITY_DOCUMENT.INE, verifiedAt: at },
+  identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "Juan Pérez", verifiedAt: at },
   riskProfile: { score: 6, level: RISK_LEVEL.LOW },
   scheduledSaving: null,
   recipients: [mary],

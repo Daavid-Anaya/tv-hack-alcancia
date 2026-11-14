@@ -16,6 +16,8 @@ export type KycRejectionReason = (typeof KYC_REJECTION_REASON)[keyof typeof KYC_
 
 export interface KycRequest {
   readonly documentType: IdentityDocument;
+  /** Name typed by the user; the partner checks it against the document. */
+  readonly fullName: string;
   /** Reference to the captured document photo (file name or data URL in the demo). */
   readonly documentImage: string;
   /** Reference to the captured 3-second selfie. */

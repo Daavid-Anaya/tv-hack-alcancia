@@ -78,7 +78,11 @@ export async function verifyIdentity(deps: RegistrationDeps, request: KycRequest
   return {
     status: result.status,
     reason: null,
-    identity: { documentType: request.documentType, verifiedAt: deps.clock.now().toISOString() },
+    identity: {
+      documentType: request.documentType,
+      holderName: request.fullName.trim(),
+      verifiedAt: deps.clock.now().toISOString(),
+    },
   };
 }
 

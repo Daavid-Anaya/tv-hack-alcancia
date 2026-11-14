@@ -25,7 +25,7 @@ function juan(): Account {
   return openAccount({
     id: "a1",
     phone: "+12135550199",
-    identity: { documentType: IDENTITY_DOCUMENT.INE, verifiedAt: at },
+    identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "Juan Pérez", verifiedAt: at },
     riskProfile: { score: 6, level: RISK_LEVEL.LOW },
     scheduledSaving: null,
     recipients: [mary],
@@ -47,7 +47,10 @@ function setup(initial: Account | null = juan()) {
   let next = 0;
   const deps: SendMoneyDeps = {
     accounts,
-    pricing: { current: async () => ({ sendFee: usd(299), appliedRate: 17.95, referenceRate: 18.2 }) },
+    pricing: {
+      current: async () => ({ sendFee: usd(299), appliedRate: 17.95, referenceRate: 18.2 }),
+      contributionRates: async () => ({ appliedRate: 18.45, referenceRate: 18.2 }),
+    },
     clock: { now: () => new Date(at) },
     ids: { next: () => `id-${++next}` },
   };

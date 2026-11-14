@@ -64,6 +64,7 @@ const moderateAnswers = Object.fromEntries(
 
 const documentPhotos: KycRequest = {
   documentType: IDENTITY_DOCUMENT.INE,
+  fullName: "  Juan Pérez ",
   documentImage: "ine.jpg",
   selfie: "selfie.jpg",
 };
@@ -84,7 +85,7 @@ describe("F1 registration use cases", () => {
     expect(await verifyIdentity(deps, documentPhotos)).toEqual({
       status: KYC_STATUS.APPROVED,
       reason: null,
-      identity: { documentType: IDENTITY_DOCUMENT.INE, verifiedAt: NOW.toISOString() },
+      identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "Juan Pérez", verifiedAt: NOW.toISOString() },
     });
   });
 
@@ -103,7 +104,7 @@ describe("F1 registration use cases", () => {
 
     const account = await completeRegistration(deps, {
       phone: PHONE,
-      identity: { documentType: IDENTITY_DOCUMENT.CONSULAR_ID, verifiedAt: NOW.toISOString() },
+      identity: { documentType: IDENTITY_DOCUMENT.CONSULAR_ID, holderName: "Juan Pérez", verifiedAt: NOW.toISOString() },
       riskAnswers: moderateAnswers,
       scheduledSaving: {
         proposal: { amount: usd(2_500), frequency: SAVING_FREQUENCY.BIWEEKLY },
@@ -128,7 +129,7 @@ describe("F1 registration use cases", () => {
 
     const account = await completeRegistration(deps, {
       phone: PHONE,
-      identity: { documentType: IDENTITY_DOCUMENT.INE, verifiedAt: NOW.toISOString() },
+      identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "Juan Pérez", verifiedAt: NOW.toISOString() },
       riskAnswers: moderateAnswers,
       scheduledSaving: null,
       recipient: null,

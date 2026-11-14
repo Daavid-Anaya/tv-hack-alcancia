@@ -31,3 +31,18 @@ const rateFormat = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, ma
 export function formatRate(pesosPerDollar: number): string {
   return `$${rateFormat.format(pesosPerDollar)} MXN por dólar`;
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+const timeFormat = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" });
+
+/** RF-21: date and time of a movement, in the viewer's time zone. */
+export function formatDateTime(iso: string, options: { readonly timeOnly?: boolean } = {}): string {
+  const date = new Date(iso);
+  return options.timeOnly ? timeFormat.format(date) : dateTimeFormat.format(date);
+}

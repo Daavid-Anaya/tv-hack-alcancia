@@ -15,6 +15,8 @@ export const ACCEPTED_IDENTITY_DOCUMENTS: readonly IdentityDocument[] = [
 
 export interface VerifiedIdentity {
   readonly documentType: IdentityDocument;
+  /** Full name on the document, as confirmed by the partner. Empty for accounts saved before it existed. */
+  readonly holderName: string;
   /** ISO-8601 timestamp of the partner's approval. */
   readonly verifiedAt: string;
 }

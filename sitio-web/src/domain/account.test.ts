@@ -11,7 +11,7 @@ const at = "2026-11-13T12:00:00.000Z";
 const input: OpenAccountInput = {
   id: "a1",
   phone: "+12135550199",
-  identity: { documentType: IDENTITY_DOCUMENT.CONSULAR_ID, verifiedAt: at },
+  identity: { documentType: IDENTITY_DOCUMENT.CONSULAR_ID, holderName: "Juan Pérez", verifiedAt: at },
   riskProfile: { score: 10, level: RISK_LEVEL.MODERATE },
   scheduledSaving: null,
   recipients: [],

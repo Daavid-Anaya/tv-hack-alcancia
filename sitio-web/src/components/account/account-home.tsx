@@ -9,7 +9,7 @@ import { pocketBalance, totalBalance } from "@/domain/ledger";
 import { POCKET } from "@/domain/pocket";
 import { SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
 import { getStrategy } from "@/domain/strategy";
-import { getDemoServices } from "@/infrastructure/demo-container";
+import { getDemoServices, resetDemo } from "@/infrastructure/demo-container";
 import { formatMoney, maskPhone } from "@/lib/format";
 import { FREQUENCY_LABEL, PAYOUT_METHOD_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 
@@ -32,8 +32,8 @@ export function AccountHome() {
     };
   }, []);
 
-  const resetDemo = async () => {
-    await getDemoServices().accounts.clear();
+  const restart = async () => {
+    await resetDemo();
     router.push("/");
   };
 
@@ -61,7 +61,9 @@ export function AccountHome() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <p className="text-sm text-muted-foreground">Tu cuenta · {maskPhone(account.phone)}</p>
-        <h1 className="text-2xl font-semibold">¡Bienvenido a Alcancía!</h1>
+        <h1 className="text-2xl font-semibold">
+          {account.identity.holderName ? `¡Hola, ${account.identity.holderName.split(" ")[0]}!` : "¡Bienvenido a Alcancía!"}
+        </h1>
       </div>
 
       <section className="rounded-xl bg-primary p-5 text-primary-foreground" aria-labelledby="balance-title">
@@ -141,9 +143,14 @@ export function AccountHome() {
         ) : (
           <p className="text-base">Todavía no envías dinero</p>
         )}
+        {account.remittances.length > 0 ? (
+          <Link href="/whatsapp" className={buttonVariants({ variant: "outline", className: "mt-3 w-full" })}>
+            Ver lo que le llega por WhatsApp
+          </Link>
+        ) : null}
       </section>
 
-      <Button variant="ghost" onClick={() => void resetDemo()}>
+      <Button variant="ghost" onClick={() => void restart()}>
         Reiniciar demo
       </Button>
     </div>

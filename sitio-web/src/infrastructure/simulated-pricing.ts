@@ -1,4 +1,4 @@
-import type { PricingPort } from "@/application/ports/pricing-port";
+import type { ExchangeRates, PricingPort } from "@/application/ports/pricing-port";
 import { usd } from "@/domain/money";
 import type { RemittancePricing } from "@/domain/remittance";
 
@@ -9,8 +9,17 @@ export const DEMO_PRICING: RemittancePricing = {
   referenceRate: 18.2,
 };
 
+export const DEMO_CONTRIBUTION_RATES: ExchangeRates = {
+  appliedRate: 18.45,
+  referenceRate: 18.2,
+};
+
 export class SimulatedPricing implements PricingPort {
   async current(): Promise<RemittancePricing> {
     return DEMO_PRICING;
+  }
+
+  async contributionRates(): Promise<ExchangeRates> {
+    return DEMO_CONTRIBUTION_RATES;
   }
 }

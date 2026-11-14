@@ -1,0 +1,359 @@
+import { openAccount } from "@/domain/account";
+import { quoteMxnToUsd, type ExchangeQuote } from "@/domain/exchange";
+import type { VerifiedIdentity } from "@/domain/identity";
+import { pocketBalance, totalBalance } from "@/domain/ledger";
+import { mxn, type Money } from "@/domain/money";
+import { POCKET, type PocketAllocation } from "@/domain/pocket";
+import {
+  ReceiverOperationError,
+  blockCard,
+  cashOut,
+  createReceiver,
+  openReceiverWallet,
+  receiveRemittance,
+  saveFromCard,
+  type Receiver,
+  type ReceiverErrorReason,
+} from "@/domain/receiver";
+import type { PayoutMethod, Recipient } from "@/domain/recipient";
+import { scoreRiskProfile, type RiskAnswers } from "@/domain/risk-profile";
+import type { StrategyId } from "@/domain/strategy";
+import type { AccountRepository } from "./ports/account-repository";
+import type { PricingPort } from "./ports/pricing-port";
+import type { Clock, IdGenerator } from "./ports/system-ports";
+
+/** Path of the secure link on the official domain (RF-20 CA1). */
+export const WALLET_LINK_PATH = "/abrir-cartera";
+
+/** The Spin card she authorizes for savings (F4 step 6). */
+const SAVING_CARD = "Tarjeta Spin";
+
+export const CHAT_SENDER = { BOT: "bot", USER: "user" } as const;
+
+export type ChatSender = (typeof CHAT_SENDER)[keyof typeof CHAT_SENDER];
+
+export const CHAT_EVENT = {
+  TRANSFER_NOTICE: "transfer_notice",
+  MENU: "menu",
+  TEXT: "text",
+  CASH_OUT: "cash_out",
+  REJECTED: "rejected",
+  CARD_BLOCKED: "card_blocked",
+  WALLET_LINK: "wallet_link",
+  WALLET_OPENED: "wallet_opened",
+  ASK_SAVE_AMOUNT: "ask_save_amount",
+  SAVED: "saved",
+  BALANCE: "balance",
+  NO_WALLET: "no_wallet",
+  STRATEGY_INFO: "strategy_info",
+  HUMAN_REQUESTED: "human_requested",
+  PAYMENT_DETAILS: "payment_details",
+  NOT_UNDERSTOOD: "not_understood",
+} as const;
+
+interface EventBase {
+  readonly id: string;
+  /** ISO-8601 timestamp. */
+  readonly at: string;
+  readonly from: ChatSender;
+}
+
+/** Chat messages are stored as facts; the interface turns them into words. */
+export type ChatEvent = EventBase &
+  (
+    | {
+        readonly type: typeof CHAT_EVENT.TRANSFER_NOTICE;
+        /** Null when the sender's account was saved before the name existed. */
+        readonly senderName: string | null;
+        readonly amount: Money;
+        readonly payoutMethod: PayoutMethod;
+      }
+    | { readonly type: typeof CHAT_EVENT.MENU }
+    | { readonly type: typeof CHAT_EVENT.TEXT; readonly text: string }
+    | { readonly type: typeof CHAT_EVENT.CASH_OUT; readonly amount: Money; readonly place: string }
+    | { readonly type: typeof CHAT_EVENT.REJECTED; readonly reason: ReceiverErrorReason }
+    | { readonly type: typeof CHAT_EVENT.CARD_BLOCKED }
+    | { readonly type: typeof CHAT_EVENT.WALLET_LINK; readonly path: string }
+    | { readonly type: typeof CHAT_EVENT.WALLET_OPENED; readonly strategyId: StrategyId }
+    | { readonly type: typeof CHAT_EVENT.ASK_SAVE_AMOUNT; readonly available: Money }
+    | { readonly type: typeof CHAT_EVENT.SAVED; readonly quote: ExchangeQuote; readonly allocation: PocketAllocation }
+    | {
+        readonly type: typeof CHAT_EVENT.BALANCE;
+        readonly total: Money;
+        readonly emergency: Money;
+        readonly longTerm: Money;
+        /** Total at the reference rate (RF-14). */
+        readonly inPesos: Money;
+      }
+    | { readonly type: typeof CHAT_EVENT.NO_WALLET }
+    | { readonly type: typeof CHAT_EVENT.STRATEGY_INFO; readonly strategyId: StrategyId | null }
+    | { readonly type: typeof CHAT_EVENT.HUMAN_REQUESTED }
+    | { readonly type: typeof CHAT_EVENT.PAYMENT_DETAILS }
+    | { readonly type: typeof CHAT_EVENT.NOT_UNDERSTOOD }
+  );
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+type ChatEventPayload = DistributiveOmit<ChatEvent, keyof EventBase>;
+
+export const PENDING_QUESTION = { SAVE_AMOUNT: "save_amount" } as const;
+
+export type PendingQuestion = (typeof PENDING_QUESTION)[keyof typeof PENDING_QUESTION];
+
+export interface ReceiverState {
+  readonly receiver: Receiver;
+  readonly conversation: readonly ChatEvent[];
+  /** What the bot asked and is waiting for. */
+  readonly pending: PendingQuestion | null;
+}
+
+export interface ReceiverRepository {
+  load(phone: string): Promise<ReceiverState | null>;
+  save(state: ReceiverState): Promise<void>;
+  clear(): Promise<void>;
+}
+
+export interface WhatsAppDeps {
+  readonly accounts: AccountRepository;
+  readonly receivers: ReceiverRepository;
+  readonly pricing: PricingPort;
+  readonly clock: Clock;
+  readonly ids: IdGenerator;
+}
+
+export class UnknownReceiverError extends Error {
+  constructor(phone: string) {
+    super(`No conversation with ${phone}`);
+    this.name = "UnknownReceiverError";
+  }
+}
+
+function append(deps: WhatsAppDeps, state: ReceiverState, from: ChatSender, ...payloads: ChatEventPayload[]): ReceiverState {
+  const at = deps.clock.now().toISOString();
+  const events = payloads.map((payload) => ({ ...payload, id: deps.ids.next(), at, from }) as ChatEvent);
+  return { ...state, conversation: [...state.conversation, ...events] };
+}
+
+const bot = (deps: WhatsAppDeps, state: ReceiverState, ...payloads: ChatEventPayload[]) =>
+  append(deps, state, CHAT_SENDER.BOT, ...payloads);
+
+async function requireState(deps: WhatsAppDeps, phone: string): Promise<ReceiverState> {
+  const state = await deps.receivers.load(phone);
+  if (!state) {
+    throw new UnknownReceiverError(phone);
+  }
+  return state;
+}
+
+/** The demo shows the family member of the latest transfer, or the first one registered. */
+function pickRecipient(recipients: readonly Recipient[], latestRecipientId: string | undefined): Recipient | null {
+  return recipients.find((recipient) => recipient.id === latestRecipientId) ?? recipients[0] ?? null;
+}
+
+/** F3 step 1 (RF-18): delivers the notices of the transfers she has not seen yet. */
+export async function openConversation(deps: WhatsAppDeps): Promise<ReceiverState | null> {
+  const sender = await deps.accounts.load();
+  if (!sender) return null;
+
+  const latest = sender.remittances[sender.remittances.length - 1];
+  const recipient = pickRecipient(sender.recipients, latest?.recipientId);
+  if (!recipient) return null;
+
+  let state: ReceiverState = (await deps.receivers.load(recipient.phone)) ?? {
+    receiver: createReceiver({ phone: recipient.phone, name: recipient.name }),
+    conversation: [],
+    pending: null,
+  };
+
+  const unseen = sender.remittances.filter(
+    (remittance) => remittance.recipientId === recipient.id && !state.receiver.receivedRemittanceIds.includes(remittance.id),
+  );
+  for (const remittance of unseen) {
+    state = bot(
+      deps,
+      { ...state, receiver: receiveRemittance(state.receiver, remittance) },
+      {
+        type: CHAT_EVENT.TRANSFER_NOTICE,
+        senderName: sender.identity.holderName || null,
+        amount: remittance.quote.exchange.target,
+        payoutMethod: remittance.payoutMethod,
+      },
+    );
+  }
+  if (unseen.length > 0) {
+    state = bot(deps, state, { type: CHAT_EVENT.MENU });
+  }
+
+  await deps.receivers.save(state);
+  return state;
+}
+
+function rejection(error: unknown): ChatEventPayload {
+  if (error instanceof ReceiverOperationError) {
+    return { type: CHAT_EVENT.REJECTED, reason: error.reason };
+  }
+  throw error;
+}
+
+/** Parses "100", "1,845" or "250.50" pesos. */
+function parsePesos(text: string): Money | null {
+  const normalized = text.replace(/[$,\s]|mxn|pesos/gi, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
+  const [whole, fraction = ""] = normalized.split(".");
+  return mxn(Number(whole) * 100 + Number(fraction.padEnd(2, "0")));
+}
+
+async function answerSaveAmount(deps: WhatsAppDeps, state: ReceiverState, text: string): Promise<ReceiverState> {
+  const answered = { ...state, pending: null };
+  const amount = parsePesos(text);
+  if (!amount) {
+    return bot(deps, answered, { type: CHAT_EVENT.NOT_UNDERSTOOD });
+  }
+  const rates = await deps.pricing.contributionRates();
+  try {
+    const quote = quoteMxnToUsd(amount, rates.appliedRate, rates.referenceRate);
+    const before = state.receiver.wallet?.ledger.length ?? 0;
+    const receiver = saveFromCard(state.receiver, {
+      quote,
+      nextId: () => deps.ids.next(),
+      at: deps.clock.now().toISOString(),
+    });
+    const entries = receiver.wallet?.ledger.slice(before) ?? [];
+    const allocation = {
+      emergency: pocketBalance(entries, POCKET.EMERGENCY),
+      longTerm: pocketBalance(entries, POCKET.LONG_TERM),
+    };
+    return bot(deps, { ...answered, receiver }, { type: CHAT_EVENT.SAVED, quote, allocation });
+  } catch (error) {
+    return bot(deps, answered, rejection(error));
+  }
+}
+
+async function answerMenuOption(deps: WhatsAppDeps, state: ReceiverState, option: string): Promise<ReceiverState> {
+  const { wallet } = state.receiver;
+  switch (option) {
+    case "1":
+      if (!wallet) {
+        return bot(deps, state, { type: CHAT_EVENT.WALLET_LINK, path: WALLET_LINK_PATH });
+      }
+      return bot(
+        deps,
+        { ...state, pending: PENDING_QUESTION.SAVE_AMOUNT },
+        { type: CHAT_EVENT.ASK_SAVE_AMOUNT, available: state.receiver.cardBalance },
+      );
+    case "2": {
+      if (!wallet) {
+        return bot(deps, state, { type: CHAT_EVENT.NO_WALLET });
+      }
+      const total = totalBalance(wallet.ledger);
+      const { referenceRate } = await deps.pricing.contributionRates();
+      return bot(deps, state, {
+        type: CHAT_EVENT.BALANCE,
+        total,
+        emergency: pocketBalance(wallet.ledger, POCKET.EMERGENCY),
+        longTerm: pocketBalance(wallet.ledger, POCKET.LONG_TERM),
+        inPesos: mxn(Math.round(total.cents * referenceRate)),
+      });
+    }
+    case "3":
+      return bot(deps, state, { type: CHAT_EVENT.STRATEGY_INFO, strategyId: wallet?.strategyId ?? null });
+    case "4":
+      return bot(deps, state, { type: CHAT_EVENT.HUMAN_REQUESTED });
+    case "5":
+      return bot(deps, state, { type: CHAT_EVENT.PAYMENT_DETAILS });
+    default:
+      // RN-17: nothing else is offered, withdrawals included.
+      return bot(deps, state, { type: CHAT_EVENT.NOT_UNDERSTOOD }, { type: CHAT_EVENT.MENU });
+  }
+}
+
+/** RF-19: her reply, a menu option or the amount the bot asked for. */
+export async function sendReply(deps: WhatsAppDeps, phone: string, text: string): Promise<ReceiverState> {
+  const trimmed = text.trim();
+  const state = append(deps, await requireState(deps, phone), CHAT_SENDER.USER, { type: CHAT_EVENT.TEXT, text: trimmed });
+
+  const isMenuOption = /^[1-5]$/.test(trimmed);
+  const isOpenWallet = /abrir mi cartera/i.test(trimmed);
+  let next: ReceiverState;
+  if (state.pending === PENDING_QUESTION.SAVE_AMOUNT && !isMenuOption) {
+    next = await answerSaveAmount(deps, state, trimmed);
+  } else if (isOpenWallet) {
+    next = await answerMenuOption(deps, { ...state, pending: null }, "1");
+  } else {
+    next = await answerMenuOption(deps, { ...state, pending: null }, trimmed);
+  }
+
+  await deps.receivers.save(next);
+  return next;
+}
+
+export interface StoreCashOutInput {
+  readonly amount: Money;
+  readonly place: string;
+}
+
+/** F3 steps 2–4: the store terminal debits her card and WhatsApp confirms it (RF-21). */
+export async function cashOutAtStore(deps: WhatsAppDeps, phone: string, input: StoreCashOutInput): Promise<ReceiverState> {
+  const state = await requireState(deps, phone);
+  let next: ReceiverState;
+  try {
+    const receiver = cashOut(state.receiver, {
+      id: deps.ids.next(),
+      amount: input.amount,
+      place: input.place,
+      at: deps.clock.now().toISOString(),
+    });
+    next = bot(deps, { ...state, receiver }, { type: CHAT_EVENT.CASH_OUT, amount: input.amount, place: input.place });
+  } catch (error) {
+    next = bot(deps, state, rejection(error));
+  }
+  await deps.receivers.save(next);
+  return next;
+}
+
+/** RF-21 CA2: "¿No fuiste tú?" blocks her card at once. */
+export async function reportNotMe(deps: WhatsAppDeps, phone: string): Promise<ReceiverState> {
+  const state = await requireState(deps, phone);
+  const next = bot(deps, { ...state, receiver: blockCard(state.receiver) }, { type: CHAT_EVENT.CARD_BLOCKED });
+  await deps.receivers.save(next);
+  return next;
+}
+
+export interface WalletOpeningInput {
+  readonly identity: VerifiedIdentity;
+  readonly riskAnswers: RiskAnswers;
+  /** RN-01: express authorization to take from her card only what she asks to save. */
+  readonly authorizationConsent: boolean;
+}
+
+export async function loadReceiver(deps: WhatsAppDeps, phone: string): Promise<ReceiverState | null> {
+  return deps.receivers.load(phone);
+}
+
+/** F4 steps 3–7 (RF-20): opened from the secure link, confirmed back in WhatsApp. */
+export async function openWalletFromLink(
+  deps: WhatsAppDeps,
+  phone: string,
+  input: WalletOpeningInput,
+): Promise<ReceiverState> {
+  const state = await requireState(deps, phone);
+  const now = deps.clock.now().toISOString();
+  const wallet = openAccount({
+    id: deps.ids.next(),
+    phone,
+    identity: input.identity,
+    riskProfile: scoreRiskProfile(input.riskAnswers),
+    scheduledSaving: null,
+    recipients: [],
+    createdAt: now,
+  });
+  const receiver = openReceiverWallet(state.receiver, {
+    wallet,
+    authorization: { expressConsent: input.authorizationConsent, chargeAccount: SAVING_CARD, authorizedAt: now },
+  });
+  const next = bot(deps, { ...state, receiver }, { type: CHAT_EVENT.WALLET_OPENED, strategyId: wallet.strategyId }, {
+    type: CHAT_EVENT.MENU,
+  });
+  await deps.receivers.save(next);
+  return next;
+}

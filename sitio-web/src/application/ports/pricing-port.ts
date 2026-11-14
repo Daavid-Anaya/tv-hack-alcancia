@@ -1,6 +1,16 @@
 import type { RemittancePricing } from "@/domain/remittance";
 
-/** Remitter fee (IE-01) and live exchange rate with its FIX reference (IE-08). */
+export interface ExchangeRates {
+  /** Pesos per dollar applied to the operation. */
+  readonly appliedRate: number;
+  /** Banxico FIX, pesos per dollar. */
+  readonly referenceRate: number;
+}
+
+/** Remitter fee (IE-01) and live exchange rates with their FIX reference (IE-08). */
 export interface PricingPort {
+  /** Dollars sent that arrive in pesos (F2). */
   current(): Promise<RemittancePricing>;
+  /** Pesos saved that become dollars (F4, F5): the applied rate is above FIX. */
+  contributionRates(): Promise<ExchangeRates>;
 }

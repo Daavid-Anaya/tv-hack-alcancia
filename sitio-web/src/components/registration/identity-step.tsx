@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChoiceCard } from "@/components/choice-card";
+import { FieldError } from "@/components/field-error";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import type { KycRejectionReason, KycRequest } from "@/application/ports/kyc-port";
 import { ACCEPTED_IDENTITY_DOCUMENTS, IDENTITY_DOCUMENT, type IdentityDocument } from "@/domain/identity";
 import { IDENTITY_DOCUMENT_LABEL, KYC_REJECTION_MESSAGE } from "@/lib/labels";
@@ -14,11 +17,24 @@ interface IdentityStepProps {
   readonly onSubmit: (request: KycRequest) => Promise<KycRejectionReason | null>;
   readonly rejectNextCheck: boolean;
   readonly onRejectNextCheckChange: (value: boolean) => void;
+  /** F4 accepts only the INE (RF-20 CA2); F1 accepts every Mexican document (RF-01). */
+  readonly documents?: readonly IdentityDocument[];
+  readonly initialName?: string;
+  readonly subtitle?: string;
 }
 
 /** F1 step 3 (RF-01, RF-02): Mexican document plus a 3-second selfie, validated by the partner. */
-export function IdentityStep({ onSubmit, rejectNextCheck, onRejectNextCheckChange }: IdentityStepProps) {
-  const [documentType, setDocumentType] = useState<IdentityDocument>(IDENTITY_DOCUMENT.INE);
+export function IdentityStep({
+  onSubmit,
+  rejectNextCheck,
+  onRejectNextCheckChange,
+  documents = ACCEPTED_IDENTITY_DOCUMENTS,
+  initialName = "",
+  subtitle = "Usa una identificación mexicana. No te pedimos documentos de EE.UU.",
+}: IdentityStepProps) {
+  const [documentType, setDocumentType] = useState<IdentityDocument>(documents[0] ?? IDENTITY_DOCUMENT.INE);
+  const [fullName, setFullName] = useState(initialName);
+  const [showNameError, setShowNameError] = useState(false);
   const [documentCaptured, setDocumentCaptured] = useState(false);
   const [selfieCountdown, setSelfieCountdown] = useState<number | null>(null);
   const [selfieCaptured, setSelfieCaptured] = useState(false);
@@ -55,9 +71,14 @@ export function IdentityStep({ onSubmit, rejectNextCheck, onRejectNextCheckChang
   };
 
   const verify = async () => {
+    if (!fullName.trim()) {
+      setShowNameError(true);
+      return;
+    }
     setIsVerifying(true);
     const reason = await onSubmit({
       documentType,
+      fullName,
       documentImage: documentCaptured ? `${documentType}-demo.jpg` : "",
       selfie: selfieCaptured ? "selfie-demo.jpg" : "",
     });
@@ -98,12 +119,28 @@ export function IdentityStep({ onSubmit, rejectNextCheck, onRejectNextCheckChang
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold">Verifica tu identidad</h1>
-        <p className="text-muted-foreground">Usa una identificación mexicana. No te pedimos documentos de EE.UU.</p>
+        <p className="text-muted-foreground">{subtitle}</p>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="fullName">Nombre completo, como aparece en tu identificación</Label>
+        <Input
+          id="fullName"
+          autoComplete="name"
+          value={fullName}
+          onChange={(event) => {
+            setFullName(event.target.value);
+            setShowNameError(false);
+          }}
+          aria-invalid={showNameError}
+          aria-describedby="fullName-error"
+        />
+        <FieldError id="fullName-error" message={showNameError ? "Escribe tu nombre completo." : undefined} />
       </div>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-2 text-sm font-medium">¿Qué identificación vas a usar?</legend>
-        {ACCEPTED_IDENTITY_DOCUMENTS.map((document) => (
+        {documents.map((document) => (
           <ChoiceCard
             key={document}
             name="documentType"

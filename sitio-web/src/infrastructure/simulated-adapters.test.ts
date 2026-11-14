@@ -5,6 +5,8 @@ import { IDENTITY_DOCUMENT } from "@/domain/identity";
 import { RISK_LEVEL } from "@/domain/strategy";
 import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
 import { usd } from "@/domain/money";
+import { createReceiver } from "@/domain/receiver";
+import { LocalStorageReceiverRepository } from "./local-storage-receiver-repository";
 import { SimulatedKyc } from "./simulated-kyc";
 import { SimulatedPricing } from "./simulated-pricing";
 import { SimulatedOtp } from "./simulated-otp";
@@ -24,7 +26,7 @@ function memoryStorage(): KeyValueStorage & { data: Map<string, string> } {
 const account = openAccount({
   id: "a1",
   phone: "+12135550199",
-  identity: { documentType: IDENTITY_DOCUMENT.INE, verifiedAt: at },
+  identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "Juan Pérez", verifiedAt: at },
   riskProfile: { score: 6, level: RISK_LEVEL.LOW },
   scheduledSaving: null,
   recipients: [],
@@ -49,7 +51,7 @@ describe("SimulatedOtp", () => {
 });
 
 describe("SimulatedKyc", () => {
-  const request = { documentType: IDENTITY_DOCUMENT.INE, documentImage: "ine.jpg", selfie: "selfie.jpg" };
+  const request = { documentType: IDENTITY_DOCUMENT.INE, fullName: "Juan Pérez", documentImage: "ine.jpg", selfie: "selfie.jpg" };
 
   it("approves a document with its selfie", async () => {
     expect(await new SimulatedKyc().verify(request)).toEqual({ status: KYC_STATUS.APPROVED, reason: null });
@@ -98,7 +100,51 @@ describe("LocalStorageAccountRepository", () => {
     delete versionOneAccount.remittances;
     storage.setItem(LocalStorageAccountRepository.KEY, JSON.stringify({ version: 1, account: versionOneAccount }));
 
-    expect(await new LocalStorageAccountRepository(storage).load()).toEqual({ ...versionOneAccount, remittances: [] });
+    expect(await new LocalStorageAccountRepository(storage).load()).toEqual({
+      ...versionOneAccount,
+      identity: { ...account.identity, holderName: "" },
+      remittances: [],
+    });
+  });
+
+  it("upgrades accounts saved before the holder name existed (version 2)", async () => {
+    const storage = memoryStorage();
+    const { holderName: _unused, ...identityWithoutName } = account.identity;
+    void _unused;
+    storage.setItem(
+      LocalStorageAccountRepository.KEY,
+      JSON.stringify({ version: 2, account: { ...account, identity: identityWithoutName } }),
+    );
+
+    expect(await new LocalStorageAccountRepository(storage).load()).toEqual({
+      ...account,
+      identity: { ...account.identity, holderName: "" },
+    });
+  });
+});
+
+describe("LocalStorageReceiverRepository", () => {
+  const state = {
+    receiver: createReceiver({ phone: "+522221234567", name: "María López" }),
+    conversation: [],
+    pending: null,
+  };
+
+  it("keeps each receiver by phone and clears them all", async () => {
+    const repository = new LocalStorageReceiverRepository(memoryStorage());
+
+    expect(await repository.load("+522221234567")).toBeNull();
+    await repository.save(state);
+    expect(await repository.load("+522221234567")).toEqual(state);
+    await repository.clear();
+    expect(await repository.load("+522221234567")).toBeNull();
+  });
+
+  it("treats corrupted data as empty", async () => {
+    const storage = memoryStorage();
+    storage.setItem(LocalStorageReceiverRepository.KEY, "{oops");
+
+    expect(await new LocalStorageReceiverRepository(storage).load("+522221234567")).toBeNull();
   });
 });
 
@@ -109,5 +155,6 @@ describe("SimulatedPricing", () => {
       appliedRate: 17.95,
       referenceRate: 18.2,
     });
+    expect(await new SimulatedPricing().contributionRates()).toEqual({ appliedRate: 18.45, referenceRate: 18.2 });
   });
 });

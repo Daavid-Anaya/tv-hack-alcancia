@@ -1,6 +1,8 @@
 import type { RegistrationDeps } from "@/application/registration";
 import type { SendMoneyDeps } from "@/application/send-money";
+import type { WhatsAppDeps } from "@/application/whatsapp";
 import { LocalStorageAccountRepository, type KeyValueStorage } from "./local-storage-account-repository";
+import { LocalStorageReceiverRepository } from "./local-storage-receiver-repository";
 import { SimulatedKyc } from "./simulated-kyc";
 import { SimulatedOtp } from "./simulated-otp";
 import { SimulatedPricing } from "./simulated-pricing";
@@ -11,7 +13,7 @@ export interface DemoSettings {
   rejectNextIdentityCheck: boolean;
 }
 
-export interface DemoServices extends RegistrationDeps, SendMoneyDeps {
+export interface DemoServices extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps {
   readonly settings: DemoSettings;
 }
 
@@ -46,6 +48,7 @@ export function getDemoServices(): DemoServices {
   if (services) return services;
 
   const settings: DemoSettings = { rejectNextIdentityCheck: false };
+  const storage = browserStorage();
   services = {
     settings,
     otp: new SimulatedOtp(),
@@ -57,10 +60,17 @@ export function getDemoServices(): DemoServices {
         return reject;
       },
     }),
-    accounts: new LocalStorageAccountRepository(browserStorage()),
+    accounts: new LocalStorageAccountRepository(storage),
+    receivers: new LocalStorageReceiverRepository(storage),
     pricing: new SimulatedPricing(),
     clock: { now: () => new Date() },
     ids: { next: () => crypto.randomUUID() },
   };
   return services;
+}
+
+/** "Reiniciar demo": forgets every account, card and chat of the demo. */
+export async function resetDemo(): Promise<void> {
+  const { accounts, receivers } = getDemoServices();
+  await Promise.all([accounts.clear(), receivers.clear()]);
 }

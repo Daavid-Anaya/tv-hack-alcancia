@@ -13,16 +13,22 @@ interface StoredAccount {
   readonly account: Account;
 }
 
-const STORAGE_VERSION = 2;
-
-/** Version 1 accounts were saved before transfers (F2) existed. */
-const UPGRADES: Record<number, (account: Record<string, unknown>) => Record<string, unknown>> = {
-  1: (account) => ({ ...account, remittances: [] }),
-};
+const STORAGE_VERSION = 3;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
+
+/** Each step upgrades an account saved with that version to the next one. */
+const UPGRADES: Record<number, (account: Record<string, unknown>) => Record<string, unknown>> = {
+  // Version 1 was saved before transfers (F2) existed.
+  1: (account) => ({ ...account, remittances: [] }),
+  // Version 2 was saved before the identity kept the holder's name (F3 notice).
+  2: (account) => ({
+    ...account,
+    identity: { ...(isRecord(account.identity) ? account.identity : {}), holderName: "" },
+  }),
+};
 
 function readAccount(value: unknown): Account | null {
   if (!isRecord(value) || typeof value.version !== "number" || !isRecord(value.account)) return null;
