@@ -1,0 +1,15 @@
+# Distribuciones no monetarias (escisiones, warrants) que la columna de dividendos de Sharadar no incluye.
+# Solo se listan las que caen dentro de una tenencia de los 45 rebalanceos (detectadas por la auditoría al
+# comparar el rendimiento total propio con closeadj de Sharadar; diferencia > 0.5%).
+# efectivo_equivalente_usd: valor por acción bruta implícito en closeadj de Sharadar el día ex:
+#   (closeadj[t] / closeadj[t-1]) * m_close[t-1] / split[t] - m_close[t] - dividendo_en_efectivo[t].
+# Tratamiento: se acredita como efectivo en la fecha ex (equivale a recibir las acciones distribuidas y
+# venderlas a ese valor sin costos). Estado "aproximado": no se tomó la razón oficial ni el precio de la
+# entidad escindida; precisión limitada por el redondeo a 3 decimales de closeadj.
+ticker,fecha_ex,efectivo_equivalente_usd,distribucion,estado,metodo
+FTI1,2008-08-01,2.8071,Acciones de John Bean Technologies (JBT),aproximado,implicito_closeadj_sharadar
+MYGN,2009-06-15,1.7495,Acciones de Myriad Pharmaceuticals (después Myrexis),aproximado,implicito_closeadj_sharadar
+OXY,2014-12-01,3.1101,Acciones de California Resources,aproximado,implicito_closeadj_sharadar
+OXY,2020-08-03,0.6004,Warrants de Occidental Petroleum,aproximado,implicito_closeadj_sharadar
+T,2022-04-11,5.9098,Acciones de Warner Bros. Discovery,aproximado,implicito_closeadj_sharadar
+VAR,2017-01-30,10.0003,Acciones de Varex Imaging,aproximado,implicito_closeadj_sharadar

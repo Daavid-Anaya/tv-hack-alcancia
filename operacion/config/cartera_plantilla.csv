@@ -1,0 +1,12 @@
+# PLANTILLA DE CARTERA TAVAN (USD). Sustituya las lineas de ejemplo comentadas por su cartera.
+# Columnas: ticker,peso. Una fila por instrumento, sin duplicados.
+# peso = fraccion del PATRIMONIO TOTAL. Los pesos deben sumar exactamente 0.70 (tolerancia 1e-6).
+# El sistema agrega 0.30 de efectivo USD. No se normaliza: si la suma no es 0.70, la cartera se rechaza.
+# Solo acciones estadounidenses del universo KN US Equity Core o ETF declarados en config/etf_elegibles.yaml.
+# Separador: coma (tambien se aceptan ; tabulador o |). Las lineas que empiezan con # se ignoran.
+#
+# Ejemplo (comentado, no se usa):
+# SPY,0.30
+# MSFT,0.20
+# JNJ,0.20
+ticker,peso

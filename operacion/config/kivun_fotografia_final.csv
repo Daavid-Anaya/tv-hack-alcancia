@@ -1,0 +1,14 @@
+# Fotografía de la estrategia Máxima diversificación, stop 20 %: C:\Proyectos\Excess-Return-on-Pensionadas-\referencias\motor_kivun\Estrategias_finales_cartera_al_2026-08-14.csv (SHA-256 abe162c6a6dc38f0d15a6be334b660994313244b3b7f949430f8d36ca8b204ab).
+# Pesos a mercado del motor (incluye EFECTIVO); comprobación independiente, no objetivo.
+fecha,ticker,peso_motor
+2026-08-14,EFECTIVO,0.385203
+2026-08-14,RVMD,0.183274
+2026-08-14,UI,0.102621
+2026-08-14,AMD,0.078714
+2026-08-14,AMAT,0.064616
+2026-08-14,SCCO,0.045129
+2026-08-14,SLB,0.042965
+2026-08-14,KLAC,0.042238
+2026-08-14,FIX,0.040466
+2026-08-14,MPWR,0.013168
+2026-08-14,TER,0.001605

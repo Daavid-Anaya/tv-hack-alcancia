@@ -1,0 +1,21 @@
+# Eventos de los ETF de KHATAR declarados con su estado de evidencia y su tratamiento (fuentes en config/evidencia_etf.csv).
+# estado:
+#   confirmado_documento_primario = la existencia del evento y su naturaleza constan en un documento primario leído;
+#   inferido_sin_documento        = el evento se ve en los datos (p. ej., salto del cierre coherente con un split) pero la
+#                                   única referencia no se pudo consultar: NO está confirmado.
+# Todo abono que no figura aquí y sale del adjusted_close es un evento INFERIDO, no un dividendo verificado.
+# Umbral del 5%: una distribución inferida > 5% del cierre previo, dentro de una tenencia, detiene la corrida si no figura
+# aquí con su tratamiento. Es una ALERTA para revisar eventos grandes (p. ej., distribuciones en acciones); NO valida las
+# distribuciones menores, que siguen siendo inferidas.
+# valor_inferido: lo que acreditó la corrida 20261113-212729 (USD por acción o factor de split). valor_oficial: lo que dice
+# la fuente, con su grado de verificación.
+ticker,fecha,tipo,valor_inferido,valor_oficial,estado,tratamiento,referencia
+XLF,2016-09-19,distribucion_en_especie,4.432178,"acciones de XLRE (en especie; documento primario). Razón 0.139146 XLRE por acción y valor 4.44356 USD: solo de referencia no consultada, NO verificados",confirmado_documento_primario,"efectivo_equivalente (aproximación, no ejecución comprobada): se acredita en efectivo el valor implícito en el adjusted_close; no hay serie de XLRE. Ver METODOLOGIA §14.3",evento_2016-09-19
+DBC,2024-12-23,distribucion_efectivo,1.110336,1.11582,confirmado_documento_primario,"efectivo; corrida 20261114-093709 usa el importe oficial (config/dividendos_oficiales_khatar.csv); la 20261113-212729 usó el inferido",distribuciones
+DBC,2025-12-22,distribucion_efectivo,0.74,0.74424,confirmado_documento_primario,"efectivo; corrida 20261114-093709 usa el importe oficial; la 20261113-212729 usó el inferido",distribuciones
+EEM,2008-07-24,split,3,"3 por 1 (solo de referencia no consultada)",inferido_sin_documento,split,evento_2008-07-24
+XLB,2025-12-05,split,2,"2 por 1 (solo de referencia no consultada)",inferido_sin_documento,split,evento_2025-12-05
+XLE,2025-12-05,split,2,"2 por 1 (solo de referencia no consultada)",inferido_sin_documento,split,evento_2025-12-05
+XLK,2025-12-05,split,2,"2 por 1 (solo de referencia no consultada)",inferido_sin_documento,split,evento_2025-12-05
+XLU,2025-12-05,split,2,"2 por 1 (solo de referencia no consultada)",inferido_sin_documento,split,evento_2025-12-05
+XLY,2025-12-05,split,2,"2 por 1 (solo de referencia no consultada)",inferido_sin_documento,split,evento_2025-12-05

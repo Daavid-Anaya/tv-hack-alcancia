@@ -1,0 +1,201 @@
+# Estrategia (nombre exacto): Volumen 63 días, stop 25 %
+# Origen: C:\Proyectos\Excess-Return-on-Pensionadas-\referencias\motor_quality_momentum\Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e); archivo original intacto.
+# Copia comparada: ..\referencias\motor_kivun\Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e; idéntica); no se usa.
+# Generado por pensionadas.eventos_motor.importar_historial_eventos (pensionadas importar-eventos).
+# peso_motor = valor original; peso_bloque_invertido = peso_motor / (1 - 0.02) (reserva del motor); el escalamiento x 0.70 se aplica una sola vez al cargar.
+# base_fecha regla_documentada: señal al cierre de la sesión anterior a la fecha registrada; ejecución en la apertura de la fecha registrada. Fuente: README del motor Quality Momentum (../referencias/motor_quality_momentum/README.md), observado el 2026-11-14 durante la inspección: señal al último día hábil de mayo y noviembre; compra en el primer día hábil siguiente (junio y diciembre). El archivo ya no está disponible (reemplazado por el usuario): evidencia observada anteriormente, no verificable de nuevo.
+# base_fecha supuesto_conservador: información disponible al cierre de la fecha registrada; ejecución en la siguiente apertura válida.
+fecha_registrada,tipo_original,posiciones,suma_motor,suma_invertida_motor,efectivo_motor,fecha_senal,base_fecha,suma_bloque_invertido,peso_patrimonio_invertido_tras_x070,efectivo_resultante_objetivo,nota
+2004-06-01,rebalanceo,20,0.999999,0.979999,0.02,2004-05-28,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2004-08-06,venta por stop: DNA1,19,1.000001,0.872665,0.127336,2004-08-06,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2004-08-16,venta por stop: APOL,18,1.0,0.815874,0.184126,2004-08-16,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2004-09-01,rebalanceo,20,1.000002,0.980002,0.02,2004-09-01,supuesto_conservador,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2004-12-01,rebalanceo,20,1.000002,0.980002,0.02,2004-11-30,regla_documentada,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2005-03-04,rebalanceo,20,0.999999,0.979999,0.02,2005-03-04,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2005-05-13,venta por stop: PII,19,1.0,0.970376,0.029624,2005-05-13,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2005-06-01,rebalanceo,20,1.000001,0.980001,0.02,2005-05-31,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2005-08-31,rebalanceo,19,0.999997,0.979997,0.02,2005-08-31,supuesto_conservador,0.99999694,0.69999786,0.30000214,pesos objetivo del motor
+2005-10-28,venta por stop: TOL,18,1.000001,0.919146,0.080855,2005-10-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2005-12-01,rebalanceo,20,0.999999,0.979999,0.02,2005-11-30,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2006-03-07,rebalanceo,19,1.000001,0.980001,0.02,2006-03-07,supuesto_conservador,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2006-06-01,rebalanceo,20,1.000001,0.980001,0.02,2006-05-31,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2006-07-14,venta por stop: TIE,19,1.000001,0.934976,0.065025,2006-07-14,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2006-08-08,venta por stop: MNST,18,1.0,0.885441,0.114559,2006-08-08,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2006-08-10,venta por stop: EXPD,17,1.0,0.860847,0.139153,2006-08-10,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2006-08-31,rebalanceo,19,1.000002,0.980002,0.02,2006-08-31,supuesto_conservador,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2006-12-01,rebalanceo,20,1.0,0.98,0.02,2006-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2007-03-08,rebalanceo,19,0.999999,0.979999,0.02,2007-03-08,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2007-06-01,rebalanceo,20,1.0,0.98,0.02,2007-05-31,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2007-07-25,venta por stop: NVR,19,1.0,0.962338,0.037662,2007-07-25,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2007-08-06,venta por stop: ANDV,18,0.999998,0.89254,0.107458,2007-08-06,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2007-08-15,venta por stop: SPGI,17,1.0,0.86112,0.13888,2007-08-15,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2007-08-31,rebalanceo,20,0.999999,0.979999,0.02,2007-08-31,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2007-10-18,venta por stop: NVR,19,0.999998,0.968254,0.031744,2007-10-18,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2007-11-08,venta por stop: TPR,18,1.000001,0.940496,0.059505,2007-11-08,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2007-11-21,venta por stop: DINO,17,1.000002,0.929599,0.070403,2007-11-21,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2007-12-03,rebalanceo,20,1.0,0.98,0.02,2007-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2008-01-07,venta por stop: ESINQ,19,0.999997,0.97208,0.027917,2008-01-07,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-01-10,venta por stop: GRMN,18,1.000001,0.895595,0.104406,2008-01-10,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-01-17,venta por stop: NVDA,17,1.0,0.834861,0.165139,2008-01-17,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-01-23,venta por stop: SCCO,16,0.999999,0.790289,0.20971,2008-01-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-01-28,venta por stop: AAPL,15,0.999998,0.628657,0.371341,2008-01-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-01-30,venta por stop: ISRG,14,1.000002,0.579076,0.420926,2008-01-30,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-03-03,venta por stop: EV1,12,1.000001,0.544124,0.455877,2008-03-03,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-03-06,rebalanceo,19,1.000001,0.980001,0.02,2008-03-06,supuesto_conservador,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2008-05-01,venta por stop: GRMN,18,0.999999,0.940691,0.059308,2008-05-01,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-06-02,rebalanceo,20,1.000001,0.980001,0.02,2008-05-30,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2008-07-24,"venta por stop: HES, KWKAQ",18,0.999999,0.917295,0.082704,2008-07-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-07-29,venta por stop: SCCO,17,0.999999,0.891622,0.108377,2008-07-29,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-08-05,"venta por stop: MDRIQ, EOG",15,0.999998,0.813187,0.186811,2008-08-05,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-08-06,venta por stop: UPLMQ,14,1.0,0.800364,0.199636,2008-08-06,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-08-13,venta por stop: FTI1,13,0.999999,0.764136,0.235863,2008-08-13,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-08-27,venta por stop: WDC,12,1.000002,0.748636,0.251366,2008-08-27,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-09-01,rebalanceo,20,1.0,0.98,0.02,2008-08-29,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor; la fecha registrada no es sesión NYSE (feriado o fin de semana): la información solo puede usar datos hasta la última sesión anterior y se ejecuta en la siguiente apertura válida
+2008-09-09,venta por stop: JOY,19,0.999998,0.961801,0.038197,2008-09-09,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-09-10,venta por stop: CLF,18,1.0,0.91849,0.08151,2008-09-10,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-09-30,"venta por stop: MDRIQ, HAL, MOS, WDC",14,1.0,0.703662,0.296338,2008-09-30,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-02,venta por stop: SCCO,13,1.000002,0.673355,0.326647,2008-10-02,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-03,"venta por stop: KWKAQ, STR1, HES",10,0.999999,0.578131,0.421868,2008-10-03,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-07,venta por stop: ATVI,9,1.0,0.538039,0.461961,2008-10-07,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-08,"venta por stop: SLB, OXY, UPLMQ, EOG",5,1.0,0.25317,0.74683,2008-10-08,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-13,venta por stop: FTI1,4,1.0,0.21905,0.78095,2008-10-13,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-16,venta por stop: MCHP,3,1.0,0.202397,0.797603,2008-10-16,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-10-22,venta por stop: PAYX,2,1.000001,0.18716,0.812841,2008-10-22,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2008-12-01,rebalanceo,19,1.000002,0.980002,0.02,2008-11-28,regla_documentada,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2008-12-30,venta por stop: ROH,18,0.999998,0.958771,0.041227,2008-12-30,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2009-01-21,"venta por stop: TFC, WFC",16,0.999999,0.785632,0.214367,2009-01-21,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2009-03-03,venta por stop: STRA,15,1.000001,0.760025,0.239976,2009-03-03,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2009-03-05,rebalanceo,19,0.999999,0.979999,0.02,2009-03-05,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2009-06-01,rebalanceo,20,1.000001,0.980001,0.02,2009-05-29,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2009-07-02,venta por stop: MYGN,19,0.999998,0.951384,0.048614,2009-07-02,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2009-07-09,venta por stop: MDRIQ,18,1.0,0.902375,0.097625,2009-07-09,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2009-08-31,rebalanceo,20,0.999999,0.979999,0.02,2009-08-31,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2009-12-01,rebalanceo,20,1.0,0.98,0.02,2009-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2010-03-05,rebalanceo,19,0.999999,0.979999,0.02,2010-03-05,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2010-05-21,venta por stop: BLK,18,1.000002,0.972391,0.027611,2010-05-21,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2010-06-01,rebalanceo,20,1.0,0.98,0.02,2010-05-28,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2010-08-31,rebalanceo,19,1.000001,0.980001,0.02,2010-08-31,supuesto_conservador,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2010-12-01,rebalanceo,20,0.999999,0.979999,0.02,2010-11-30,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2011-03-04,rebalanceo,20,0.999999,0.979999,0.02,2011-03-04,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2011-06-01,rebalanceo,20,0.999999,0.979999,0.02,2011-05-31,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2011-07-28,venta por stop: GPRO1,19,1.000001,0.972876,0.027125,2011-07-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-08-05,venta por stop: ATML,18,1.000001,0.951662,0.048339,2011-08-05,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-08-09,"venta por stop: FDS, EW, ALTR1",15,0.999999,0.880163,0.119836,2011-08-09,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-08-19,"venta por stop: TIBX, INFA1, PLCM",12,0.999999,0.837668,0.162331,2011-08-19,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-08-22,venta por stop: ORCL,11,1.0,0.661388,0.338612,2011-08-22,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-08-31,rebalanceo,20,1.000002,0.980002,0.02,2011-08-31,supuesto_conservador,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2011-09-23,venta por stop: HAL,19,1.0,0.884257,0.115743,2011-09-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-10-04,venta por stop: PLCM,18,1.0,0.867983,0.132017,2011-10-04,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-10-20,venta por stop: GMCR,17,0.999999,0.848665,0.151334,2011-10-20,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2011-12-01,rebalanceo,20,1.0,0.98,0.02,2011-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2012-01-20,venta por stop: CTRA,19,1.000001,0.940884,0.059117,2012-01-20,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2012-01-23,venta por stop: EQT,18,1.000001,0.911501,0.0885,2012-01-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2012-03-06,rebalanceo,20,1.0,0.98,0.02,2012-03-06,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2012-05-04,venta por stop: HLF,19,1.0,0.973916,0.026084,2012-05-04,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2012-06-01,rebalanceo,20,1.000001,0.980001,0.02,2012-05-31,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2012-08-14,venta por stop: MNST,18,0.999999,0.963674,0.036325,2012-08-14,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2012-08-31,rebalanceo,19,0.999999,0.979999,0.02,2012-08-31,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2012-10-24,venta por stop: MNST,18,0.999999,0.949681,0.050318,2012-10-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2012-12-03,rebalanceo,20,1.0,0.98,0.02,2012-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2013-01-28,venta por stop: AAPL,19,0.999998,0.830095,0.169903,2013-01-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2013-03-07,rebalanceo,20,1.0,0.98,0.02,2013-03-07,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2013-06-03,rebalanceo,20,1.000002,0.980002,0.02,2013-05-31,regla_documentada,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2013-09-02,rebalanceo,20,0.999999,0.979999,0.02,2013-08-30,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor; la fecha registrada no es sesión NYSE (feriado o fin de semana): la información solo puede usar datos hasta la última sesión anterior y se ejecuta en la siguiente apertura válida
+2013-12-02,rebalanceo,20,1.000001,0.980001,0.02,2013-11-29,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2014-01-17,venta por stop: NUS,19,1.000001,0.947671,0.05233,2014-01-17,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2014-03-06,rebalanceo,20,0.999998,0.979998,0.02,2014-03-06,supuesto_conservador,0.99999796,0.69999857,0.30000143,pesos objetivo del motor
+2014-03-24,venta por stop: HLF,19,1.0,0.916974,0.083026,2014-03-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2014-04-14,venta por stop: CSGP,18,1.0,0.903629,0.096371,2014-04-14,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2014-06-02,rebalanceo,20,1.0,0.98,0.02,2014-05-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2014-09-01,rebalanceo,19,0.999997,0.979997,0.02,2014-08-29,supuesto_conservador,0.99999694,0.69999786,0.30000214,pesos objetivo del motor; la fecha registrada no es sesión NYSE (feriado o fin de semana): la información solo puede usar datos hasta la última sesión anterior y se ejecuta en la siguiente apertura válida
+2014-10-16,venta por stop: SHPG,18,1.000001,0.862465,0.137536,2014-10-16,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2014-12-01,rebalanceo,20,1.0,0.98,0.02,2014-11-28,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2015-03-05,rebalanceo,20,0.999999,0.979999,0.02,2015-03-05,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2015-06-01,rebalanceo,20,0.999998,0.979998,0.02,2015-05-29,regla_documentada,0.99999796,0.69999857,0.30000143,pesos objetivo del motor
+2015-08-24,"venta por stop: BIIB, SWKS",18,1.0,0.731542,0.268458,2015-08-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2015-08-31,rebalanceo,20,1.0,0.98,0.02,2015-08-31,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2015-12-01,rebalanceo,20,1.000001,0.980001,0.02,2015-11-30,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2016-01-28,venta por stop: SEIC,19,1.000001,0.967973,0.032028,2016-01-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2016-03-04,rebalanceo,19,1.0,0.98,0.02,2016-03-04,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2016-06-01,rebalanceo,20,1.0,0.98,0.02,2016-05-31,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2016-08-31,rebalanceo,20,0.999999,0.979999,0.02,2016-08-31,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2016-11-23,venta por stop: EW,19,1.000001,0.947065,0.052936,2016-11-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2016-12-01,rebalanceo,20,0.999998,0.979998,0.02,2016-11-30,regla_documentada,0.99999796,0.69999857,0.30000143,pesos objetivo del motor
+2017-03-07,rebalanceo,20,0.999998,0.979998,0.02,2017-03-07,supuesto_conservador,0.99999796,0.69999857,0.30000143,pesos objetivo del motor
+2017-06-01,rebalanceo,20,1.000001,0.980001,0.02,2017-05-31,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2017-08-31,rebalanceo,20,1.000001,0.980001,0.02,2017-08-31,supuesto_conservador,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2017-12-01,rebalanceo,20,1.0,0.98,0.02,2017-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2018-03-07,rebalanceo,20,1.000002,0.980002,0.02,2018-03-07,supuesto_conservador,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2018-06-01,rebalanceo,20,1.0,0.98,0.02,2018-05-31,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2018-08-31,rebalanceo,20,0.999999,0.979999,0.02,2018-08-31,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2018-10-25,"venta por stop: CPRT, VLO",17,0.999999,0.900274,0.099725,2018-10-25,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2018-11-20,venta por stop: ABMD,16,1.000001,0.867137,0.132864,2018-11-20,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2018-11-21,venta por stop: BR,15,1.000002,0.851748,0.148254,2018-11-21,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2018-12-03,rebalanceo,20,1.0,0.98,0.02,2018-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2019-03-08,rebalanceo,19,1.0,0.98,0.02,2019-03-08,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2019-06-03,rebalanceo,20,1.000001,0.980001,0.02,2019-05-31,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2019-09-02,rebalanceo,20,0.999999,0.979999,0.02,2019-08-30,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor; la fecha registrada no es sesión NYSE (feriado o fin de semana): la información solo puede usar datos hasta la última sesión anterior y se ejecuta en la siguiente apertura válida
+2019-12-02,rebalanceo,20,0.999999,0.979999,0.02,2019-11-29,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2020-02-26,venta por stop: PSX,19,1.0,0.947468,0.052532,2020-02-26,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2020-02-28,venta por stop: VLO,18,1.000001,0.908795,0.091206,2020-02-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2020-03-05,rebalanceo,20,1.0,0.98,0.02,2020-03-05,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2020-03-13,"venta por stop: PSX, VLO, ACGL",17,0.999999,0.893857,0.106142,2020-03-13,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2020-03-17,"venta por stop: SUI, SHW, SO, LRCX, NEE, TDY, ELS",10,1.0,0.614172,0.385828,2020-03-17,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2020-03-23,"venta por stop: CPRT, MA, WEC, TER, KLAC",5,1.0,0.321899,0.678101,2020-03-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2020-03-24,"venta por stop: MKTX, EW",3,1.0,0.273935,0.726065,2020-03-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2020-06-01,rebalanceo,20,1.0,0.98,0.02,2020-05-29,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2020-08-31,rebalanceo,20,1.0,0.98,0.02,2020-08-31,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2020-12-01,rebalanceo,20,1.0,0.98,0.02,2020-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2021-03-05,rebalanceo,20,1.0,0.98,0.02,2021-03-05,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2021-06-01,rebalanceo,20,1.000001,0.980001,0.02,2021-05-28,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2021-08-31,rebalanceo,20,0.999999,0.979999,0.02,2021-08-31,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2021-12-01,rebalanceo,20,1.000001,0.980001,0.02,2021-11-30,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2022-01-18,venta por stop: GNRC,19,1.0,0.946918,0.053082,2022-01-18,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-01-19,venta por stop: MPWR,18,1.0,0.938511,0.061489,2022-01-19,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-01-24,venta por stop: NVDA,17,1.000001,0.767984,0.232017,2022-01-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-01-26,venta por stop: EPAM,16,1.0,0.760649,0.239351,2022-01-26,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-01-28,venta por stop: BIO,15,0.999999,0.754755,0.245244,2022-01-28,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-02-18,venta por stop: INTU,14,1.000002,0.667769,0.332233,2022-02-18,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-02-24,venta por stop: POOL,13,1.0,0.654404,0.345596,2022-02-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-03-04,rebalanceo,20,0.999999,0.979999,0.02,2022-03-04,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2022-04-25,venta por stop: GNRC,19,1.000001,0.971805,0.028196,2022-04-25,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-05-06,venta por stop: IDXX,18,1.000002,0.963489,0.036513,2022-05-06,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-05-10,"venta por stop: FTNT, NVDA",16,1.0,0.755707,0.244293,2022-05-10,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-05-19,venta por stop: ODFL,15,0.999999,0.73837,0.261629,2022-05-19,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-06-01,rebalanceo,20,0.999999,0.979999,0.02,2022-05-31,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2022-06-23,venta por stop: MRO,19,0.999999,0.938347,0.061652,2022-06-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-06-24,venta por stop: CTRA,18,1.0,0.917186,0.082814,2022-06-24,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-07-06,venta por stop: COP,17,0.999998,0.858472,0.141526,2022-07-06,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-07-07,venta por stop: EOG,16,0.999998,0.822588,0.17741,2022-07-07,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2022-09-01,rebalanceo,20,1.0,0.98,0.02,2022-09-01,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2022-12-01,rebalanceo,20,1.000001,0.980001,0.02,2022-11-30,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2023-02-07,venta por stop: TPL,19,1.000001,0.972428,0.027573,2023-02-07,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-03-07,rebalanceo,20,0.999999,0.979999,0.02,2023-03-07,supuesto_conservador,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2023-05-04,venta por stop: LPLA,19,0.999999,0.96629,0.033709,2023-05-04,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-05-05,venta por stop: STLD,18,0.999998,0.944302,0.055696,2023-05-05,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-05-17,venta por stop: TPL,17,1.0,0.937108,0.062892,2023-05-17,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-05-31,venta por stop: CF,16,1.000001,0.918641,0.08136,2023-05-31,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-06-01,rebalanceo,20,1.0,0.98,0.02,2023-05-31,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2023-09-01,rebalanceo,20,1.0,0.98,0.02,2023-09-01,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2023-10-12,venta por stop: ALGN,19,1.000001,0.97188,0.028121,2023-10-12,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-10-23,venta por stop: BLDR,18,1.0,0.963201,0.036799,2023-10-23,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2023-12-01,rebalanceo,20,1.0,0.98,0.02,2023-11-30,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2024-03-06,rebalanceo,20,1.0,0.98,0.02,2024-03-06,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2024-06-03,rebalanceo,20,1.0,0.98,0.02,2024-05-31,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2024-07-22,venta por stop: LPLA,19,0.999998,0.973171,0.026827,2024-07-22,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2024-09-04,rebalanceo,20,1.000001,0.980001,0.02,2024-09-04,supuesto_conservador,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2024-12-02,rebalanceo,20,1.000001,0.980001,0.02,2024-11-29,regla_documentada,1.00000102,0.70000071,0.29999929,pesos objetivo del motor
+2024-12-19,venta por stop: TPL,19,0.999999,0.972329,0.02767,2024-12-19,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2025-03-07,rebalanceo,20,1.0,0.98,0.02,2025-03-07,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2025-04-09,venta por stop: AAPL,19,1.000003,0.809817,0.190186,2025-04-09,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2025-05-16,venta por stop: FISV,18,0.999999,0.795667,0.204332,2025-05-16,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2025-06-02,rebalanceo,20,0.999999,0.979999,0.02,2025-05-30,regla_documentada,0.99999898,0.69999929,0.30000071,pesos objetivo del motor
+2025-08-08,venta por stop: FTNT,19,1.0,0.973677,0.026323,2025-08-08,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2025-09-03,rebalanceo,20,0.999998,0.979998,0.02,2025-09-03,supuesto_conservador,0.99999796,0.69999857,0.30000143,pesos objetivo del motor
+2025-12-01,rebalanceo,20,1.0,0.98,0.02,2025-11-28,regla_documentada,1.0,0.7,0.3,pesos objetivo del motor
+2026-03-05,rebalanceo,20,1.0,0.98,0.02,2026-03-05,supuesto_conservador,1.0,0.7,0.3,pesos objetivo del motor
+2026-06-01,rebalanceo,20,1.000002,0.980002,0.02,2026-05-29,regla_documentada,1.00000204,0.70000143,0.29999857,pesos objetivo del motor
+2026-06-30,venta por stop: ON,19,1.0,0.972851,0.027149,2026-06-30,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2026-07-06,venta por stop: CIEN,18,1.000001,0.955234,0.044767,2026-07-06,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2026-07-29,venta por stop: LITE,17,1.000001,0.870132,0.129869,2026-07-29,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado
+2026-07-30,"venta por stop: MU, INTC",15,1.000002,0.548793,0.451209,2026-07-30,supuesto_conservador,,,,pesos realizados tras la deriva (no objetivos); solo se vende lo registrado

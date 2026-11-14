@@ -1,0 +1,173 @@
+# Configuración explícita de presentación y evidencia de KHATAR (contrato v2, matriz del reto y resumen de corrida).
+# Solo aplica a KHATAR: la referencia está en src/pensionadas/productos.yaml (khatar.configuracion_producto).
+# Ningún otro producto la hereda; un producto sin este archivo usa los textos predeterminados del módulo.
+producto: khatar
+
+cartera:
+  nombre: "KHATAR — reproducción de pesos históricos"
+  tipo: reproduccion_historica
+  # Nombre con que la corrida 20261113-212729 guardó la cartera en sus archivos (CSV, JSON). El contrato la muestra con
+  # el nombre nuevo; los archivos de la corrida no se reescriben.
+  nombres_previos: ["Control sin gestión táctica"]
+  reglas: >-
+    Reproduce los pesos históricos del motor externo trend-vol-guard × 0.70 sin normalizar (69.3% invertido, 30.7% de
+    efectivo objetivo); señal al cierre de cada fecha del archivo y ejecución en la apertura NYSE siguiente (supuesto).
+    No añadimos ninguna capa táctica propia; las reglas internas del motor se desconocen.
+
+supuestos:
+  - >-
+    Pesos: las columnas suman 0.99; se conservan y se escalan × 0.70 una vez (69.3% invertido, 30.7% efectivo). No consta
+    si el 1% faltante es una reserva intencional del motor o redondeo.
+  - "Fechas: cada columna es la señal al cierre; ejecución en la apertura NYSE siguiente. No documentado por el motor."
+  - "Tendencia y volatilidad: patrones inferidos de los pesos, no reglas documentadas."
+  - >-
+    Eventos: solo 3 están confirmados con documento primario (XLF 2016-09-19 en especie; DBC 2024-12-23 y 2025-12-22).
+    Los demás abonos y los 6 splits se infieren del adjusted_close; el umbral del 5% es una alerta, no una validación.
+  - >-
+    XLF/XLRE: la distribución real fue en acciones de XLRE; la simulación la acredita como efectivo equivalente al valor
+    implícito en el adjusted_close. Es una aproximación, no una ejecución comprobada.
+  - >-
+    Fecha de los abonos: se acreditan al efectivo en la fecha ex, antes de las órdenes de apertura de esa sesión, no en la
+    fecha de pago. No se conocen las fechas de pago de los abonos inferidos.
+
+restricciones:
+  limite_accion: "20% del patrimonio por acción (regla del reto); la cartera no tiene acciones individuales"
+  universo: >-
+    ETF cotizados en EE. UU. en USD (lo que exige el mandato). Pendiente de decisión del usuario (P13): si las exposiciones
+    no estadounidenses o no accionarias son admisibles
+
+evidencia:
+  datos:
+    fuentes: >-
+      Precios de los 19 ETF en CSV aportados por el usuario (date, open, high, low, close, volume, adjusted_close;
+      proveedor, moneda y metodología de ajuste no declarados), catálogo TICKERS actual, DFF (FRED, inferido), KN
+      publicado, calendario NYSE. La evidencia sobre los ETF (emisores, SEC, OCC) está en config/evidencia_etf.csv y no
+      certifica los CSV.
+    disponibilidad: >-
+      Supuesto no documentado por el motor: cada columna del archivo es la señal al cierre de esa fecha y se ejecuta en la
+      apertura de la sesión NYSE siguiente. Ese desplazamiento no demuestra que el motor no use información posterior.
+      DFF solo contable.
+    sesgos: >-
+      Se desconoce con qué datos y periodo se diseñó el motor; precios a 2 decimales; dividendos y splits inferidos del
+      adjusted_close salvo 3 eventos confirmados; abonos en fecha ex, no de pago; volumen tratado como ajustado por splits;
+      VNQ siguió el MSCI US REIT Index hasta 2018 (exposición histórica a REIT).
+  ejecucion:
+    efectivo: >-
+      Remuneración DFF. Supuesto no documentado: los pesos del motor suman 0.99 y se escalan × 0.70 sin normalizar (69.3%
+      invertido, 30.7% de efectivo objetivo en cada rebalanceo).
+    limites: "Cartera solo de ETF: el límite de 20% por acción no aplica; se informa el peso máximo por instrumento."
+  periodos_observados: >-
+    Los pesos los produjo un motor externo cuyo periodo de diseño no está documentado; no hay partición ni prueba fuera de
+    muestra. La corrida reproduce el archivo completo.
+  experimentos:
+    - nombre: "Reproducción de los pesos históricos del motor trend-vol-guard"
+      resultado: "Simulada como única cartera; sin capa táctica propia."
+      detalle: "No se añadió la EMA de TAVAN ni se construyó un comparable pasivo: el archivo no contiene una política sin gestión."
+  eventos:
+    corporativos: "Sin fusiones ni escisiones documentadas para los ETF."
+    xlf_xlre_evento_real: >-
+      Evento real (documento primario: suplemento 497 del 2016-09-02 y N-CSR 2016; fechas del aviso OCC #39575, fuente
+      secundaria): XLF entregó acciones de XLRE, en especie; ex 2016-09-19, registro 2016-09-21, pago 2016-09-22. La razón
+      por acción (0.139146) y su valor no están verificados (referencia no consultada).
+    xlf_xlre_tratamiento: >-
+      Tratamiento aproximado (no es una ejecución comprobada): se acredita en efectivo, en la fecha ex, el valor implícito en
+      el adjusted_close, 4.432178 USD por acción × 2,729 acciones = 12,095.41 USD (0.96% del patrimonio), hasta el
+      rebalanceo del 2017-01-03. Sensibilidad: reinvertido en XLF, +4,837 USD al final con precio y +4,959 USD con el
+      dividendo inferido de XLF de diciembre (≈ +1.2 pb de CAGR). Faltan la razón oficial, la serie de XLRE y una regla
+      de venta para simular las acciones recibidas (METODOLOGIA §14.3).
+    fecha_abonos: >-
+      Los abonos se acreditan al efectivo en la fecha ex, antes de las órdenes de apertura de la sesión, no en la fecha de
+      pago. En 16 rebalanceos hubo abonos ese mismo día (7,445 USD) y en 30 dentro de las 5 sesiones previas (32,529 USD;
+      máx. 0.27% del patrimonio). Ninguna compra quedó limitada por efectivo (mínimo 262,059 USD), así que el adelanto no
+      habilitó compras; el interés adelantado está acotado en ≈ 100 a 300 USD (5 a 15 días de desfase a DFF).
+    conciliacion: >-
+      La conciliación comprueba que la contabilidad de la simulación cuadra (efectivo, operaciones, abonos e intereses).
+      No prueba la exactitud económica de los insumos: abonos inferidos, efectivo equivalente de XLRE y fechas ex.
+  lab: >-
+    Precios en CSV propio, no en el esquema del Data Curator. Backtest Engine, Attribution Analysis y Portfolio
+    Construction instalados pero no importados por el backend: integración no verificada.
+
+limitaciones:
+  - >-
+    Resultado EXPLORATORIO: la convención de pesos y el significado de las fechas son supuestos no documentados (solicitud
+    al autor del motor en docs/SOLICITUD_AUTOR_MOTOR_KHATAR.md).
+  - "Simulación histórica; no es track record ni prueba prospectiva; se desconoce el periodo de diseño del motor."
+  - "KN es teórico, sin costos y 100% invertido; la cartera mantiene ≈30.7% de efectivo y ETF de bonos, oro y materias primas."
+  - >-
+    Hallazgos financieros con efecto estimado pequeño: los abonos (1,758) son inferidos del adjusted_close y se acreditan en
+    fecha ex; la distribución en acciones de XLRE se simula como efectivo equivalente. Los importes oficiales de DBC ya se
+    usan en la corrida 20261114-093709 (+36.62 USD frente a la 20261113-212729). Comisiones no confirmadas; control de
+    volumen no verificado; la conciliación no prueba la exactitud económica de esos insumos.
+  - "EFA, EEM, GLD, DBC y los 5 ETF del Tesoro: exposición no estadounidense o no accionaria; decisión del usuario pendiente (P13)."
+
+# Líneas del encabezado de la corrida (cli.resumen_corrida) que dependen del producto.
+resumen_corrida:
+  etiqueta_cartera: "KHATAR — reproducción de pesos históricos"
+  ejecucion_motor: "el motor externo no documenta su precio de ejecución ni su tratamiento de dividendos"
+  concentracion: "Cartera solo de ETF: el límite de 20% por acción no aplica; concentración por instrumento informada."
+  datos_precios: >-
+    Precios CSV (open/close brutos; adjusted_close solo para inferir dividendos y splits y para auditar). El volumen se
+    trata como ajustado por splits: el límite de participación no está verificado.
+  volumen: "volumen del CSV tratado como ajustado por splits sin documentación del proveedor"
+
+# Filas de la matriz del reto cuyo texto depende del producto. Las demás se calculan con la corrida.
+cumplimiento:
+  R02:
+    estado: cumple verificado
+    evidencia: >-
+      Configuración con moneda USD obligatoria; los 19 ETF cotizan en bolsas de EE. UU. con currency = USD en el
+      catálogo; patrimonio, costos y efectivo en USD.
+    limitacion: >-
+      Los CSV de precios no declaran moneda ni proveedor: la moneda se toma del catálogo. Cotizar en USD no implica
+      activos subyacentes estadounidenses (EFA, EEM).
+    siguiente_accion: "Confirmar con quien aportó los CSV su proveedor y moneda."
+  R03:
+    estado: parcial
+    evidencia: >-
+      19 ETF cotizados en EE. UU. en USD, declarados en config/etf_elegibles.yaml; exposición de 11 contrastada con
+      documentos primarios leídos (config/evidencia_etf.csv); XLE, XLF, XLI, XLK, XLP, XLU, XLV y XLY por analogía con XLB,
+      sin documento propio.
+    limitacion: >-
+      EFA y EEM invierten fuera de EE. UU.; GLD (oro físico) y DBC (futuros de materias primas) no son acciones; 5 ETF son
+      bonos del Tesoro. El mandato no define qué exposiciones de ETF admite.
+    siguiente_accion: "Decisión del usuario (P13) sobre las exposiciones no estadounidenses o no accionarias."
+  R07:
+    estado: no verificado
+    evidencia: "Los pesos provienen del motor externo trend-vol-guard (pesos semestrales); no se agrega ninguna capa táctica propia."
+    limitacion: "La regla del motor no está documentada: los patrones de tendencia y volatilidad son inferencias de los pesos."
+    siguiente_accion: "Obtener la documentación del motor (P07; docs/SOLICITUD_AUTOR_MOTOR_KHATAR.md)."
+  R08:
+    estado: no verificado
+    evidencia: "Reproducción de pesos externos; las fechas se tratan como señal al cierre y ejecución en la apertura NYSE siguiente (supuesto)."
+    limitacion: >-
+      No se sabe con qué datos ni en qué periodo se diseñó el motor; desplazar la ejecución no demuestra ausencia de
+      anticipación dentro del motor. Sin partición ni datos no observados.
+    siguiente_accion: "Documentación del motor y validación prospectiva en un encargo separado."
+  R10:
+    estado: parcial
+    evidencia: >-
+      Precios en CSV (date, open, high, low, close, volume, adjusted_close), no en el esquema del Data Curator;
+      atribución por instrumento conciliada propia. Las librerías KaxaNuk instaladas no se importan.
+    limitacion: "Una librería instalada no demuestra integración ni licencia funcional."
+    siguiente_accion: "Comprobación mínima separada con Backtest Engine."
+  R11:
+    estado: parcial
+    evidencia: >-
+      Reporte HTML, configuración efectiva, manifiesto con SHA-256 (incluye los 19 CSV), 38 rebalanceos reproducidos,
+      discrepancias del ajustado revisadas, eventos declarados con su estado de evidencia y fuentes clasificadas
+      (config/evidencia_etf.csv); dos corridas conservadas (importes de DBC inferidos y oficiales).
+    limitacion: "Convención de pesos (suma 0.99 sin normalizar) y significado de las fechas son supuestos no documentados."
+    siguiente_accion: "Confirmar ambos supuestos con el autor del motor (P07)."
+
+# Registros de evidencia (rutas relativas a operacion/).
+archivo_eventos_confirmados: config/eventos_etf_confirmados.csv
+archivo_evidencia: config/evidencia_etf.csv
+
+# Sustituciones en los textos calculados de la matriz y de la evidencia (la corrida los generó con nombres genéricos).
+reemplazos_texto:
+  "costos del control": "costos de la cartera reproducida"
+  "Motor de pesos (control)": "Motor de pesos (reproducción)"
+  "CAGR neto del control menos KN": "CAGR neto de la reproducción menos KN"
+  "control frente a KN": "reproducción frente a KN"
+  "el control mantiene 30% de efectivo": "la reproducción mantiene ≈30.7% de efectivo"
+  "El control no vende por este límite": "La reproducción no vende por este límite"

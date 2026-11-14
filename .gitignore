@@ -1,2 +1,20 @@
+# Claves y secretos (operacion): nunca versionar
+.env
+
+# Exclusiones del equipo (main)
 .atl
 /odd
+
+# Datos originales y bibliografía del módulo de operación: no versionar
+referencias/
+
+# Resultados generados por corrida del módulo de operación (históricos en /reports/ y nuevos en /operacion/reports/).
+# Anclados a esas carpetas para no ignorar sitio-web/src/infrastructure/strategy-results/reports/, que sí se versiona.
+/reports/
+/operacion/reports/
+
+# Entornos locales y cachés (incluye operacion/.venv/, recreable con `uv sync` desde operacion/)
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

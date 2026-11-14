@@ -1,0 +1,27 @@
+# Cartera TAVAN Quality Momentum, generada el 2026-11-13 a partir del motor externo (no editar a mano sin registrarlo).
+# Origen: referencias/motor_quality_momentum/libros/Experiment_1/quality_momentum/pesos_por_rebalanceo.csv (md5 e89a070a17a697497701f13d8c2a9426)
+# Libro 'quality_momentum' (tipo evidencia). Fecha de rebalanceo 2026-06-01; fecha de senal 2026-05-29.
+# Convencion de origen: peso_objetivo = fraccion del libro, suma 1.0, sin efectivo (20 x 0.05).
+# Transformacion: peso = peso_objetivo x 0.70 (sin otra modificacion). Suma 0.70; el sistema agrega 0.30 de efectivo USD.
+# Procedencia por fila: config/cartera_tavan_procedencia.csv
+ticker,peso
+AMAT,0.035000
+AMD,0.035000
+CAT,0.035000
+CIEN,0.035000
+FIX,0.035000
+HAL,0.035000
+INTC,0.035000
+KEYS,0.035000
+KLAC,0.035000
+LITE,0.035000
+LRCX,0.035000
+MPWR,0.035000
+MU,0.035000
+ON,0.035000
+RVMD,0.035000
+SCCO,0.035000
+SLB,0.035000
+TER,0.035000
+UI,0.035000
+WDC,0.035000

@@ -1,0 +1,34 @@
+# Registro manual de ETF admitidos. Solo ETF cotizados en EE. UU. y negociados en USD.
+# Cotizar en USD no implica exposicion exclusiva a EE. UU.: documente la exposicion subyacente.
+# estado_verificacion: "declarado" = dato de conocimiento general, pendiente de contrastar con el prospecto.
+etf:
+  SPY:
+    nombre: SPDR S&P 500 ETF Trust
+    bolsa: NYSE Arca
+    moneda: USD
+    exposicion_subyacente: acciones estadounidenses de gran capitalizacion (S&P 500); sin cobertura cambiaria necesaria
+    estado_verificacion: declarado, pendiente de contrastar con el prospecto
+  # --- ETF del motor KHATAR (trend-vol-guard). Nombre, bolsa y moneda: catálogo TICKERS (2026-08-18).
+  # Exposición subyacente: enlace, documento, fecha y dato de cada comprobación en config/evidencia_etf.csv. Cotizar en EE. UU.
+  # en USD no implica activos subyacentes estadounidenses: EFA y EEM invierten fuera de EE. UU. (riesgo cambiario
+  # sin cubrir); GLD y DBC no son acciones. El mandato no define qué exposiciones de ETF admite: decisión pendiente
+  # del usuario (P13), registrada sin inventar restricciones.
+  XLB: {nombre: Materials Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses del sector materiales (S&P 500)", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  XLE: {nombre: Energy Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses del sector energía (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLF: {nombre: Financial Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses del sector financiero (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLI: {nombre: Industrial Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses del sector industrial (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLK: {nombre: Technology Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses del sector tecnología (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLP: {nombre: Consumer Staples Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses de consumo básico (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLU: {nombre: Utilities Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses de servicios públicos (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLV: {nombre: Health Care Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses del sector salud (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  XLY: {nombre: Consumer Discretionary Select Sector SPDR, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones estadounidenses de consumo discrecional (S&P 500)", estado_verificacion: "sin documento propio leído: exposición asumida por analogía con XLB (misma familia Select Sector)"}
+  EFA: {nombre: iShares MSCI EAFE ETF, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones de mercados desarrollados fuera de EE. UU. y Canadá (MSCI EAFE); riesgo cambiario sin cubrir", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  EEM: {nombre: iShares MSCI Emerging Markets ETF, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "acciones de mercados emergentes (MSCI Emerging Markets); riesgo cambiario sin cubrir", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  VNQ: {nombre: Vanguard Real Estate ETF, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "REIT de EE. UU. (MSCI US REIT hasta 2018) y, desde 2018, sector inmobiliario de EE. UU. (MSCI US IMI Real Estate 25/50)", estado_verificacion: "hoja del emisor leída (config/evidencia_etf.csv): índice actual MSCI US IMI Real Estate 25/50; de 2008 a 2018-02-01 siguió el MSCI US REIT Index"}
+  GLD: {nombre: SPDR Gold Trust, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "oro físico (fideicomiso); no son acciones", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  DBC: {nombre: Invesco DB Commodity Index Tracking Fund, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "futuros de materias primas (fideicomiso de Delaware no registrado bajo la Investment Company Act de 1940); no son acciones", estado_verificacion: "Form 10-K 2025 ante la SEC leído (config/evidencia_etf.csv): fideicomiso de Delaware, futuros de materias primas, no registrado bajo la Investment Company Act de 1940"}
+  SHY: {nombre: iShares 1-3 Year Treasury Bond ETF, bolsa: Nasdaq, moneda: USD, exposicion_subyacente: "bonos del Tesoro de EE. UU. de 1 a 3 años", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  IEI: {nombre: iShares 3-7 Year Treasury Bond ETF, bolsa: Nasdaq, moneda: USD, exposicion_subyacente: "bonos del Tesoro de EE. UU. de 3 a 7 años", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  IEF: {nombre: iShares 7-10 Year Treasury Bond ETF, bolsa: Nasdaq, moneda: USD, exposicion_subyacente: "bonos del Tesoro de EE. UU. de 7 a 10 años", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  TLH: {nombre: iShares 10-20 Year Treasury Bond ETF, bolsa: NYSE Arca, moneda: USD, exposicion_subyacente: "bonos del Tesoro de EE. UU. de 10 a 20 años", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}
+  TLT: {nombre: iShares 20+ Year Treasury Bond ETF, bolsa: Nasdaq, moneda: USD, exposicion_subyacente: "bonos del Tesoro de EE. UU. de más de 20 años", estado_verificacion: "documento del emisor leído (config/evidencia_etf.csv)"}

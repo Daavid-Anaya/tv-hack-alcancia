@@ -1,0 +1,133 @@
+# Registro de productos: FUENTE ÚNICA de identificadores, nombres, capacidades y archivo de configuración de cada
+# producto (lo leen config.py, la CLI, el contrato v2 y el HTML). FLUJO no es un producto y no figura aquí.
+# Cada producto declara:
+#   capacidades.gestion_activa  ¿admite una capa de gestión activa propia? (antes: config.PRODUCTOS_CON_GESTION_ACTIVA)
+#   configuracion_producto      archivo con sus textos, supuestos y filas de la matriz (ruta relativa a operacion/).
+# Solo se escribe lo que está documentado; lo demás queda null con su motivo.
+version: 1
+productos:
+  - id: tavan
+    nombre: TAVAN Quality Momentum
+    etiqueta: "TAVAN | Quality Momentum"
+    descripcion: >-
+      Versión v63 (vigente desde 2026-11-14, asignación del usuario): reproducción, con 70% invertido y 30% de efectivo
+      objetivo, de la estrategia «Volumen 63 días, stop 25 %» del motor Quality Momentum: las 20 acciones de EE. UU. de
+      mayor puntaje combinado de calidad y momentum, pesadas por volumen operado de 63 días (entre 1% y 20%), reajustadas
+      63 sesiones después de cada rebalanceo semestral, con las ventas por stop que registró el motor. Sin capa táctica
+      propia. Las corridas anteriores (Experiment_1 a peso igual con EMA 50/200) se conservan como versión histórica.
+    fuente_descripcion: "../referencias/motor_quality_momentum/Estrategias_finales_tickers_y_pesos_historial.csv (estrategia «Volumen 63 días, stop 25 %»), config/tavan_v63_historico.yaml"
+    objetivo: null
+    motivo_objetivo: "Objetivo de inversión del producto no documentado en el repositorio; el objetivo del reto no es el del producto."
+    capacidades:
+      gestion_activa: true   # solo para reproducir la versión histórica con EMA; la versión v63 corre sin capa activa
+    configuracion_producto: config/tavan_v63_producto.yaml
+    motor:
+      id: "quality_momentum: Volumen 63 días, stop 25 %"
+      sha256_origen: "e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e"
+      version: null
+      motivo_version: "El archivo no declara versión ni fecha de generación."
+      procedencia: >-
+        Historial de eventos (89 rebalanceos y 104 eventos de venta por stop, 2004-06-01 a 2026-07-30) y fotografía al
+        2026-08-14, entregados por el usuario el 2026-11-14 en ../referencias/motor_quality_momentum/ (copia idéntica en
+        ../referencias/motor_kivun/). Observado en la sesión del 2026-11-14 (archivos ya no disponibles, no verificable de
+        nuevo): sus pesos de rebalanceo eran los del libro Experiment_2/exploracion/volumen_tope_20_piso_1_63d × 0.98, y el
+        README documentaba la fecha de señal semestral, la reserva de 2% y los costos del motor. La regla del stop no está
+        documentada.
+      hipotesis:
+        texto: null
+        fecha_formulacion: null
+        motivo_fecha: "Ni el historial ni la documentación disponible fechan una hipótesis de la variante ni de su stop."
+        previa: "no verificado"
+    versiones_anteriores:
+      - id: experiment_1_ema
+        # pesos_por_rebalanceo.csv: libros de Experiment_1 (corridas 2026-11-13 y anteriores). pesos.csv: el ejemplo
+        # sintético (pensionadas.ejemplo_sintetico), que reproduce el formato de esta versión (control + EMA 50/200).
+        archivos_cartera: [pesos_por_rebalanceo.csv, pesos.csv]
+        configuracion_producto: config/tavan_producto.yaml
+        descripcion: >-
+          Reproducción, con 70% invertido y 30% de efectivo, de los pesos semestrales del motor externo Quality + Momentum
+          (libro Experiment_1/quality_momentum: las 20 acciones de EE. UU. de mayor puntaje combinado de calidad y momentum,
+          peso igual), más una capa táctica EXPERIMENTAL EMA 50/200 que solo se simula.
+        fuente_descripcion: "README del motor (../referencias/motor_quality_momentum/README.md, fuera del repositorio versionado), config/tavan_historico_2015_ema.yaml"
+        configuracion_producto: config/tavan_producto.yaml
+        motor:
+          id: "quality_momentum (Experiment_1)"
+          version: "KaxaNuk Backtest Engine 0.67.0 en el repositorio de origen, según el README del motor"
+          procedencia: >-
+            Libros del repositorio z-valor-momentum-quality-anual entregados como CSV (pesos_por_rebalanceo.csv). El motor no
+            se ejecuta aquí: se reproducen sus pesos. El README declara sector actual en los z-valores y universo con supervivencia.
+          hipotesis:
+            texto: "Las 20 acciones de mayor puntaje Quality + Momentum, a peso igual (libro tipo «evidencia»)."
+            fecha_formulacion: null
+            motivo_fecha: "El README del motor dice que la hipótesis se escribió en un blueprint antes de correrla; el blueprint no está en este repositorio."
+            previa: "no verificado"
+  - id: kivun
+    nombre: KIVUN Trend Factor
+    etiqueta: "KIVUN | Trend Factor"
+    descripcion: >-
+      Reproducción, con 70% invertido y 30% de efectivo objetivo, de la estrategia «Máxima diversificación, stop 20 %»
+      (asignación del usuario, 2026-11-14): las 20 acciones de EE. UU. de mayor puntaje Quality + Momentum, pesadas por
+      máxima diversificación en rebalanceos semestrales, con las ventas por stop que registró el motor. Sin capa táctica
+      propia.
+    fuente_descripcion: "../referencias/motor_kivun/Estrategias_finales_tickers_y_pesos_historial.csv (estrategia «Máxima diversificación, stop 20 %»), config/kivun_historico.yaml"
+    objetivo: null
+    motivo_objetivo: "Objetivo de inversión no documentado; el archivo solo contiene pesos y eventos."
+    capacidades:
+      gestion_activa: false
+    configuracion_producto: config/kivun_producto.yaml
+    motor:
+      id: "quality_momentum: Máxima diversificación, stop 20 %"
+      sha256_origen: "e1623e32541673a9bcf75af842fb844a784d5b892540a72d31765cfd3beb885e"
+      version: null
+      motivo_version: "El archivo no declara versión ni fecha de generación."
+      procedencia: >-
+        Historial de eventos (45 rebalanceos semestrales y 111 eventos de venta por stop, 2004-06-01 a 2026-08-10) y
+        fotografía al 2026-08-14, entregados por el usuario el 2026-11-14 en ../referencias/motor_kivun/ (copia idéntica
+        en ../referencias/motor_quality_momentum/). Observado en la sesión del 2026-11-14 (archivos ya no disponibles, no
+        verificable de nuevo): sus pesos de rebalanceo eran los del libro Experiment_2/metodos_lab/max_diversification
+        × 0.98. La regla del stop no está documentada.
+      hipotesis:
+        texto: null
+        fecha_formulacion: null
+        motivo_fecha: "Ni el historial ni la documentación disponible fechan una hipótesis de la variante ni de su stop."
+        previa: "no verificado"
+  - id: khatar
+    nombre: KHATAR Riesgo Alternativo
+    etiqueta: "KHATAR | Riesgo Alternativo"
+    descripcion: >-
+      Pesos semestrales del motor externo trend-vol-guard sobre 19 ETF cotizados en EE. UU. en USD: 14 de riesgo
+      (9 sectores del S&P 500, mercados desarrollados y emergentes, REIT, oro y materias primas) y 5 del Tesoro de EE. UU.
+      Descripción inferida del contenido del archivo; el motor no trae documentación. Su nombre no habilita
+      instrumentos fuera del universo US Equity/ETF en USD.
+    fuente_descripcion: "../referencias/motor_khatar/motor_trend-vol-guard.csv (recibido 2026-11-13) y ../INSTRUCCIONES_OPERACION.md §1.1"
+    objetivo: null
+    motivo_objetivo: "Objetivo de inversión no documentado; el archivo solo contiene pesos."
+    capacidades:
+      gestion_activa: false
+    # Textos, nombre de cartera, supuestos, matriz y resumen propios de KHATAR (ruta relativa a operacion/).
+    configuracion_producto: config/khatar_producto.yaml
+    motor:
+      id: "trend-vol-guard"
+      sha256_origen: "27dea747f4909e732dffe8b33a975a7d4e2dd2c8cc19a6a3e032781386d62608"
+      version: null
+      motivo_version: "El archivo no declara versión ni fecha de generación."
+      procedencia: >-
+        Archivo motor_trend-vol-guard.csv entregado por el usuario el 2026-11-13 (SHA-256 27dea747…62608): 19 tickers ×
+        38 fechas de señal semestrales (2007-12-31 a 2026-06-30), pesos sobre el patrimonio del motor que suman 0.99 por
+        fecha. Sin reglas, parámetros ni código: la lógica de tendencia y volatilidad solo se observa en los pesos.
+      hipotesis:
+        texto: null
+        fecha_formulacion: null
+        motivo_fecha: "El archivo no documenta hipótesis ni fecha de formulación."
+        previa: "no verificado"
+ejemplos_tecnicos:
+  kivun: "config/kivun_ejemplo.yaml: cartera de ejemplo para probar el software (no es KIVUN ni su motor); hoy se rechaza porque incluye SPY sin serie local."
+  khatar: "config/khatar_ejemplo.yaml: cartera de ejemplo para probar el software (no es KHATAR); hoy se rechaza porque incluye SPY sin serie local."
+activacion:
+  - "Pesos externos con fechas de señal explícitas (`pensionadas importar-eventos` para historiales con eventos)."
+  - "Identidad y versión del motor (id, versión, procedencia y fecha de la hipótesis)."
+  - "Convención de pesos y efectivo (p. ej. suma_1_sin_efectivo, escalado × 0.70)."
+  - "Universo y restricciones (US Equity/ETF en USD, peso máximo, eventos corporativos)."
+  - "Reglas tácticas, si las habrá, fijadas y fechadas antes de correr."
+  - "Datos y fechas de señal y ejecución (calendario NYSE, retraso ≥ 1 sesión)."
+  - "Validación (`pensionadas validar`) y primera corrida (`pensionadas correr`)."

@@ -1,0 +1,210 @@
+# Pendientes del módulo: fuente única para el contrato v2 (`pendientes`), la sección D del HTML y docs/ESTADO_ACTUAL.md
+# (una prueba comprueba que cada id aparece en ese documento). Un pendiente solo se marca resuelto con evidencia y
+# la corrida a la que aplica; no se retira porque no aparezca en un resumen.
+# alcance: lista de product_id o [todos].
+# estado (ESTADOS_PENDIENTE en productos.py; documentado en docs/CONTRATO_RESULTADOS.md):
+#   pendiente = abierto; parcial = abierto, con avances verificados que el detalle enumera; resuelto = cerrado con
+#   evidencia y corrida. Ampliación compatible: todo estado distinto de `resuelto` es un pendiente abierto.
+actualizado: 2026-11-14
+pendientes:
+  - id: P01
+    titulo: Escisiones valoradas aproximadamente
+    alcance: [tavan]
+    estado: pendiente
+    detalle: >-
+      Seis distribuciones (FTI1, MYGN, OXY ×2, T, VAR) se acreditan como efectivo equivalente implícito en closeadj de
+      Sharadar (config/escisiones.csv, estado aproximado); faltan los términos oficiales (razón y precio de la escindida).
+    corrida: 20261113-193040_tavan_36223de542 (solo VAR 2017-01-30 cae en el tramo)
+    siguiente_accion: Obtener los términos de la SEC (8-K / Form 10) y reemplazar el valor aproximado.
+  - id: P02
+    titulo: Tarifas de comisión no confirmadas
+    alcance: [todos]
+    estado: pendiente
+    detalle: Comisión por acción 0 USD declarada como no confirmada; solo se modela un spread de 5 pb por lado.
+    corrida: todas
+    siguiente_accion: Confirmar la tarifa del intermediario y repetir la sensibilidad de costos.
+  - id: P03
+    titulo: Control de volumen no verificado
+    alcance: [todos]
+    estado: pendiente
+    detalle: >-
+      El límite de participación (5% del monto operado medio) se aplica pero no se declara verificado. TAVAN: volumen de
+      Sharadar, ajustado dos veces en algunos splits según la documentación del Data Curator. KHATAR: el volumen de los
+      CSV se trata como ajustado por splits (continuidad en los splits de 2008 y 2025), sin documentación del proveedor.
+    corrida: todas
+    siguiente_accion: Corregir el doble ajuste de Sharadar y confirmar la base del volumen de los CSV con su proveedor.
+  - id: P04
+    titulo: Elegibilidad de SHPG
+    alcance: [tavan, kivun]
+    estado: pendiente
+    detalle: >-
+      Shire PLC figura con domicilio en Reino Unido en el catálogo actual. Es el ÚNICO bloqueo del historial completo
+      (2004-06-01 a 2026-08-14) de cada variante, comprobado por separado: KIVUN «Máxima diversificación, stop 20 %», 3
+      posiciones (2013-12-02, 2014-06-02, 2015-06-01); TAVAN v63 «Volumen 63 días, stop 25 %», 6 posiciones (2013-12-02 a
+      2015-09-01); TAVAN Experiment_1 (histórico), 3 posiciones. Por eso las corridas empiezan en 2015-12-01, primer
+      rebalanceo posterior a la última tenencia de SHPG en cada variante. El reto admite acciones de cualquier clase; el
+      mandato interno es US Equity.
+    corrida: "20261114-113932_tavan_6e59f81295 (TAVAN v63, 43 de 89 rebalanceos); 20261114-113847_kivun_54455035e0 (KIVUN, 22 de 45); 20261113-193040_tavan_36223de542 (histórico, 22 de 45)"
+    siguiente_accion: Decisión del usuario sobre ampliar el mandato para SHPG.
+  - id: P05
+    titulo: Integración real del Investment Lab
+    alcance: [todos]
+    estado: pendiente
+    detalle: >-
+      Backtest Engine, Attribution Analysis y Portfolio Construction no se importan en el backend; la integración no está
+      verificada (instalados solo en el entorno anterior de la raíz, no en operacion/.venv).
+    corrida: ninguna
+    siguiente_accion: Comprobación mínima separada (valorar el libro del control con Backtest Engine y comparar curvas).
+  - id: P06
+    titulo: "Motores de KIVUN y TAVAN v63: eventos integrados; reglas y momento de los eventos sin documentar"
+    alcance: [kivun, tavan]
+    estado: parcial
+    detalle: >-
+      Integrados el 2026-11-14 desde Estrategias_finales_tickers_y_pesos_historial.csv (SHA-256 e1623e32…885e; copias
+      idénticas en ../referencias/motor_kivun y ../referencias/motor_quality_momentum; cada producto usa su carpeta y
+      su estrategia exacta): KIVUN = «Máxima diversificación, stop 20 %», TAVAN v63 = «Volumen 63 días, stop 25 %»
+      (asignación del usuario). Verificado: carteras completas que suman 1 con EFECTIVO; 98% invertido + 2% de reserva
+      en cada rebalanceo; filas de los stops = pesos realizados. Sin documentar: (1) el momento de las ventas por stop y
+      de los 44 reajustes a 63 sesiones de TAVAN v63 (supuesto conservador: cierre de la fecha registrada, ejecución en
+      la siguiente apertura; 4 reajustes registrados en feriados NYSE); (2) la regla del stop (desde compra o máximo,
+      intradía o cierre): se reproducen eventos, no se generan stops; (3) cómo trató el motor las adquisiciones (las saca
+      sin acciones recibidas; aquí se aplica el canje documentado); (4) la hipótesis y el periodo de diseño. Resultados
+      EXPLORATORIOS.
+    corrida: "20261114-113847_kivun_54455035e0 (KIVUN); 20261114-113932_tavan_6e59f81295 (TAVAN v63)"
+    siguiente_accion: Obtener del autor del motor la regla del stop, el momento de stops y reajustes y su tratamiento de adquisiciones.
+  - id: P07
+    titulo: "Motor de KHATAR: archivo integrado y simulado; supuestos sin confirmar"
+    alcance: [khatar]
+    estado: pendiente
+    detalle: >-
+      Archivo recibido (2026-11-13, ../referencias/motor_khatar/motor_trend-vol-guard.csv, SHA-256 27dea747…62608) e
+      integrado (config/khatar_historico.yaml, config/khatar_pesos_motor.csv). Corrida ejecutada con los 38 rebalanceos
+      (conciliación exacta, ejecución causal en la apertura). Siguen SIN confirmar: (1) la convención de pesos — las
+      columnas suman 0.99; se conservan y se escalan × 0.70 (69.3% invertido, 30.7% efectivo) como supuesto, sin saber
+      si el 1% es reserva intencional o redondeo; (2) el significado de las fechas — señal al cierre, ejecución en la
+      apertura siguiente (supuesto); (3) la regla de tendencia y volatilidad, inferida de los pesos. El resultado es
+      exploratorio mientras no se confirmen. Solicitud redactada en docs/SOLICITUD_AUTOR_MOTOR_KHATAR.md (no enviada).
+    corrida: "20261114-093709_khatar_1b334fdc0f (vigente, importes oficiales de DBC); 20261113-212729_khatar_ac5cbc42fb (conservada)"
+    siguiente_accion: Enviar la solicitud de docs/SOLICITUD_AUTOR_MOTOR_KHATAR.md al autor del motor y registrar su respuesta.
+  - id: P12
+    titulo: Series de precios de los 19 ETF de KHATAR
+    alcance: [khatar]
+    estado: parcial
+    detalle: >-
+      Recibidas 2026-11-13 como CSV (date, open, high, low, close, volume, adjusted_close) en ../referencias/Time_Series,
+      con SHA-256 en docs/AUDITORIA_DATOS.md §11. Cubren todas las tenencias (2008-01-02 a 2026-08-14) sin duplicados,
+      nulos ni sesiones faltantes. Abiertas: proveedor y moneda no declarados en los archivos (USD inferido del catálogo);
+      metodología de ajuste no declarada; 1,758 abonos (366,603 USD) INFERIDOS del adjusted_close, sin verificar uno por
+      uno; solo 3 eventos confirmados con documento primario (XLF 2016 en especie; DBC 2024 y 2025, ya simulados con su
+      importe oficial en la corrida 20261114-093709); 6 splits inferidos sin documento consultado; la distribución en
+      acciones de XLRE se simula como efectivo equivalente (aproximación, no ejecución comprobada; METODOLOGIA §14.3); los
+      abonos se acreditan en fecha ex sin fechas de pago (§14.4); base del volumen sin documentar (P03); 3 discrepancias
+      del ajustado de GLD en 2008 revisadas. La evidencia sobre los ETF (config/evidencia_etf.csv) no certifica los CSV.
+    corrida: "20261114-093709_khatar_1b334fdc0f (importes oficiales de DBC); 20261113-212729_khatar_ac5cbc42fb conservada"
+    siguiente_accion: >-
+      Confirmar proveedor, moneda, metodología de ajuste y base del volumen con quien aportó los CSV; obtener dividendos
+      con fecha de pago, splits documentados, la razón oficial de XLRE y su serie de una fuente explícita.
+  - id: P13
+    titulo: "Admisibilidad de exposiciones de ETF no estadounidenses o no accionarias en KHATAR (sin decidir)"
+    alcance: [khatar]
+    estado: pendiente
+    detalle: >-
+      Decisión NO tomada. Hechos: los 19 ETF cotizan en EE. UU. en USD; EFA y EEM invierten fuera de EE. UU. con riesgo
+      cambiario sin cubrir, GLD es oro físico, DBC futuros de materias primas y 5 ETF son bonos del Tesoro (documentos en
+      config/evidencia_etf.csv; 8 ETF sectoriales por analogía con XLB). El mandato pide cotización en EE. UU. en USD y no
+      dice qué exposición subyacente admite. La corrida exploratoria incluyó los 19 para reproducir el motor tal cual;
+      eso no equivale a aprobarlos. Si el usuario no los admite, KHATAR requerirá otra regla o motor, no una exclusión
+      silenciosa.
+    corrida: "20261113-212729_khatar_ac5cbc42fb y 20261114-093709_khatar_1b334fdc0f (exploratorias; incluyen los 19 sin decisión de admisibilidad)"
+    siguiente_accion: "Decisión del usuario: admitir, rechazar o acotar estas exposiciones."
+  - id: P08
+    titulo: Configuraciones de ejemplo que requieren SPY
+    alcance: [tavan, kivun, khatar]
+    estado: pendiente
+    detalle: >-
+      config/tavan_ejemplo.yaml, kivun_ejemplo.yaml y khatar_ejemplo.yaml usan config/cartera_ejemplo.csv con SPY como
+      posición; la versión de datos vigente no tiene serie de SPY y se rechazan. No son resultados de ningún producto.
+    corrida: ninguna
+    siguiente_accion: Decidir qué instrumento con serie local reemplaza a SPY en la cartera de ejemplo.
+  - id: P09
+    titulo: Comprobaciones manuales de accesibilidad
+    alcance: [todos]
+    estado: pendiente
+    detalle: >-
+      Navegación por teclado implementada (pestañas con flechas, Home/End; details y select nativos) y revisada solo con
+      capturas de Edge headless (reporte_20261113_productos). Ningún reporte posterior, incluido el vigente, se ha
+      recorrido con teclado ni con lector de pantalla.
+    corrida: "reporte vigente según docs/indice_reportes.yaml (ninguno revisado manualmente)"
+    siguiente_accion: Recorrer el HTML con teclado y NVDA/Narrador y registrar el resultado.
+  - id: P10
+    titulo: Hipótesis previa y datos no observados (R07, R08)
+    alcance: [tavan, kivun]
+    estado: pendiente
+    detalle: >-
+      El blueprint con la hipótesis del motor no está en el repositorio (previa: no verificado); la EMA 50/200 se formuló
+      después de observar el tramo. Todo el tramo 2015-2026 ya fue observado.
+    corrida: 20261113-193040_tavan_36223de542
+    siguiente_accion: Fechar una hipótesis antes de un nuevo experimento y validar con datos posteriores (paper trading, encargo aparte).
+  - id: P11
+    titulo: Verificación del tramo 2004-06-01 a 2013-11-29
+    alcance: [tavan, kivun]
+    estado: pendiente
+    detalle: >-
+      Tramo anterior a SHPG que no se ha corrido con la versión de datos vigente: TAVAN Experiment_1 y KIVUN, 19
+      rebalanceos cada uno; TAVAN v63, 38. La validación del historial completo no encontró otros bloqueos en ese tramo.
+    corrida: ninguna
+    siguiente_accion: Correr como verificación separada (no sustituye al control vigente).
+  - id: P14
+    titulo: "Archivos del motor Quality Momentum reemplazados (README, libros, z_valores)"
+    alcance: [tavan, kivun]
+    estado: pendiente
+    detalle: >-
+      ../referencias/motor_quality_momentum solo contiene ahora los dos CSV nuevos (reemplazo intencional del usuario,
+      2026-11-14). La evidencia leída antes (fecha de señal semestral, reserva de 2%, comisión de 0.005 USD por acción y
+      la equivalencia peso del motor = libro × 0.98: max_diversification para KIVUN y volumen_tope_20_piso_1_63d para
+      TAVAN v63) queda como OBSERVADA ANTERIORMENTE, NO VERIFICABLE DE NUEVO. Las corridas TAVAN de Experiment_1 (p. ej.
+      193040) se conservan y se pueden consultar, pero ya no se pueden regenerar desde sus entradas.
+    corrida: "20261114-113847_kivun_54455035e0; 20261114-113932_tavan_6e59f81295; 20261113-193040_tavan_36223de542 (no regenerable)"
+    siguiente_accion: Si se quiere volver a verificar, recuperar el README y los libros de su repositorio de origen.
+  - id: P15
+    titulo: Dividendos acreditados en fecha ex; fecha de pago vacía en los Parquet
+    alcance: [tavan, kivun]
+    estado: pendiente
+    detalle: >-
+      Los Parquet de Time_Series traen las columnas d_payment_date_dividend, d_record_date_dividend y
+      d_declaration_date_dividend vacías (comprobado en PEG; ninguna fecha de pago encontrada para los 371 abonos de la
+      primera corrida de KIVUN). Los abonos se acreditan al efectivo en la fecha ex, antes de las órdenes de esa sesión;
+      el valor del derecho es correcto, pero el efectivo y su interés se adelantan hasta la fecha de pago. Impacto POR
+      MEDIR: no se inventan fechas de pago (en KHATAR, METODOLOGIA §14.4 lo acotó con desfases supuestos).
+    corrida: "20261114-113847_kivun_54455035e0; 20261114-113932_tavan_6e59f81295"
+    siguiente_accion: Obtener dividendos con fecha de pago de una fuente explícita y medir; si es material, modelar un derecho por cobrar.
+  - id: R01
+    titulo: Gráfico de costos acumulados en cero
+    alcance: [tavan]
+    estado: resuelto
+    detalle: El HTML v2 leía una columna inexistente; ahora lee costo_usd de operaciones.csv.
+    evidencia: >-
+      tests/test_presentacion.py (Σ costo_usd = costos_usd del contrato y de metricas.csv: 19,304.21 y 20,024.33 USD);
+      los archivos de la corrida nunca tuvieron el error.
+    corrida: 20261113-193040_tavan_36223de542 (reporte regenerado sin simular)
+  - id: R02
+    titulo: Series de ASN y EQR
+    alcance: [tavan]
+    estado: resuelto
+    detalle: Ahora tienen serie local y cumplen la regla de elegibilidad del catálogo (domicilio U.S.A).
+    evidencia: docs/AUDITORIA_DATOS.md §10.5; validación de config/tavan_historico.yaml (solo SHPG bloquea).
+    corrida: auditoría ../reports/auditoria_datos_20261113
+  - id: R03
+    titulo: Tasa DFF y dependencia de SPY
+    alcance: [todos]
+    estado: resuelto
+    detalle: DFF restaurado por el usuario (md5 idéntico a la versión anterior); SPY dejó de ser obligatorio (benchmark KN, calendario NYSE).
+    evidencia: docs/AUDITORIA_DATOS.md §10.1-10.2; validación benchmark_kn de la corrida.
+    corrida: 20261113-193040_tavan_36223de542
+  - id: R04
+    titulo: Sharpe del escenario «efectivo cero» medido contra 0
+    alcance: [tavan]
+    estado: resuelto
+    detalle: Tasa de referencia separada de la remuneración del efectivo; erratum del reporte 16:34 (no recalculable).
+    evidencia: docs/RESULTADOS_VERIFICACION.md (erratum); tests de métricas.
+    corrida: 20261113-163451 (erratum) y todas las posteriores
