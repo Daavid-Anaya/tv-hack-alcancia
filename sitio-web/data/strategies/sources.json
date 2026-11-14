@@ -1,0 +1,5 @@
+{
+  "khatar": { "export": "golden-flow-example/strategy.json", "benchmark": "KN_US_Equity_Core", "isSample": true },
+  "tavan": { "export": "golden-flow-example/strategy.json", "benchmark": "KN_US_Equity_Core", "isSample": true },
+  "kivun": { "export": "golden-flow-example/strategy.json", "benchmark": "KN_US_Equity_Core", "isSample": true }
+}

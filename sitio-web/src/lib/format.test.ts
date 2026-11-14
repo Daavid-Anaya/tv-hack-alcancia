@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { mxn, usd } from "@/domain/money";
-import { formatMoney, formatRate, maskPhone, parseAmountToCents } from "./format";
+import {
+  formatIsoDate,
+  formatMoney,
+  formatPercent,
+  formatRate,
+  formatRatio,
+  formatWholeDollars,
+  maskPhone,
+  parseAmountToCents,
+} from "./format";
 
 describe("format helpers", () => {
   it("formats money with its currency", () => {
@@ -27,5 +36,24 @@ describe("format helpers", () => {
     expect(formatRate(17.95)).toBe("$17.95 MXN por dólar");
     expect(formatRate(18.2)).toBe("$18.20 MXN por dólar");
     expect(formatRate(18.2135)).toBe("$18.2135 MXN por dólar");
+  });
+
+  it("formats backtest rates with two decimals and an explicit sign", () => {
+    expect(formatPercent(0.07694)).toBe("7.69%");
+    expect(formatPercent(-0.78324)).toBe("−78.32%");
+    expect(formatPercent(6.71029)).toBe("671.03%");
+    expect(formatPercent(0.0769, { signed: true })).toBe("+7.69%");
+    expect(formatPercent(0, { signed: true })).toBe("0.00%");
+  });
+
+  it("formats backtest dollars without cents and ratios with two decimals", () => {
+    expect(formatWholeDollars(7_710_293.61)).toBe("$7,710,294");
+    expect(formatWholeDollars(-16_910.73)).toBe("−$16,911");
+    expect(formatRatio(0.22018)).toBe("0.22");
+  });
+
+  it("formats engine dates in the local short form", () => {
+    expect(formatIsoDate("2026-08-14")).toBe("14 ago 2026");
+    expect(formatIsoDate("2000-01-03")).toBe("3 ene 2000");
   });
 });

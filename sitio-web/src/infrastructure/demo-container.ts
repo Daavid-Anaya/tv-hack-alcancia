@@ -1,6 +1,7 @@
 import type { ContributeDeps } from "@/application/contribute";
 import type { RegistrationDeps } from "@/application/registration";
 import type { SendMoneyDeps } from "@/application/send-money";
+import type { WalletDeps } from "@/application/wallet";
 import type { WhatsAppDeps } from "@/application/whatsapp";
 import { settleWithdrawals, type WithdrawDeps } from "@/application/withdraw";
 import { DemoClock } from "./demo-clock";
@@ -10,6 +11,7 @@ import { SimulatedKyc } from "./simulated-kyc";
 import { SimulatedOtp } from "./simulated-otp";
 import { SimulatedPaymentGateway } from "./simulated-payment-gateway";
 import { SimulatedPricing } from "./simulated-pricing";
+import { StaticStrategyResults } from "./static-strategy-results";
 
 /** Switches the presenter can flip during the demo. */
 export interface DemoSettings {
@@ -17,7 +19,8 @@ export interface DemoSettings {
   rejectNextIdentityCheck: boolean;
 }
 
-export interface DemoServices extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps, WithdrawDeps {
+export interface DemoServices
+  extends RegistrationDeps, SendMoneyDeps, WhatsAppDeps, ContributeDeps, WithdrawDeps, WalletDeps {
   readonly settings: DemoSettings;
   /** The same clock as `clock`, with the presenter's controls. */
   readonly demoClock: DemoClock;
@@ -71,6 +74,7 @@ export function getDemoServices(): DemoServices {
     accounts: new LocalStorageAccountRepository(storage),
     receivers: new LocalStorageReceiverRepository(storage),
     pricing: new SimulatedPricing(),
+    strategyResults: new StaticStrategyResults(),
     payments: new SimulatedPaymentGateway(),
     clock: demoClock,
     ids: { next: () => crypto.randomUUID() },

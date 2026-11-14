@@ -13,14 +13,14 @@ import { MOVEMENT_KIND, type Movement } from "@/domain/ledger";
 import { subtractMoney } from "@/domain/money";
 import { DEFAULT_EMERGENCY_GOAL, EMERGENCY_SHARE_PERCENT, POCKET, needsReplenishment } from "@/domain/pocket";
 import { FUND_ANNUAL_FEE_PERCENT } from "@/domain/projection";
-import { BACKTEST_VARIANTS_TESTED } from "@/domain/strategy";
 import { getDemoServices } from "@/infrastructure/demo-container";
-import { formatDateTime, formatMoney, formatRate } from "@/lib/format";
+import { formatDateTime, formatMoney, formatPercent, formatRate } from "@/lib/format";
 import { POCKET_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
 import { ArrowDownLeft, ArrowUpRight, Banknote, PiggyBank, Send, type LucideIcon } from "lucide-react";
 import { IconBadge } from "@/components/icon-badge";
+import { HypotheticalResultsNote, SampleDataBadge } from "@/components/strategy/hypothetical-results-note";
 import { POCKET_ICON } from "@/lib/icons";
 
 /** Who keeps the money, as the PRD describes it (IE-04); the partner is not named yet. */
@@ -64,10 +64,6 @@ function pocketBreakdown(movement: Movement): string {
     return `De ${parts[0].label.toLowerCase()}`;
   }
   return parts.map((part) => `${part.label} ${formatMoney(part.amount)}`).join(" · ");
-}
-
-function percent(value: number | null): string {
-  return value === null ? "En cálculo" : `${value > 0 ? "+" : ""}${value} %`;
 }
 
 /** "Mi cartera" (RF-14, RF-16, RF-08). */
@@ -200,21 +196,24 @@ export function WalletView() {
               {strategy.name} <span className="font-normal text-muted-foreground">· {strategy.subtitle}</span>
             </h2>
           </div>
+          <SampleDataBadge results={performance} />
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <dt className="text-muted-foreground">Ganancia anual</dt>
-              <dd className="font-medium">{percent(performance.annualReturnPercent)}</dd>
+              <dd className="font-medium tabular-nums">{formatPercent(performance.cagr, { signed: true })}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Peor caída</dt>
-              <dd className="font-medium">{percent(performance.worstDrawdownPercent)}</dd>
+              <dd className="font-medium tabular-nums text-destructive">{formatPercent(performance.maxDrawdown)}</dd>
             </div>
           </dl>
-          <p className="text-xs text-muted-foreground">
-            Resultados hipotéticos de un backtest, no de inversiones reales. Variantes probadas:{" "}
-            {BACKTEST_VARIANTS_TESTED ?? "por confirmar"}. Probar muchas variantes eleva el riesgo de sobreajuste: el
-            pasado no garantiza resultados futuros. Las cifras son referenciales mientras el modelo sigue en desarrollo.
-          </p>
+          <HypotheticalResultsNote results={performance} />
+          <Link
+            href={`/estrategias/${strategy.id}`}
+            className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Ver los resultados completos
+          </Link>
         </section>
       </div>
 

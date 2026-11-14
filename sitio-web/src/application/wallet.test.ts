@@ -5,6 +5,7 @@ import { MOVEMENT_KIND } from "@/domain/ledger";
 import { mxn, usd } from "@/domain/money";
 import { SAVING_FREQUENCY, SCHEDULED_SAVING_STATUS } from "@/domain/scheduled-saving";
 import { RISK_LEVEL, STRATEGY_ID } from "@/domain/strategy";
+import type { StrategySummary } from "@/domain/strategy-results";
 import type { AccountRepository } from "./ports/account-repository";
 import { getWalletOverview, type WalletDeps } from "./wallet";
 
@@ -34,14 +35,27 @@ function account(): Account {
   );
 }
 
+const tavanResults = {
+  reportId: "tavan",
+  name: "Golden Flow",
+  cagr: 0.0769,
+  maxDrawdown: -0.7832,
+  trials: 152,
+} as StrategySummary;
+
 function deps(stored: Account | null): WalletDeps {
-  const accounts: AccountRepository = { load: async () => stored, save: async () => undefined, clear: async () => undefined };
+  const accounts: AccountRepository = {
+    load: async () => stored,
+    save: async () => undefined,
+    clear: async () => undefined,
+  };
   return {
     accounts,
     pricing: {
       current: async () => ({ sendFee: usd(299), appliedRate: 17.95, referenceRate: 18.2 }),
       contributionRates: async () => ({ appliedRate: 18.45, referenceRate: 18.2 }),
     },
+    strategyResults: { summary: (id) => (id === STRATEGY_ID.TAVAN ? tavanResults : ({} as StrategySummary)) },
   };
 }
 
@@ -60,9 +74,16 @@ describe("My wallet (RF-14, RF-16)", () => {
 
     expect(overview?.annualFee).toEqual(usd(530));
     expect(overview?.strategy.id).toBe(STRATEGY_ID.TAVAN);
-    expect(overview?.performance).toEqual({ annualReturnPercent: null, worstDrawdownPercent: -64 });
+    expect(overview?.performance).toBe(tavanResults);
     expect(overview?.movements).toEqual([
-      { id: "e1", kind: MOVEMENT_KIND.CONTRIBUTION, occurredAt: at, total: usd(100_000), emergency: usd(30_000), longTerm: usd(70_000) },
+      {
+        id: "e1",
+        kind: MOVEMENT_KIND.CONTRIBUTION,
+        occurredAt: at,
+        total: usd(100_000),
+        emergency: usd(30_000),
+        longTerm: usd(70_000),
+      },
     ]);
   });
 

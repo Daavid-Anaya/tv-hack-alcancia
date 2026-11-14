@@ -44,22 +44,3 @@ export function getStrategy(id: StrategyId): Strategy {
 export function strategyForRiskLevel(level: RiskLevel): Strategy {
   return findStrategy((strategy) => strategy.riskLevel === level, level);
 }
-
-/** Figures in percent; null while the backtest engine has not published them. */
-export interface HypotheticalPerformance {
-  readonly annualReturnPercent: number | null;
-  readonly worstDrawdownPercent: number | null;
-}
-
-/**
- * RN-10 / RN-13: hypothetical backtest results only, referential while the model is still being developed.
- * The only published figure is TAVAN's worst drawdown.
- */
-export const HYPOTHETICAL_PERFORMANCE: Record<StrategyId, HypotheticalPerformance> = {
-  [STRATEGY_ID.KHATAR]: { annualReturnPercent: null, worstDrawdownPercent: null },
-  [STRATEGY_ID.TAVAN]: { annualReturnPercent: null, worstDrawdownPercent: -64 },
-  [STRATEGY_ID.KIVUN]: { annualReturnPercent: null, worstDrawdownPercent: null },
-};
-
-/** RN-13: number of variants tested, to be confirmed by the backtest engine. */
-export const BACKTEST_VARIANTS_TESTED: number | null = null;

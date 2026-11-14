@@ -1,0 +1,50 @@
+{
+  "khatar": {
+    "reportId": "golden-flow-example",
+    "isSample": true,
+    "name": "Golden Flow",
+    "experiment": "Experimento 1",
+    "oneLine": "Compra las acciones más negociadas del índice cuya media de 50 días está por encima de la de 200 (golden cross), rebalanceo mensual.",
+    "status": "Sólida y dependiente del régimen; en paper trading a prueba",
+    "trials": 152,
+    "disclaimer": "Hipotético: resultados de un backtest sobre precios pasados, neto de los costos que el motor modela. Rendimientos pasados no garantizan rendimientos futuros. No es una recomendación de inversión.",
+    "windowStart": "2000-01-03",
+    "windowEnd": "2026-08-14",
+    "years": 27.56,
+    "pricingLabel": "Costos con spread fijo de 5 bp",
+    "cagr": 0.07694144262593006,
+    "maxDrawdown": -0.7832378562087488
+  },
+  "tavan": {
+    "reportId": "golden-flow-example",
+    "isSample": true,
+    "name": "Golden Flow",
+    "experiment": "Experimento 1",
+    "oneLine": "Compra las acciones más negociadas del índice cuya media de 50 días está por encima de la de 200 (golden cross), rebalanceo mensual.",
+    "status": "Sólida y dependiente del régimen; en paper trading a prueba",
+    "trials": 152,
+    "disclaimer": "Hipotético: resultados de un backtest sobre precios pasados, neto de los costos que el motor modela. Rendimientos pasados no garantizan rendimientos futuros. No es una recomendación de inversión.",
+    "windowStart": "2000-01-03",
+    "windowEnd": "2026-08-14",
+    "years": 27.56,
+    "pricingLabel": "Costos con spread fijo de 5 bp",
+    "cagr": 0.07694144262593006,
+    "maxDrawdown": -0.7832378562087488
+  },
+  "kivun": {
+    "reportId": "golden-flow-example",
+    "isSample": true,
+    "name": "Golden Flow",
+    "experiment": "Experimento 1",
+    "oneLine": "Compra las acciones más negociadas del índice cuya media de 50 días está por encima de la de 200 (golden cross), rebalanceo mensual.",
+    "status": "Sólida y dependiente del régimen; en paper trading a prueba",
+    "trials": 152,
+    "disclaimer": "Hipotético: resultados de un backtest sobre precios pasados, neto de los costos que el motor modela. Rendimientos pasados no garantizan rendimientos futuros. No es una recomendación de inversión.",
+    "windowStart": "2000-01-03",
+    "windowEnd": "2026-08-14",
+    "years": 27.56,
+    "pricingLabel": "Costos con spread fijo de 5 bp",
+    "cagr": 0.07694144262593006,
+    "maxDrawdown": -0.7832378562087488
+  }
+}

@@ -4,13 +4,16 @@ import { mxn, usd, type Money } from "@/domain/money";
 import { POCKET } from "@/domain/pocket";
 import { annualFundFee } from "@/domain/projection";
 import { SCHEDULED_SAVING_STATUS, annualSavingAmount } from "@/domain/scheduled-saving";
-import { HYPOTHETICAL_PERFORMANCE, getStrategy, type HypotheticalPerformance, type Strategy } from "@/domain/strategy";
+import { getStrategy, type Strategy } from "@/domain/strategy";
+import type { StrategySummary } from "@/domain/strategy-results";
 import type { AccountRepository } from "./ports/account-repository";
 import type { PricingPort } from "./ports/pricing-port";
+import type { StrategyResultsPort } from "./ports/strategy-results-port";
 
 export interface WalletDeps {
   readonly accounts: AccountRepository;
   readonly pricing: PricingPort;
+  readonly strategyResults: StrategyResultsPort;
 }
 
 /** A balance in dollars with its peso equivalent (RF-14 CA1). */
@@ -28,7 +31,8 @@ export interface WalletOverview {
   readonly referenceRate: number;
   readonly annualFee: Money;
   readonly strategy: Strategy;
-  readonly performance: HypotheticalPerformance;
+  /** Hypothetical backtest results of the strategy (RF-16, RN-13). */
+  readonly performance: StrategySummary;
   readonly movements: readonly Movement[];
   readonly projectionInput: { readonly longTermBalance: Money; readonly annualContribution: Money };
 }
@@ -55,7 +59,7 @@ export async function getWalletOverview(deps: WalletDeps): Promise<WalletOvervie
     referenceRate,
     annualFee: annualFundFee(total),
     strategy: getStrategy(account.strategyId),
-    performance: HYPOTHETICAL_PERFORMANCE[account.strategyId],
+    performance: deps.strategyResults.summary(account.strategyId),
     movements: movementHistory(account.ledger),
     projectionInput: {
       longTermBalance: longTerm,
