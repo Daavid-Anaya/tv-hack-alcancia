@@ -9,6 +9,8 @@ import { RECEIVER_ERROR, STORE_CREDENTIAL } from "@/domain/receiver";
 import { PAYOUT_METHOD } from "@/domain/recipient";
 import { REMITTANCE_STATUS } from "@/domain/remittance";
 import { RISK_QUESTIONNAIRE } from "@/domain/risk-profile";
+import { DECISION_CHANNEL } from "@/domain/strategy-change";
+import type { StrategySummary } from "@/domain/strategy-results";
 import { RISK_LEVEL, STRATEGY_ID } from "@/domain/strategy";
 import type { AccountRepository } from "./ports/account-repository";
 import {
@@ -74,6 +76,7 @@ function setup(account: Account | null = juan()) {
     },
   };
   let next = 0;
+  let issuedCode: string | null = null;
   const deps: WhatsAppDeps = {
     accounts,
     receivers: receiverRepository,
@@ -88,11 +91,40 @@ function setup(account: Account | null = juan()) {
         reference: method === PAYMENT_METHOD.OXXO_CASH ? `93-${accountId}` : `646-${accountId}`,
       }),
     },
+    otp: {
+      send: async (phone) => {
+        issuedCode = "123456";
+        return { phone, demoCode: issuedCode };
+      },
+      verify: async (_phone, code) => {
+        const ok = issuedCode !== null && code === issuedCode;
+        if (ok) issuedCode = null;
+        return ok;
+      },
+    },
+    strategyResults: { summary: (id) => ({ ...sampleSummary, name: id }) },
     clock: { now: () => new Date(at) },
     ids: { next: () => `id-${++next}` },
   };
   return deps;
 }
+
+const sampleSummary: StrategySummary = {
+  reportId: "golden-flow-example",
+  isSample: true,
+  name: "Golden Flow",
+  experiment: "Experimento 1",
+  oneLine: "",
+  status: "",
+  trials: 12,
+  disclaimer: "Resultados hipotéticos.",
+  windowStart: "2000-01-03",
+  windowEnd: "2026-08-14",
+  years: 26.6,
+  pricingLabel: "",
+  cagr: 0.0769,
+  maxDrawdown: -0.7832,
+};
 
 const lastEvent = (state: ReceiverState) => state.conversation[state.conversation.length - 1];
 
@@ -390,5 +422,120 @@ describe("F11: a fraud attempt", () => {
 
     expect(state.receiver.cardBalance).toEqual(mxn(309_000));
     expect(lastEvent(state).type).toBe(CHAT_EVENT.CASH_OUT);
+  });
+});
+
+describe("F7 by WhatsApp: option 3 changes her strategy", () => {
+  async function withWallet() {
+    const deps = setup();
+    await openConversation(deps);
+    await openWalletFromLink(deps, MARY_PHONE, {
+      identity: { documentType: IDENTITY_DOCUMENT.INE, holderName: "María López", verifiedAt: at },
+      riskAnswers: lowRiskAnswers,
+      authorizationConsent: true,
+    });
+    return deps;
+  }
+
+  it("shows her strategy, her profile and the three options with their hypothetical results (RN-10, RF-15, RN-13)", async () => {
+    const deps = await withWallet();
+
+    const state = await sendReply(deps, MARY_PHONE, "3");
+
+    expect(lastEvent(state)).toMatchObject({
+      type: CHAT_EVENT.STRATEGY_OPTIONS,
+      currentId: STRATEGY_ID.KHATAR,
+      riskLevel: RISK_LEVEL.LOW,
+      profileStrategyId: STRATEGY_ID.KHATAR,
+    });
+    const options = lastEvent(state);
+    if (options.type !== CHAT_EVENT.STRATEGY_OPTIONS) throw new Error("unexpected event");
+    expect(options.options.map((option) => option.strategyId)).toEqual([
+      STRATEGY_ID.KHATAR,
+      STRATEGY_ID.TAVAN,
+      STRATEGY_ID.KIVUN,
+    ]);
+    expect(options.options[0].results).toMatchObject({ cagr: 0.0769, maxDrawdown: -0.7832, trials: 12 });
+    expect(state.pending).toBe("strategy_choice");
+  });
+
+  it("outside her profile asks for an express “sí”, then the SMS code, and records the decision by WhatsApp (RN-11, RN-18, RNF-07)", async () => {
+    const deps = await withWallet();
+    await sendReply(deps, MARY_PHONE, "3");
+
+    const asked = await sendReply(deps, MARY_PHONE, "kivun");
+    expect(lastEvent(asked)).toMatchObject({
+      type: CHAT_EVENT.STRATEGY_CONFIRM_OUTSIDE,
+      to: STRATEGY_ID.KIVUN,
+      profileStrategyId: STRATEGY_ID.KHATAR,
+    });
+
+    const codeSent = await sendReply(deps, MARY_PHONE, "Sí");
+    expect(lastEvent(codeSent)).toMatchObject({
+      type: CHAT_EVENT.STRATEGY_CODE_SENT,
+      to: STRATEGY_ID.KIVUN,
+      demoCode: "123456",
+    });
+
+    const wrong = await sendReply(deps, MARY_PHONE, "000000");
+    expect(lastEvent(wrong).type).toBe(CHAT_EVENT.STRATEGY_CODE_INVALID);
+    expect(wrong.receiver.wallet?.strategyId).toBe(STRATEGY_ID.KHATAR);
+
+    const changed = await sendReply(deps, MARY_PHONE, "123456");
+    expect(changed.receiver.wallet?.strategyId).toBe(STRATEGY_ID.KIVUN);
+    expect(changed.receiver.wallet?.strategyChanges).toEqual([
+      {
+        id: expect.any(String),
+        from: STRATEGY_ID.KHATAR,
+        to: STRATEGY_ID.KIVUN,
+        profileStrategyId: STRATEGY_ID.KHATAR,
+        outsideProfile: true,
+        channel: DECISION_CHANNEL.WHATSAPP,
+        decidedAt: at,
+      },
+    ]);
+    expect(lastEvent(changed)).toMatchObject({ type: CHAT_EVENT.STRATEGY_CHANGED, change: { to: STRATEGY_ID.KIVUN } });
+    expect(changed.pending).toBeNull();
+  });
+
+  it("back to her profile's strategy needs only the code", async () => {
+    const deps = await withWallet();
+    await sendReply(deps, MARY_PHONE, "3");
+    await sendReply(deps, MARY_PHONE, "3");
+    await sendReply(deps, MARY_PHONE, "sí");
+    await sendReply(deps, MARY_PHONE, "123456");
+    await sendReply(deps, MARY_PHONE, "3");
+
+    const codeSent = await sendReply(deps, MARY_PHONE, "1");
+    expect(lastEvent(codeSent)).toMatchObject({ type: CHAT_EVENT.STRATEGY_CODE_SENT, to: STRATEGY_ID.KHATAR });
+
+    const changed = await sendReply(deps, MARY_PHONE, "123456");
+    expect(changed.receiver.wallet?.strategyId).toBe(STRATEGY_ID.KHATAR);
+    expect(changed.receiver.wallet?.strategyChanges.at(-1)).toMatchObject({ outsideProfile: false });
+  });
+
+  it("anything but “sí” cancels; choosing her current strategy changes nothing", async () => {
+    const deps = await withWallet();
+    await sendReply(deps, MARY_PHONE, "3");
+    await sendReply(deps, MARY_PHONE, "2");
+
+    const cancelled = await sendReply(deps, MARY_PHONE, "no");
+    expect(lastEvent(cancelled).type).toBe(CHAT_EVENT.STRATEGY_CHANGE_CANCELLED);
+    expect(cancelled.pending).toBeNull();
+
+    await sendReply(deps, MARY_PHONE, "3");
+    const same = await sendReply(deps, MARY_PHONE, "khatar");
+    expect(lastEvent(same)).toMatchObject({ type: CHAT_EVENT.STRATEGY_SAME, strategyId: STRATEGY_ID.KHATAR });
+    expect(same.receiver.wallet?.strategyChanges).toEqual([]);
+  });
+
+  it("without a wallet there is no strategy to change", async () => {
+    const deps = setup();
+    await openConversation(deps);
+
+    expect(lastEvent(await sendReply(deps, MARY_PHONE, "3"))).toMatchObject({
+      type: CHAT_EVENT.STRATEGY_INFO,
+      strategyId: null,
+    });
   });
 });

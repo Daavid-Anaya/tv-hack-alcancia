@@ -27,10 +27,14 @@ import {
 } from "@/domain/receiver";
 import type { PayoutMethod, Recipient } from "@/domain/recipient";
 import { scoreRiskProfile, type RiskAnswers } from "@/domain/risk-profile";
-import type { StrategyId } from "@/domain/strategy";
+import { STRATEGIES, type RiskLevel, type StrategyId } from "@/domain/strategy";
+import { DECISION_CHANNEL, changeStrategy, profileStrategyId, type StrategyChange } from "@/domain/strategy-change";
+import type { StrategySummary } from "@/domain/strategy-results";
 import type { AccountRepository } from "./ports/account-repository";
+import type { OtpPort } from "./ports/otp-port";
 import type { PaymentGatewayPort } from "./ports/payment-gateway-port";
 import type { PricingPort } from "./ports/pricing-port";
+import type { StrategyResultsPort } from "./ports/strategy-results-port";
 import type { Clock, IdGenerator } from "./ports/system-ports";
 
 /** Path of the secure link on the official domain (RF-20 CA1). */
@@ -61,6 +65,13 @@ export const CHAT_EVENT = {
   BALANCE: "balance",
   NO_WALLET: "no_wallet",
   STRATEGY_INFO: "strategy_info",
+  STRATEGY_OPTIONS: "strategy_options",
+  STRATEGY_CONFIRM_OUTSIDE: "strategy_confirm_outside",
+  STRATEGY_CODE_SENT: "strategy_code_sent",
+  STRATEGY_CODE_INVALID: "strategy_code_invalid",
+  STRATEGY_CHANGED: "strategy_changed",
+  STRATEGY_CHANGE_CANCELLED: "strategy_change_cancelled",
+  STRATEGY_SAME: "strategy_same",
   HUMAN_REQUESTED: "human_requested",
   AGENT_JOINED: "agent_joined",
   CASH_OUT_BLOCKED: "cash_out_blocked",
@@ -107,6 +118,26 @@ export type ChatEvent = EventBase &
       }
     | { readonly type: typeof CHAT_EVENT.NO_WALLET }
     | { readonly type: typeof CHAT_EVENT.STRATEGY_INFO; readonly strategyId: StrategyId | null }
+    /** F7 steps 1-2 (RN-10, RF-15, RN-13): her strategy, her profile and the three options with their results. */
+    | {
+        readonly type: typeof CHAT_EVENT.STRATEGY_OPTIONS;
+        readonly currentId: StrategyId;
+        readonly riskLevel: RiskLevel;
+        readonly profileStrategyId: StrategyId;
+        readonly options: readonly { readonly strategyId: StrategyId; readonly results: StrategySummary }[];
+      }
+    /** F7 step 4 (RN-11): she must answer "si" to choose outside her profile on her own decision. */
+    | {
+        readonly type: typeof CHAT_EVENT.STRATEGY_CONFIRM_OUTSIDE;
+        readonly to: StrategyId;
+        readonly profileStrategyId: StrategyId;
+      }
+    /** F7 step 5 (RN-18): the code goes by SMS; the demo shows it because nothing is really sent. */
+    | { readonly type: typeof CHAT_EVENT.STRATEGY_CODE_SENT; readonly to: StrategyId; readonly demoCode: string | null }
+    | { readonly type: typeof CHAT_EVENT.STRATEGY_CODE_INVALID }
+    | { readonly type: typeof CHAT_EVENT.STRATEGY_CHANGED; readonly change: StrategyChange }
+    | { readonly type: typeof CHAT_EVENT.STRATEGY_CHANGE_CANCELLED }
+    | { readonly type: typeof CHAT_EVENT.STRATEGY_SAME; readonly strategyId: StrategyId }
     | { readonly type: typeof CHAT_EVENT.HUMAN_REQUESTED }
     | { readonly type: typeof CHAT_EVENT.AGENT_JOINED; readonly agentName: string }
     /** F11 step 4 (RN-20): someone tried to cash out without her card and PIN; nothing was paid. */
@@ -134,7 +165,13 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 
 type ChatEventPayload = DistributiveOmit<ChatEvent, keyof EventBase>;
 
-export const PENDING_QUESTION = { SAVE_AMOUNT: "save_amount", PAYMENT_METHOD: "payment_method" } as const;
+export const PENDING_QUESTION = {
+  SAVE_AMOUNT: "save_amount",
+  PAYMENT_METHOD: "payment_method",
+  STRATEGY_CHOICE: "strategy_choice",
+  STRATEGY_CONFIRMATION: "strategy_confirmation",
+  STRATEGY_CODE: "strategy_code",
+} as const;
 
 export type PendingQuestion = (typeof PENDING_QUESTION)[keyof typeof PENDING_QUESTION];
 
@@ -156,6 +193,8 @@ export interface WhatsAppDeps {
   readonly receivers: ReceiverRepository;
   readonly pricing: PricingPort;
   readonly payments: PaymentGatewayPort;
+  readonly otp: OtpPort;
+  readonly strategyResults: StrategyResultsPort;
   readonly clock: Clock;
   readonly ids: IdGenerator;
 }
@@ -301,7 +340,23 @@ async function answerMenuOption(deps: WhatsAppDeps, state: ReceiverState, option
       });
     }
     case "3":
-      return bot(deps, state, { type: CHAT_EVENT.STRATEGY_INFO, strategyId: wallet?.strategyId ?? null });
+      if (!wallet) {
+        return bot(deps, state, { type: CHAT_EVENT.STRATEGY_INFO, strategyId: null });
+      }
+      return bot(
+        deps,
+        { ...state, pending: PENDING_QUESTION.STRATEGY_CHOICE },
+        {
+          type: CHAT_EVENT.STRATEGY_OPTIONS,
+          currentId: wallet.strategyId,
+          riskLevel: wallet.riskProfile.level,
+          profileStrategyId: profileStrategyId(wallet),
+          options: STRATEGIES.map((strategy) => ({
+            strategyId: strategy.id,
+            results: deps.strategyResults.summary(strategy.id),
+          })),
+        },
+      );
     case "4":
       return append(deps, bot(deps, state, { type: CHAT_EVENT.HUMAN_REQUESTED }), CHAT_SENDER.AGENT, {
         type: CHAT_EVENT.AGENT_JOINED,
@@ -347,6 +402,99 @@ async function answerPaymentMethod(
   });
 }
 
+/** F7 step 3: "1" to "3" in the order shown, or the strategy's name. */
+function parseStrategy(text: string): StrategyId | null {
+  const byNumber = /^[1-9]$/.test(text) ? STRATEGIES[Number(text) - 1] : undefined;
+  const byName = STRATEGIES.find((strategy) => strategy.name.toLowerCase() === text.toLowerCase());
+  return (byNumber ?? byName)?.id ?? null;
+}
+
+/** RN-11: only an explicit yes counts as her own decision. */
+const isExpressYes = (text: string) => /^s[i\u00ed]$/i.test(text);
+
+/** The strategy she is changing to, as the bot last asked about it. */
+function strategyInProgress(state: ReceiverState): StrategyId | null {
+  for (let i = state.conversation.length - 1; i >= 0; i--) {
+    const event = state.conversation[i];
+    if (event.type === CHAT_EVENT.STRATEGY_CONFIRM_OUTSIDE || event.type === CHAT_EVENT.STRATEGY_CODE_SENT) {
+      return event.to;
+    }
+  }
+  return null;
+}
+
+async function sendStrategyCode(deps: WhatsAppDeps, state: ReceiverState, to: StrategyId): Promise<ReceiverState> {
+  const challenge = await deps.otp.send(state.receiver.phone);
+  return bot(
+    deps,
+    { ...state, pending: PENDING_QUESTION.STRATEGY_CODE },
+    { type: CHAT_EVENT.STRATEGY_CODE_SENT, to, demoCode: challenge.demoCode },
+  );
+}
+
+/**
+ * F7 by WhatsApp (RN-11, RN-18, RNF-07): choose, confirm outside the profile with "si", then the SMS code.
+ * Returns null when her reply is not part of a strategy change, so it is answered as the menu.
+ */
+async function answerStrategyStep(
+  deps: WhatsAppDeps,
+  state: ReceiverState,
+  text: string,
+): Promise<ReceiverState | null> {
+  const { wallet } = state.receiver;
+  const answered = { ...state, pending: null };
+  if (!wallet) return null;
+
+  if (state.pending === PENDING_QUESTION.STRATEGY_CHOICE) {
+    const to = parseStrategy(text);
+    if (!to) return null;
+    if (to === wallet.strategyId) {
+      return bot(deps, answered, { type: CHAT_EVENT.STRATEGY_SAME, strategyId: to });
+    }
+    const profileStrategy = profileStrategyId(wallet);
+    if (to !== profileStrategy) {
+      return bot(
+        deps,
+        { ...state, pending: PENDING_QUESTION.STRATEGY_CONFIRMATION },
+        { type: CHAT_EVENT.STRATEGY_CONFIRM_OUTSIDE, to, profileStrategyId: profileStrategy },
+      );
+    }
+    return sendStrategyCode(deps, answered, to);
+  }
+
+  const to = strategyInProgress(state);
+  if (state.pending === PENDING_QUESTION.STRATEGY_CONFIRMATION) {
+    if (!to || !isExpressYes(text)) {
+      return bot(deps, answered, { type: CHAT_EVENT.STRATEGY_CHANGE_CANCELLED });
+    }
+    return sendStrategyCode(deps, answered, to);
+  }
+
+  if (state.pending === PENDING_QUESTION.STRATEGY_CODE) {
+    if (!to || text === "0") {
+      return bot(deps, answered, { type: CHAT_EVENT.STRATEGY_CHANGE_CANCELLED });
+    }
+    if (!(await deps.otp.verify(state.receiver.phone, text))) {
+      return bot(deps, state, { type: CHAT_EVENT.STRATEGY_CODE_INVALID });
+    }
+    // Outside her profile the express "si" was required before the code was sent.
+    const updated = changeStrategy(wallet, {
+      id: deps.ids.next(),
+      to,
+      outsideProfileConfirmed: true,
+      channel: DECISION_CHANNEL.WHATSAPP,
+      now: deps.clock.now(),
+    });
+    const change = updated.strategyChanges[updated.strategyChanges.length - 1];
+    return bot(
+      deps,
+      { ...answered, receiver: { ...state.receiver, wallet: updated } },
+      { type: CHAT_EVENT.STRATEGY_CHANGED, change },
+    );
+  }
+  return null;
+}
+
 /** RF-19: her reply, a menu option or the amount the bot asked for. */
 export async function sendReply(deps: WhatsAppDeps, phone: string, text: string): Promise<ReceiverState> {
   const trimmed = text.trim();
@@ -359,7 +507,10 @@ export async function sendReply(deps: WhatsAppDeps, phone: string, text: string)
   const isOpenWallet = /abrir mi cartera/i.test(trimmed);
   let next: ReceiverState;
   const paymentMethod = state.pending === PENDING_QUESTION.PAYMENT_METHOD ? parsePaymentMethod(trimmed) : null;
-  if (state.pending === PENDING_QUESTION.SAVE_AMOUNT && !isMenuOption) {
+  const strategyStep = await answerStrategyStep(deps, state, trimmed);
+  if (strategyStep) {
+    next = strategyStep;
+  } else if (state.pending === PENDING_QUESTION.SAVE_AMOUNT && !isMenuOption) {
     next = await answerSaveAmount(deps, state, trimmed);
   } else if (paymentMethod) {
     next = await answerPaymentMethod(deps, { ...state, pending: null }, paymentMethod);

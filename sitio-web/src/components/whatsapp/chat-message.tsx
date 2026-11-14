@@ -4,8 +4,9 @@ import { CHAT_EVENT, CHAT_SENDER, type ChatEvent } from "@/application/whatsapp"
 import { PAYMENT_METHOD } from "@/domain/deposit";
 import { RECEIVER_ERROR, type ReceiverErrorReason } from "@/domain/receiver";
 import { getStrategy } from "@/domain/strategy";
-import { formatDateTime, formatMoney, formatRate, groupDigits } from "@/lib/format";
-import { PAYOUT_REQUIREMENT } from "@/lib/labels";
+import { HypotheticalResultsNote, SampleDataBadge } from "@/components/strategy/hypothetical-results-note";
+import { formatDateTime, formatMoney, formatPercent, formatRate, groupDigits } from "@/lib/format";
+import { PAYOUT_REQUIREMENT, RISK_LEVEL_LABEL } from "@/lib/labels";
 
 const REJECTION_TEXT: Record<ReceiverErrorReason, string> = {
   [RECEIVER_ERROR.INVALID_AMOUNT]: "Escribe un monto mayor a cero.",
@@ -180,11 +181,89 @@ function body({ event, receiverName, cardBlocked, onReportNotMe }: ChatMessagePr
     case CHAT_EVENT.STRATEGY_INFO:
       return event.strategyId ? (
         <p>
-          Tu estrategia es <strong>{getStrategy(event.strategyId).name}</strong>. Para cambiarla te pediremos un código
-          por SMS; esta opción llega pronto a la demo.
+          Tu estrategia es <strong>{getStrategy(event.strategyId).name}</strong>.
         </p>
       ) : (
         <p>Primero abre tu cartera: responde 1.</p>
+      );
+    case CHAT_EVENT.STRATEGY_OPTIONS: {
+      const sample = event.options[0]?.results;
+      return (
+        <>
+          <p>
+            Tu estrategia es <strong>{getStrategy(event.currentId).name}</strong>. Por tu perfil de riesgo{" "}
+            {RISK_LEVEL_LABEL[event.riskLevel].toLowerCase()} te corresponde{" "}
+            <strong>{getStrategy(event.profileStrategyId).name}</strong>.
+          </p>
+          <p className="mt-2">¿A cuál quieres cambiar? Responde con el número o el nombre:</p>
+          <ol className="mt-1 flex flex-col gap-1.5">
+            {event.options.map(({ strategyId, results }, index) => {
+              const strategy = getStrategy(strategyId);
+              return (
+                <li key={strategyId}>
+                  <span className="font-medium">
+                    {index + 1} · {strategy.name}
+                  </span>{" "}
+                  · {strategy.subtitle}
+                  {strategyId === event.profileStrategyId ? " · tu perfil" : ""}
+                  {strategyId === event.currentId ? " · la actual" : ""}
+                  <span className="block text-xs opacity-80">
+                    Ganancia anual hipotética {formatPercent(results.cagr, { signed: true })} · Peor caída{" "}
+                    {formatPercent(results.maxDrawdown, { signed: true })}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          {sample ? (
+            <>
+              <SampleDataBadge results={sample} className="mt-2" />
+              <HypotheticalResultsNote results={sample} className="mt-1" />
+            </>
+          ) : null}
+        </>
+      );
+    }
+    case CHAT_EVENT.STRATEGY_CONFIRM_OUTSIDE:
+      return (
+        <p>
+          Por tu perfil de riesgo te corresponde <strong>{getStrategy(event.profileStrategyId).name}</strong>, no{" "}
+          <strong>{getStrategy(event.to).name}</strong>. Si la eliges por decisión propia, responde <strong>SÍ</strong>.
+          Cualquier otra respuesta cancela el cambio.
+        </p>
+      );
+    case CHAT_EVENT.STRATEGY_CODE_SENT:
+      return (
+        <>
+          <p>
+            Te enviamos un código por SMS. Escríbelo aquí para confirmar el cambio a{" "}
+            <strong>{getStrategy(event.to).name}</strong>. No lo compartas con nadie. Responde 0 para cancelar.
+          </p>
+          {event.demoCode ? (
+            <p className="mt-2 rounded-lg border border-dashed border-current/30 px-2 py-1 text-xs">
+              SMS de la demo: <span className="font-mono font-medium tracking-widest">{event.demoCode}</span>
+            </p>
+          ) : null}
+        </>
+      );
+    case CHAT_EVENT.STRATEGY_CODE_INVALID:
+      return <p>El código no coincide. Escríbelo de nuevo o responde 0 para cancelar.</p>;
+    case CHAT_EVENT.STRATEGY_CHANGED:
+      return (
+        <p>
+          Listo: cambiaste de <strong>{getStrategy(event.change.from).name}</strong> a{" "}
+          <strong>{getStrategy(event.change.to).name}</strong>. Queda registrado que{" "}
+          {event.change.outsideProfile ? "la elegiste por decisión propia, fuera de tu perfil," : "lo decidiste tú"} por
+          WhatsApp ({formatDateTime(event.change.decidedAt)}).
+        </p>
+      );
+    case CHAT_EVENT.STRATEGY_CHANGE_CANCELLED:
+      return <p>Cancelamos el cambio. Tu estrategia sigue igual.</p>;
+    case CHAT_EVENT.STRATEGY_SAME:
+      return (
+        <p>
+          <strong>{getStrategy(event.strategyId).name}</strong> ya es tu estrategia; no cambiamos nada.
+        </p>
       );
     case CHAT_EVENT.HUMAN_REQUESTED:
       return <p>Listo. Una persona de Alcancía te escribirá aquí en unos minutos.</p>;
