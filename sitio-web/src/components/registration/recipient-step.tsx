@@ -12,6 +12,7 @@ import type { RecipientInput } from "@/application/registration";
 import { COUNTRY_CODE, normalizePhone } from "@/domain/phone";
 import { PAYOUT_METHOD } from "@/domain/recipient";
 import { PAYOUT_METHOD_HINT, PAYOUT_METHOD_LABEL } from "@/lib/labels";
+import { PAYOUT_METHOD_ICON } from "@/lib/icons";
 
 const recipientSchema = z.object({
   name: z.string().trim().min(1, { error: "Escribe su nombre." }),
@@ -102,6 +103,7 @@ export function RecipientStep({
             value={method}
             title={PAYOUT_METHOD_LABEL[method]}
             hint={PAYOUT_METHOD_HINT[method]}
+            icon={PAYOUT_METHOD_ICON[method]}
             {...register("payoutMethod")}
           />
         ))}

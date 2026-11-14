@@ -5,7 +5,8 @@ import { FieldError } from "@/components/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Money } from "@/domain/money";
-import { InvalidProjectionError, PROJECTION_ASSUMPTIONS, projectRetirement } from "@/domain/projection";
+import { InvalidProjectionError, PROJECTION_ASSUMPTIONS, projectRetirement, projectionPath } from "@/domain/projection";
+import { ProjectionChart } from "@/components/projection-chart";
 import { formatMoney } from "@/lib/format";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
@@ -22,10 +23,13 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
   const parsedAge = /^\d{1,3}$/.test(age) ? Number(age) : null;
 
   let projection = null;
+  let path = null;
   let ageError: string | undefined;
   if (parsedAge !== null) {
     try {
-      projection = projectRetirement({ currentBalance: longTermBalance, annualContribution, currentAge: parsedAge });
+      const input = { currentBalance: longTermBalance, annualContribution, currentAge: parsedAge };
+      projection = projectRetirement(input);
+      path = projectionPath(input);
     } catch (error) {
       if (!(error instanceof InvalidProjectionError)) throw error;
       ageError = `Escribe una edad entre 18 y ${PROJECTION_ASSUMPTIONS.retirementAge - 1} años.`;
@@ -54,11 +58,12 @@ export function ProjectionRange({ longTermBalance, annualContribution }: Project
       </div>
 
       {projection ? (
-        <p className="text-2xl font-medium" aria-live="polite">
+        <p className="text-2xl font-medium tabular-nums" aria-live="polite">
           Entre {formatMoney(projection.low)} y {formatMoney(projection.high)}
           <span className="block text-sm font-normal text-muted-foreground">en {projection.years} años</span>
         </p>
       ) : null}
+      {path ? <ProjectionChart path={path} /> : null}
 
       <div className="text-sm text-muted-foreground">
         <p className="font-medium text-foreground">Supuestos de ejemplo, no son una promesa:</p>

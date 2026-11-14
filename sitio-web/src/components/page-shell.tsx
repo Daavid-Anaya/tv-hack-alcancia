@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
  */
 const LAYOUT = {
   focused: {
-    frame: "md:bg-muted/40 md:px-8 md:py-12",
-    main: "max-w-md md:max-w-xl md:rounded-2xl md:border md:border-border md:bg-card md:p-10 md:shadow-sm",
+    frame: "md:px-8 md:py-12",
+    main: "max-w-md md:max-w-xl md:rounded-2xl md:border md:border-border md:bg-card md:p-10 md:shadow-panel",
   },
   wide: {
     frame: "",

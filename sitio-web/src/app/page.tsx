@@ -2,15 +2,18 @@ import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { panelVariants } from "@/components/panel";
+import { Coins, Receipt, ShieldCheck, Smartphone } from "lucide-react";
+import { IconBadge } from "@/components/icon-badge";
 
 const HIGHLIGHTS = [
-  { title: "Desde $50 pesos", body: "Aporta cuando puedas: efectivo en OXXO, transferencia o tarjeta." },
+  { icon: Coins, title: "Desde $50 pesos", body: "Aporta cuando puedas: efectivo en OXXO, transferencia o tarjeta." },
   {
+    icon: ShieldCheck,
     title: "A tu nombre, en dólares",
     body: "Tu dinero se invierte a tu nombre y siempre ves tu saldo en dólares y en pesos.",
   },
-  { title: "Sin descargar nada", body: "Desde este sitio o por nuestro WhatsApp oficial." },
-  { title: "Comisión de 0.53 % al año", body: "Todo costo se muestra en dinero antes de confirmar." },
+  { icon: Smartphone, title: "Sin descargar nada", body: "Desde este sitio o por nuestro WhatsApp oficial." },
+  { icon: Receipt, title: "Comisión de 0.53 % al año", body: "Todo costo se muestra en dinero antes de confirmar." },
 ];
 
 /** Public entry point of the demo (RF-22, F1 step 1). */
@@ -37,6 +40,7 @@ export default function HomePage() {
           <ul className="grid gap-3 sm:grid-cols-2 md:gap-4">
             {HIGHLIGHTS.map((highlight) => (
               <li key={highlight.title} className={panelVariants()}>
+                <IconBadge icon={highlight.icon} className="mb-3" />
                 <p className="font-medium">{highlight.title}</p>
                 <p className="text-sm text-muted-foreground">{highlight.body}</p>
               </li>

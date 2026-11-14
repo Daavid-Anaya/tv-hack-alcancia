@@ -26,6 +26,8 @@ import { formatDateTime, formatMoney, formatRate, parseAmountToCents } from "@/l
 import { PAYMENT_METHOD_HINT, PAYMENT_METHOD_LABEL, POCKET_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
+import { ChartPie } from "lucide-react";
+import { PAYMENT_METHOD_ICON, POCKET_ICON } from "@/lib/icons";
 
 const QUICK_AMOUNTS = [mxn(5_000), mxn(10_000), mxn(20_000), mxn(50_000)];
 const PAYMENT_METHODS = [PAYMENT_METHOD.OXXO_CASH, PAYMENT_METHOD.TRANSFER, PAYMENT_METHOD.DEBIT_CARD];
@@ -208,6 +210,7 @@ export function ContributeFlow() {
                 onChange={() => setMethod(option)}
                 title={PAYMENT_METHOD_LABEL[option]}
                 hint={PAYMENT_METHOD_HINT[option]}
+                icon={PAYMENT_METHOD_ICON[option]}
               />
             ))}
           </fieldset>
@@ -219,6 +222,7 @@ export function ContributeFlow() {
               checked={pocket === SPLIT}
               onChange={() => setPocket(SPLIT)}
               title="Que se reparta sola"
+              icon={ChartPie}
               hint="30 % a emergencias y 70 % a largo plazo, hasta completar tu meta de emergencias."
             />
             {[POCKET.EMERGENCY, POCKET.LONG_TERM].map((option) => (
@@ -229,6 +233,7 @@ export function ContributeFlow() {
                 checked={pocket === option}
                 onChange={() => setPocket(option)}
                 title={`Todo a ${POCKET_LABEL[option].toLowerCase()}`}
+                icon={POCKET_ICON[option]}
                 hint={
                   option === POCKET.EMERGENCY
                     ? "No se invierte; lo sacas cuando lo necesites."

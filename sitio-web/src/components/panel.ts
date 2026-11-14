@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 export const panelVariants = cva("rounded-xl border", {
   variants: {
     tone: {
-      default: "border-border bg-card",
+      default: "border-border bg-card shadow-panel",
       /** Something to notice: the assigned strategy, a consent, a payment code. */
       highlight: "border-primary/40 bg-primary/5",
       /** Simulated third-party screens, such as the store terminal. */

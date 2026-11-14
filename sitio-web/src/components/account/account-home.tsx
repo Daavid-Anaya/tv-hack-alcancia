@@ -14,6 +14,8 @@ import { getDemoServices, resetDemo } from "@/infrastructure/demo-container";
 import { formatMoney, maskPhone } from "@/lib/format";
 import { FREQUENCY_LABEL, PAYOUT_METHOD_LABEL, RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
+import { PiggyBank, Send } from "lucide-react";
+import { PocketSplit } from "@/components/pocket-split";
 
 type LoadState = { readonly status: "loading" } | { readonly status: "ready"; readonly account: Account | null };
 
@@ -79,15 +81,11 @@ export function AccountHome() {
             <p className="text-4xl font-normal tracking-tight lg:text-5xl">
               <MoneyAmount amount={totalBalance(account.ledger)} />
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <p className="text-muted-foreground">Emergencias</p>
-                <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.EMERGENCY))}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">Largo plazo</p>
-                <p className="font-medium">{formatMoney(pocketBalance(account.ledger, POCKET.LONG_TERM))}</p>
-              </div>
+            <div className="mt-5">
+              <PocketSplit
+                emergency={pocketBalance(account.ledger, POCKET.EMERGENCY)}
+                longTerm={pocketBalance(account.ledger, POCKET.LONG_TERM)}
+              />
             </div>
             <Link
               href="/cartera"
@@ -99,9 +97,11 @@ export function AccountHome() {
 
           <div className="grid grid-cols-2 gap-2">
             <Link href="/enviar" className={buttonVariants({ size: "lg" })}>
+              <Send aria-hidden />
               Enviar dinero
             </Link>
             <Link href="/aportar" className={buttonVariants({ size: "lg", variant: "outline" })}>
+              <PiggyBank aria-hidden />
               Ahorrar para mí
             </Link>
           </div>

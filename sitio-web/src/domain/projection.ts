@@ -41,13 +41,18 @@ export class InvalidProjectionError extends Error {
   }
 }
 
-function grow(input: ProjectionInput, years: number, grossReturnPercent: number): Money {
+/** Unrounded balance in cents at the end of every year, from today (index 0) to `years`. */
+function growthPath(input: ProjectionInput, years: number, grossReturnPercent: number): number[] {
   const netRate = (grossReturnPercent - FUND_ANNUAL_FEE_PERCENT) / 100;
-  let cents = input.currentBalance.cents;
+  const path = [input.currentBalance.cents];
   for (let year = 0; year < years; year += 1) {
-    cents = cents * (1 + netRate) + input.annualContribution.cents;
+    path.push(path[year] * (1 + netRate) + input.annualContribution.cents);
   }
-  return usd(Math.round(cents));
+  return path;
+}
+
+function grow(input: ProjectionInput, years: number, grossReturnPercent: number): Money {
+  return usd(Math.round(growthPath(input, years, grossReturnPercent)[years]));
 }
 
 /** RF-08: projected savings at 65, net of the fund fee (RN-14). */
@@ -71,4 +76,23 @@ export function projectRetirement(input: ProjectionInput): RetirementProjection 
 export function annualFundFee(balance: Money): Money {
   assertCurrency(balance, CURRENCY.USD);
   return usd(Math.round((balance.cents * FUND_ANNUAL_FEE_PERCENT) / 100));
+}
+
+/** One year of the projected range, for the chart. */
+export interface ProjectionPoint {
+  readonly age: number;
+  readonly low: Money;
+  readonly high: Money;
+}
+
+/** RF-08 / RN-14: the same range as `projectRetirement`, year by year from today to 65. */
+export function projectionPath(input: ProjectionInput): readonly ProjectionPoint[] {
+  const { years } = projectRetirement(input);
+  const low = growthPath(input, years, PROJECTION_ASSUMPTIONS.lowGrossAnnualReturnPercent);
+  const high = growthPath(input, years, PROJECTION_ASSUMPTIONS.highGrossAnnualReturnPercent);
+  return low.map((cents, year) => ({
+    age: input.currentAge + year,
+    low: usd(Math.round(cents)),
+    high: usd(Math.round(high[year])),
+  }));
 }

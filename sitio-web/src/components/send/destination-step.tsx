@@ -10,6 +10,7 @@ import type { Money } from "@/domain/money";
 import type { Recipient } from "@/domain/recipient";
 import { formatMoney } from "@/lib/format";
 import { PAYOUT_METHOD_LABEL } from "@/lib/labels";
+import { User, Wallet } from "lucide-react";
 
 const OWN_WALLET = "own-wallet";
 
@@ -80,6 +81,7 @@ export function DestinationStep({ amount, recipients, onSelect, onAddRecipient, 
             checked={selected === recipient.id}
             onChange={() => setSelected(recipient.id)}
             title={recipient.name}
+            icon={User}
             hint={`Cobra con ${PAYOUT_METHOD_LABEL[recipient.payoutMethod]}`}
           />
         ))}
@@ -89,6 +91,7 @@ export function DestinationStep({ amount, recipients, onSelect, onAddRecipient, 
           checked={selected === OWN_WALLET}
           onChange={() => setSelected(OWN_WALLET)}
           title="Mi cartera de ahorro"
+          icon={Wallet}
           hint="Se guarda a tu nombre, en dólares y sin comisión."
         />
         <FieldError message={showError ? "Elige a dónde va el dinero." : undefined} />

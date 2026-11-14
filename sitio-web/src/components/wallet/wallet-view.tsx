@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getWalletOverview, type DualBalance, type WalletOverview } from "@/application/wallet";
 import { MOVEMENT_KIND } from "@/domain/ledger";
 import { subtractMoney } from "@/domain/money";
-import { DEFAULT_EMERGENCY_GOAL, EMERGENCY_SHARE_PERCENT, needsReplenishment } from "@/domain/pocket";
+import { DEFAULT_EMERGENCY_GOAL, EMERGENCY_SHARE_PERCENT, POCKET, needsReplenishment } from "@/domain/pocket";
 import { FUND_ANNUAL_FEE_PERCENT } from "@/domain/projection";
 import { BACKTEST_VARIANTS_TESTED } from "@/domain/strategy";
 import { getDemoServices } from "@/infrastructure/demo-container";
@@ -16,6 +16,9 @@ import { formatDateTime, formatMoney, formatRate } from "@/lib/format";
 import { RISK_LEVEL_LABEL } from "@/lib/labels";
 import { panelVariants } from "@/components/panel";
 import { cn } from "@/lib/utils";
+import { ArrowDownLeft, ArrowUpRight, PiggyBank, Send, type LucideIcon } from "lucide-react";
+import { IconBadge } from "@/components/icon-badge";
+import { POCKET_ICON } from "@/lib/icons";
 
 /** Who keeps the money, as the PRD describes it (IE-04); the partner is not named yet. */
 const CUSTODIAN = "Operadora o distribuidora de fondos autorizada por la CNBV";
@@ -25,16 +28,21 @@ type LoadState =
 
 function Balance({
   label,
+  icon: Icon,
   balance,
   large = false,
 }: {
   readonly label: string;
   readonly balance: DualBalance;
   readonly large?: boolean;
+  readonly icon?: LucideIcon;
 }) {
   return (
     <div>
-      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        {Icon ? <Icon className="size-4" aria-hidden strokeWidth={1.75} /> : null}
+        {label}
+      </p>
       <p className={large ? "text-4xl tracking-tight md:text-5xl" : "text-2xl tracking-tight"}>
         <MoneyAmount amount={balance.usd} />
       </p>
@@ -89,8 +97,8 @@ export function WalletView() {
           <div className="col-span-2 md:col-span-1">
             <Balance label="Saldo total" balance={overview.total} large />
           </div>
-          <Balance label="Emergencias" balance={overview.emergency} />
-          <Balance label="Largo plazo" balance={overview.longTerm} />
+          <Balance label="Emergencias" icon={POCKET_ICON[POCKET.EMERGENCY]} balance={overview.emergency} />
+          <Balance label="Largo plazo" icon={POCKET_ICON[POCKET.LONG_TERM]} balance={overview.longTerm} />
         </div>
         <p className="text-xs text-muted-foreground">
           Pesos al tipo de cambio de referencia (FIX) de hoy: {formatRate(overview.referenceRate)}. Cifra de ejemplo en
@@ -100,9 +108,11 @@ export function WalletView() {
 
       <div className="grid grid-cols-2 gap-2 md:flex">
         <Link href="/aportar" className={buttonVariants({ size: "lg" })}>
+          <PiggyBank aria-hidden />
           Ahorrar
         </Link>
         <Link href="/enviar" className={buttonVariants({ size: "lg", variant: "outline" })}>
+          <Send aria-hidden />
           Enviar dinero
         </Link>
       </div>
@@ -190,8 +200,12 @@ export function WalletView() {
           {overview.movements.length > 0 ? (
             <ul className="flex flex-col divide-y divide-border">
               {overview.movements.map((movement) => (
-                <li key={movement.id} className="flex items-baseline justify-between gap-3 py-2">
-                  <span>
+                <li key={movement.id} className="flex items-center gap-3 py-3">
+                  <IconBadge
+                    icon={movement.kind === MOVEMENT_KIND.CONTRIBUTION ? ArrowDownLeft : ArrowUpRight}
+                    tone={movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "positive" : "muted"}
+                  />
+                  <span className="flex-1">
                     {movement.kind === MOVEMENT_KIND.CONTRIBUTION ? "Aportación" : "Retiro"}
                     <span className="block text-sm text-muted-foreground">{formatDateTime(movement.occurredAt)}</span>
                   </span>
